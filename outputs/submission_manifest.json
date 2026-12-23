@@ -1,0 +1,26 @@
+{
+  "product": "NightOwl Intelligence V7.0",
+  "phase": "Phase 7 Release Candidate",
+  "repo_url": "https://github.com/aarjupawara/nightowl-intelligence",
+  "branch": "main",
+  "public_dashboard_url": "PENDING_USER_CONNECTION_AT_SHARE_STREAMLIT_IO",
+  "cfo_memo_pdf": {
+    "path": "docs/CFO_MEMO.pdf",
+    "pages": 1,
+    "bytes": 7075
+  },
+  "analysis_report_pdf": {
+    "path": "docs/ANALYSIS_REPORT.pdf",
+    "pages": 9,
+    "bytes": 32216
+  },
+  "walkthrough_guide": "docs/WALKTHROUGH_GUIDE.md",
+  "ai_judgment_summary": "docs/AI_JUDGMENT_SUMMARY.md",
+  "traceability_csv": "outputs/final_requirement_traceability.csv",
+  "filter_verification_csv": "outputs/final_filter_verification.csv",
+  "ai_dev_eval": "outputs/ai_evaluation_summary.json",
+  "ai_heldout_first_pass": "outputs/ai_heldout_evaluation_summary.json",
+  "public_cubes_total_kb": 85.8,
+  "ready_for_final_tag": false,
+  "blocker": "Public Streamlit Community Cloud URL not yet connected by user."
+}

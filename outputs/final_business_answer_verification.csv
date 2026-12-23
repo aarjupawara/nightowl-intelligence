@@ -1,0 +1,13 @@
+question_id,sql_file,sql_rows_returned,sql_executed_ok,registry_answer,registry_status,unit,sample_sql_result
+Q01,sql/business_questions/Q01.sql,1,True,"316,981",PASS,orders,316981
+Q02,sql/business_questions/Q02.sql,4,True,"#1 Bengaluru: INR 32,123,771.74 | #2 Mumbai: INR 29,164,027.49 | #3 Gurugram: INR 17,017,372.66 | #4 Hyderabad: INR 16,815,852.52",PASS,INR,Bengaluru | 32768928.7 | 645156.96 | 32123771.74
+Q03,sql/business_questions/Q03.sql,1,True,16.8904%,PASS,%,29343.0 | 173726.0 | 16.8904
+Q04,sql/business_questions/Q04.sql,2,True,Night: INR 475.08 | Day: INR 575.30,PASS,INR,Night | 29343 | 13940154.26 | 475.08
+Q05,sql/business_questions/Q05.sql,2,True,Night: 80.3122% | Day: 66.5840%,PASS,%,Night | 29343 | 23566 | 80.3122
+Q06,sql/business_questions/Q06.sql,2,True,Night: INR -21.52 | Day: INR 97.17,PASS,INR/order,Night | 29343 | 1429286.57 | 2060800.0
+Q07,sql/business_questions/Q07.sql,4,True,Hyderabad (INR -52.14/order),PASS,City / INR,Hyderabad | 5061 | 251303.83 | 515200.0
+Q08,sql/business_questions/Q08.sql,1,True,85.7159%,PASS,%,8968.0 | 7687.0 | 85.7159
+Q09,sql/business_questions/Q09.sql,2,True,Night: 2.7188% | Day: 1.8104%,PASS,%,Night | 13940154.26 | 378998.28 | 2.7188
+Q10,sql/business_questions/Q10.sql,1,True,"3,702 (1,133 exact + 2,569 semantic)",PASS,rows,3702
+Q11,sql/business_questions/Q11.sql,1,True,"102,224",PASS,rows,102224
+Q12,sql/business_questions/Q12.sql,2,True,free_delivery: 0.746706 | control: 0.650129 | Lift: +14.86%,PASS,"orders/user, %",free_delivery | 21098 | 15754.0 | 0.746706

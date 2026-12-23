@@ -146,7 +146,7 @@ def route_question(text: str, ctx: SessionContext | None = None) -> RouteDecisio
             reason="With negative variable contribution per order and positive fixed cost, NO finite order volume can achieve break-even — additional volume deepens the loss. Unit margin (AOV, fee, discount, or rider cost) must turn positive first.",
         )
 
-    if re.search(r"\b(close\s+(all|every)\s+stores?)\b", low) and re.search(r"\b(keep|retain|all)\s+(order|volume|demand)\b", low):
+    if re.search(r"\b(close|shut\s+down|disable|remove)\s+(all|every)\s+stores?\b", low) and re.search(r"\b(keep|retain|all|100%)\b.{0,20}\b(orders?|volume|demand)\b", low):
         return RouteDecision(
             route="scenario",
             tool_id="TOOL_SCENARIO_SIM",
@@ -255,6 +255,10 @@ def route_question(text: str, ctx: SessionContext | None = None) -> RouteDecisio
     if re.search(r"\b(backtest|model\s+comparison|forecast\s+accuracy|wape|rmse|mae)\b", low):
         p = {"series_name": cities[0]} if cities else {"series_name": "COMPANY"}
         return RouteDecision(route="numerical", tool_id="TOOL_FORECAST_MODELS", params=p, reason="Matched forecast backtest performance.")
+    if re.search(r"\b(retention|cohort|7[\s-]?day|14[\s-]?day|28[\s-]?day)\b", low) and "forecast" not in low:
+        return RouteDecision(route="numerical", tool_id="TOOL_RETENTION_COHORTS", reason="Matched retention cohorts.")
+    if re.search(r"\b(explain\s+.+\s+versus|how\s+does\s+.+\s+differ\s+from|difference\s+between)\b", low):
+        return RouteDecision(route="knowledge", use_retrieval=True, reason="Matched conceptual comparison question.")
     if re.search(r"\b(forecast|predict|next\s+4\s+weeks?|next\s+four\s+weeks?|28[\s-]day|projected)\b", low):
         p = {"series_name": cities[0]} if cities else {"series_name": "COMPANY"}
         return RouteDecision(route="numerical", tool_id="TOOL_FORECAST_SUMMARY", params=p, reason="Matched 28-day delivered night-order forecast.")

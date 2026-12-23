@@ -1,0 +1,53 @@
+{
+  "type": "POST_FIX_REGRESSION_AFTER_HO12_HO13_HO15_HO23",
+  "passed": 23,
+  "total": 32,
+  "pass_rate_pct": 71.88,
+  "remaining_fails": [
+    [
+      "HO-01",
+      "ok",
+      "BM25_RETRIEVAL"
+    ],
+    [
+      "HO-02",
+      "ok",
+      "BM25_RETRIEVAL"
+    ],
+    [
+      "HO-04",
+      "ok",
+      "BM25_RETRIEVAL"
+    ],
+    [
+      "HO-07",
+      "ok",
+      "BM25_RETRIEVAL"
+    ],
+    [
+      "HO-08",
+      "ok",
+      "BM25_RETRIEVAL"
+    ],
+    [
+      "HO-09",
+      "ok",
+      "BM25_RETRIEVAL"
+    ],
+    [
+      "HO-10",
+      "ok",
+      "BM25_RETRIEVAL"
+    ],
+    [
+      "HO-15",
+      "clarification",
+      null
+    ],
+    [
+      "HO-16",
+      "ok",
+      "BM25_RETRIEVAL"
+    ]
+  ]
+}

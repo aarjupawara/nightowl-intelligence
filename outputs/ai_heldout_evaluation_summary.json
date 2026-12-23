@@ -1,0 +1,124 @@
+{
+  "benchmark_file": "ai/evaluation/heldout_v1.json",
+  "evaluation_type": "FIRST_PASS_UNSEEN_HELDOUT",
+  "note": "Honest first-pass results recorded BEFORE any prompt/router tuning on held-out questions. Do NOT claim 100% general-purpose accuracy.",
+  "total_cases": 32,
+  "first_pass_passed": 20,
+  "first_pass_pass_rate_pct": 62.5,
+  "status_accuracy_pct": 93.75,
+  "tool_selection_accuracy_pct": 62.5,
+  "content_accuracy_pct": 68.75,
+  "multi_turn_passed": true,
+  "mean_latency_ms": 1.93,
+  "p95_latency_ms": 6.08,
+  "failed_cases": [
+    {
+      "id": "HO-01",
+      "category": "paraphrase",
+      "question": "How many clean orders got delivered across all 16 wks?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_OFFICIAL_ANSWERS",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "HO-02",
+      "category": "paraphrase",
+      "question": "Which city loses the most money per late-night delivery?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_OFFICIAL_ANSWERS",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "HO-04",
+      "category": "paraphrase",
+      "question": "How does Bombay perform at midnight?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_CITY_PROFITABILITY",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "HO-07",
+      "category": "misspelling",
+      "question": "how many dupilcate orders were remvoed?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_OFFICIAL_ANSWERS",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "HO-08",
+      "category": "unusual_valid",
+      "question": "Which dark stores actually make money overnight?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_STORE_PROFITABILITY",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "HO-09",
+      "category": "unusual_valid",
+      "question": "Did waiving delivery fees shrink daytime orders?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_DAYTIME_SPILLOVER",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "HO-10",
+      "category": "unusual_valid",
+      "question": "Compare gross GMV vs net GMV post-launch",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_UNIT_ECONOMICS_ND",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "HO-12",
+      "category": "concept",
+      "question": "How does total operating contribution differ from contribution per order?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "BM25_RETRIEVAL",
+      "actual_tool": "TOOL_UNIT_ECONOMICS_ND"
+    },
+    {
+      "id": "HO-13",
+      "category": "concept",
+      "question": "What is the difference between official repeat rate and 28-day cohort retention?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_RETENTION_COHORTS",
+      "actual_tool": "TOOL_FORECAST_SUMMARY"
+    },
+    {
+      "id": "HO-15",
+      "category": "concept",
+      "question": "Explain forecast versus hypothetical scenario",
+      "expected_status": "ok",
+      "actual_status": "clarification",
+      "expected_tool": "BM25_RETRIEVAL",
+      "actual_tool": NaN
+    },
+    {
+      "id": "HO-16",
+      "category": "concept",
+      "question": "What does statistical significance vs economic significance mean for free delivery?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_EXPERIMENT_ECON",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "HO-23",
+      "category": "scenario_conflict",
+      "question": "What if we shut down all stores and keep 100% of orders?",
+      "expected_status": "error",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_SCENARIO_SIM",
+      "actual_tool": "TOOL_STORE_NETWORK"
+    }
+  ]
+}

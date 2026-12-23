@@ -322,7 +322,7 @@ def execute_tool(tool_id: str, params: dict[str, Any] | None = None, mode: str =
             tool_id, eff_mode, df.to_dict(orient="records"),
             {"weeks": len(df), "novelty_slope_per_week": nov.get("trt_x_week_coef"), "novelty_slope_p": nov.get("trt_x_week_p_value")},
             p, "outputs/experiment_weekly_effects.csv",
-            chart_spec={"type": "line", "title": "Weekly Night-Order Treatment Lift (%)", "x": "week_num", "y": "rel_lift_pct"},
+            chart_spec={"type": "line", "title": "Weekly Night-Order Treatment Lift (%)", "x": "week_num", "y": "orders_rel_lift_pct"},
         )
 
     # 18. Daytime spillover

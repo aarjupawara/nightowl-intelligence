@@ -5,6 +5,22 @@ from __future__ import annotations
 import streamlit as st
 
 CITIES = ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]
+HOUR_BANDS = [
+    "night_00_03",
+    "early_morning_04_05",
+    "morning_06_11",
+    "afternoon_12_17",
+    "evening_18_21",
+    "late_evening_22_23",
+]
+HOUR_BAND_LABELS = {
+    "night_00_03": "00–03 Night (₹58)",
+    "early_morning_04_05": "04–05 Early (₹42)",
+    "morning_06_11": "06–11 Morning (₹34)",
+    "afternoon_12_17": "12–17 Afternoon (₹34)",
+    "evening_18_21": "18–21 Evening (₹34)",
+    "late_evening_22_23": "22–23 Late Eve (₹42)",
+}
 
 
 def render_city_band_filters(key_prefix: str) -> tuple[list[str], str]:
@@ -35,9 +51,9 @@ def render_city_band_filters(key_prefix: str) -> tuple[list[str], str]:
     return sel_cities, sel_band
 
 
-def render_full_m5_filters(key_prefix: str) -> tuple[list[str], str, tuple[int, int], list[str]]:
-    """Render combined M5 filters (City, Time Window, Week 9–16, Experiment Group) with Reset."""
-    c1, c2, c3, c4, c5 = st.columns([2.6, 1.8, 1.8, 2.2, 0.9])
+def render_full_m5_filters(key_prefix: str) -> tuple[list[str], str, list[str], tuple[int, int], list[str]]:
+    """Render combined M5 filters (City, Time Window, Hour Band, Week 9–16, Experiment Group) with Reset."""
+    c1, c2, c3, c4 = st.columns([2.5, 1.8, 2.2, 0.8])
     with c1:
         sel_cities = st.multiselect(
             "Cities",
@@ -53,14 +69,6 @@ def render_full_m5_filters(key_prefix: str) -> tuple[list[str], str, tuple[int, 
             key=f"{key_prefix}_band",
         )
     with c3:
-        sel_weeks = st.slider(
-            "Post-Launch Weeks",
-            min_value=9,
-            max_value=16,
-            value=st.session_state.get(f"{key_prefix}_weeks", (9, 16)),
-            key=f"{key_prefix}_weeks",
-        )
-    with c4:
         sel_groups = st.multiselect(
             "Experiment Group",
             options=["free_delivery", "control"],
@@ -68,12 +76,32 @@ def render_full_m5_filters(key_prefix: str) -> tuple[list[str], str, tuple[int, 
             key=f"{key_prefix}_groups",
             help="When filtered to a single arm, shared fixed store-night costs are excluded (use variable contribution for causal comparisons).",
         )
-    with c5:
+    with c4:
         st.write("")
         if st.button("Reset", key=f"{key_prefix}_reset", use_container_width=True):
             st.session_state[f"{key_prefix}_cities"] = CITIES
             st.session_state[f"{key_prefix}_band"] = "Both"
+            st.session_state[f"{key_prefix}_hbands"] = HOUR_BANDS
             st.session_state[f"{key_prefix}_weeks"] = (9, 16)
             st.session_state[f"{key_prefix}_groups"] = ["free_delivery", "control"]
             st.rerun()
-    return sel_cities, sel_band, sel_weeks, sel_groups
+
+    d1, d2 = st.columns([3.5, 2.5])
+    with d1:
+        sel_hbands = st.multiselect(
+            "Hour Bands (IST placement hour)",
+            options=HOUR_BANDS,
+            default=st.session_state.get(f"{key_prefix}_hbands", HOUR_BANDS),
+            format_func=lambda x: HOUR_BAND_LABELS.get(x, x),
+            key=f"{key_prefix}_hbands",
+            help="Full 6-band IST placement hour filter (Night = night_00_03).",
+        )
+    with d2:
+        sel_weeks = st.slider(
+            "Post-Launch Weeks (W9 = 28 Sep .. W16 = 22 Nov)",
+            min_value=9,
+            max_value=16,
+            value=st.session_state.get(f"{key_prefix}_weeks", (9, 16)),
+            key=f"{key_prefix}_weeks",
+        )
+    return sel_cities, sel_band, sel_hbands, sel_weeks, sel_groups

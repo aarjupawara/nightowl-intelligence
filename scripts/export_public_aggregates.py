@@ -1,4 +1,4 @@
-"""Export compact, privacy-safe aggregate cubes for public-compatible M5 filtering & AI parity."""
+"""Export compact, privacy-safe aggregate cubes with ACTUAL hour_band for public M5 filtering."""
 
 from __future__ import annotations
 
@@ -18,13 +18,14 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     con = connect_warehouse(read_only=True, memory_limit="400MB", threads=2)
     try:
-        # 1. Joint additive cube: city x day_night_label x week_num x experiment_group (post-launch + pre-launch)
+        # 1. Joint additive cube: city x day_night_label x hour_band x week_num x experiment_group
         # Zero customer/order/rider identifiers — strictly safe aggregate sums/counts.
         cube = con.execute(
             """
             SELECT
                 city,
                 day_night_label,
+                hour_band,
                 week_num,
                 is_post_launch_ist,
                 experiment_group,
@@ -41,8 +42,8 @@ def main() -> int:
                 SUM(CASE WHEN is_on_time THEN 1 ELSE 0 END) AS on_time_orders,
                 SUM(CASE WHEN delivered_minutes IS NOT NULL AND promised_minutes IS NOT NULL THEN 1 ELSE 0 END) AS sla_eligible_orders
             FROM fact_delivered_orders
-            GROUP BY 1, 2, 3, 4, 5
-            ORDER BY 3, 1, 2, 5
+            GROUP BY 1, 2, 3, 4, 5, 6
+            ORDER BY 4, 1, 2, 3, 6
             """
         ).df()
         cube.to_csv(OUT / "public_filter_cube.csv", index=False)
@@ -86,6 +87,12 @@ def main() -> int:
             ),
             u_week AS (
                 SELECT week_num, customer_id, SUM(n_ord) AS tot FROM post_night GROUP BY 1, 2
+            ),
+            u_city_week AS (
+                SELECT city, week_num, customer_id, SUM(n_ord) AS tot FROM post_night GROUP BY 1, 2, 3
+            ),
+            u_grp_week AS (
+                SELECT experiment_group, week_num, customer_id, SUM(n_ord) AS tot FROM post_night GROUP BY 1, 2, 3
             )
             SELECT 'overall' AS scope_type, 'ALL' AS city, 'ALL' AS experiment_group, 0 AS week_num,
                    COUNT(*) AS night_customers,
@@ -108,14 +115,22 @@ def main() -> int:
             SELECT 'week', 'ALL', 'ALL', week_num, COUNT(*), SUM(CASE WHEN tot >= 2 THEN 1 ELSE 0 END),
                    ROUND(100.0 * SUM(CASE WHEN tot >= 2 THEN 1 ELSE 0 END) / COUNT(*), 4)
             FROM u_week GROUP BY week_num
+            UNION ALL
+            SELECT 'city_week', city, 'ALL', week_num, COUNT(*), SUM(CASE WHEN tot >= 2 THEN 1 ELSE 0 END),
+                   ROUND(100.0 * SUM(CASE WHEN tot >= 2 THEN 1 ELSE 0 END) / COUNT(*), 4)
+            FROM u_city_week GROUP BY city, week_num
+            UNION ALL
+            SELECT 'experiment_group_week', 'ALL', experiment_group, week_num, COUNT(*), SUM(CASE WHEN tot >= 2 THEN 1 ELSE 0 END),
+                   ROUND(100.0 * SUM(CASE WHEN tot >= 2 THEN 1 ELSE 0 END) / COUNT(*), 4)
+            FROM u_grp_week GROUP BY experiment_group, week_num
             ORDER BY 1, 2, 3, 4
             """
         ).df()
         rep.to_csv(OUT / "public_repeat_rate_lookups.csv", index=False)
 
-        # Quick reconciliation check
         post_cube = cube[cube["is_post_launch_ist"] == True]  # noqa: E712
         print(f"Exported public_filter_cube.csv: {len(cube)} rows | post-launch orders={int(post_cube['delivered_orders'].sum()):,}")
+        print(f"Hour bands: {sorted(cube['hour_band'].unique().tolist())}")
         print(f"Exported public_store_night_ledger_cube.csv: {len(sn_cube)} rows | fixed=INR {sn_cube['fixed_store_night_cost_inr'].sum():,.2f}")
         print(f"Exported public_repeat_rate_lookups.csv: {len(rep)} rows")
     finally:

@@ -1,0 +1,44 @@
+{
+  "runtime_seconds": 0.45,
+  "peak_rss_mb": 128.12,
+  "ram_avail_gb": 0.8,
+  "raw_hashes": {
+    "verified": 9,
+    "total": 9,
+    "all_ok": true
+  },
+  "public_cube_rows": 576,
+  "public_cube_post_launch_rows": 320,
+  "public_cube_hour_bands": [
+    "afternoon_12_17",
+    "evening_18_21",
+    "late_evening_22_23",
+    "morning_06_11",
+    "night_00_03"
+  ],
+  "repeat_lookup_rows": 71,
+  "m5_filter_cases_passed": "14/14",
+  "all_audit_checks_passed": true,
+  "checks": {
+    "raw_hashes_9_of_9": true,
+    "public_cube_no_dupes": true,
+    "sn_cube_no_dupes": true,
+    "q01_to_q12_sql_all_executed": true,
+    "m5_filter_matrix_all_pass": true,
+    "night_orders_29343": true,
+    "night_var_contrib_exact": true,
+    "night_fixed_cost_exact": true,
+    "night_op_contrib_exact": true,
+    "day_op_contrib_exact": true,
+    "store_nights_896": true,
+    "forecast_base_orders_14152": true,
+    "forecast_base_op_minus_341k": true,
+    "be_blr_361": true,
+    "be_mum_1759": true,
+    "be_gur_5566": true,
+    "be_hyd_5315": true,
+    "srm_no_mismatch": true,
+    "exp_be_lift_66_37": true,
+    "exp_pure_waiver_67_59": true
+  }
+}

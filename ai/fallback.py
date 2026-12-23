@@ -96,10 +96,9 @@ def format_tool_summary(tool_id: str, exec_res: dict[str, Any]) -> str:
         return "Complete-window night repeat retention: 7-day **34.95%**, 14-day **55.87%**, 28-day **79.36%** (eligible adopters with full observation windows prior to 2026-11-22)."
 
     if tool_id == "TOOL_EXPERIMENT_VALIDITY":
-        srm = sm.get("srm_test", {})
         return (
             f"Experiment validity (42,000 assigned users: 21,098 free_delivery vs 20,902 control): "
-            f"SRM χ² = **{srm.get('chi2', 'N/A')}** (p = **{srm.get('p_value', 'N/A')}**); "
+            f"SRM χ² = **{sm.get('srm_chi2', 'N/A')}** (p = **{sm.get('srm_p_value', 'N/A')}**); "
             f"measured pre-launch covariates are balanced (|SMD| < 0.10); observed night fee compliance is 100.0% zero-fee treatment / 0.0% control."
         )
 

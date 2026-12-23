@@ -50,16 +50,17 @@ def render_financial_intelligence() -> None:
         st.warning("Phase 3 financial outputs missing. Run warehouse & business-answer scripts first.")
         return
 
-    cities, band, week_range, groups = render_full_m5_filters("fin")
-    if not cities or not groups:
-        st.info("Select at least one city and one experiment group to display Financial Intelligence metrics.")
+    cities, band, hbands, week_range, groups = render_full_m5_filters("fin")
+    if not cities or not groups or not hbands:
+        st.info("Select at least one city, hour band, and experiment group to display Financial Intelligence metrics.")
         return
 
-    # Joint public-compatible cube powers exact additive M5 filters (City × Band × Week × Group)
+    # Joint public-compatible cube powers exact additive M5 filters (City × Band × Hour Band × Week × Group)
     cube = data["public_filter_cube"]
     filt_cube = cube[
         (cube["is_post_launch_ist"] == True)  # noqa: E712
         & (cube["city"].isin(cities))
+        & (cube["hour_band"].isin(hbands))
         & (cube["week_num"] >= week_range[0])
         & (cube["week_num"] <= week_range[1])
         & (cube["experiment_group"].isin(groups))
@@ -87,7 +88,8 @@ def render_financial_intelligence() -> None:
     on_time_pct = (100.0 * on_time_orders / sla_denom) if sla_denom else None
 
     both_groups = len(groups) == 2
-    if both_groups and band in {"Night", "Both"}:
+    includes_night_band = ("night_00_03" in hbands) and (band in {"Night", "Both"})
+    if both_groups and includes_night_band:
         sn_cube = data["public_store_night_ledger_cube"]
         sn_filt = sn_cube[
             (sn_cube["city"].isin(cities))
@@ -104,7 +106,7 @@ def render_financial_intelligence() -> None:
     else:
         fixed_c = 0.0
         op_c = var_c
-        fixed_note = "Day window (₹0)"
+        fixed_note = "Day band (₹0)"
 
     # Exact precomputed distinct-customer repeat rate lookup (non-additive metric)
     rep_df = data["public_repeat_rate_lookups"]
@@ -123,6 +125,14 @@ def render_financial_intelligence() -> None:
         rep_label = f"{float(rr.iloc[0]['repeat_rate_pct']):.2f}%"
     elif week_range[0] == week_range[1] and len(cities) == 4 and both_groups:
         rr = rep_df[(rep_df["scope_type"] == "week") & (rep_df["week_num"] == week_range[0])]
+        if not rr.empty:
+            rep_label = f"{float(rr.iloc[0]['repeat_rate_pct']):.2f}%"
+    elif week_range[0] == week_range[1] and len(cities) == 1 and both_groups:
+        rr = rep_df[(rep_df["scope_type"] == "city_week") & (rep_df["city"] == cities[0]) & (rep_df["week_num"] == week_range[0])]
+        if not rr.empty:
+            rep_label = f"{float(rr.iloc[0]['repeat_rate_pct']):.2f}%"
+    elif week_range[0] == week_range[1] and len(cities) == 4 and len(groups) == 1:
+        rr = rep_df[(rep_df["scope_type"] == "experiment_group_week") & (rep_df["experiment_group"] == groups[0]) & (rep_df["week_num"] == week_range[0])]
         if not rr.empty:
             rep_label = f"{float(rr.iloc[0]['repeat_rate_pct']):.2f}%"
 

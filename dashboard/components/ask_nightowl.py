@@ -78,9 +78,9 @@ def _render_chart(chart_spec: dict | None, rows: list | dict) -> None:
     if ctype == "forecast" and chart_spec.get("series"):
         df = pd.DataFrame(chart_spec["series"])
         fig = go.Figure()
-        fig.add_trace(go.Scatter(x=df["date_ist"], y=df["forecast_high_orders"], mode="lines", line=dict(width=0), showlegend=False))
-        fig.add_trace(go.Scatter(x=df["date_ist"], y=df["forecast_low_orders"], mode="lines", fill="tonexty", fillcolor="rgba(6,182,212,0.18)", line=dict(width=0), name="Empirical P10–P90"))
-        fig.add_trace(go.Scatter(x=df["date_ist"], y=df["forecast_base_orders"], mode="lines+markers", line=dict(color="#06B6D4", width=2.5), name="Base Forecast"))
+        fig.add_trace(go.Scatter(x=df["forecast_date"], y=df["sensitivity_high_orders"], mode="lines", line=dict(width=0), showlegend=False))
+        fig.add_trace(go.Scatter(x=df["forecast_date"], y=df["sensitivity_low_orders"], mode="lines", fill="tonexty", fillcolor="rgba(6,182,212,0.18)", line=dict(width=0), name="Empirical P10–P90"))
+        fig.add_trace(go.Scatter(x=df["forecast_date"], y=df["forecast_base_orders"], mode="lines+markers", line=dict(color="#06B6D4", width=2.5), name="Base Forecast"))
         fig.update_layout(**LAYOUT, title=chart_spec["title"], xaxis_title="Forecast Date", yaxis_title="Daily Delivered Night Orders")
         st.plotly_chart(fig, use_container_width=True)
         return

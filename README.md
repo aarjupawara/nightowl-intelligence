@@ -2,93 +2,89 @@
 
 > **Turning Late-Night Orders into Sustainable Business Decisions.**
 
-NightOwl Intelligence is an AI-powered quick-commerce profitability, customer growth, operational, and strategic decision intelligence platform built for the **India AI Open Round 2 — Data Analyst (Gen AI) Build** competition.
+AI-powered quick-commerce profitability, experimentation, forecasting, and strategic decision intelligence platform built for **India AI Open Round 2 — Data Analyst (Gen AI) Build**.
 
-## Business Context
+**Executive Recommendation:** **RESTRUCTURE** — Retain core night delivery (`00:00–04:00` IST), end blanket `₹25` free delivery via a controlled pilot, close near-break-even gaps in Bengaluru (`+361` orders / `+1.61` per store-night) & Mumbai (`+1,759` / `+7.85`), and investigate avoidable-cost & coverage economics in Gurugram & Hyderabad before any store closure.
 
-Zippto launched late-night grocery delivery (`00:00`–`04:00` IST) across four Indian cities (Bengaluru, Mumbai, Gurugram, and Hyderabad) on **28 September 2026**. The CFO is concerned about financial losses, while the Growth team believes night delivery is creating customer habits and incremental demand. A randomized experiment assigned customers to `free_delivery` and `control` groups.
+## Key Documents & Deliverables
+- **One-Page CFO Decision Memo (M6):** [docs/CFO_MEMO.pdf](docs/CFO_MEMO.pdf) *(verified 1 page, A4)*
+- **Final Analytical Report (9 pages):** [docs/ANALYSIS_REPORT.pdf](docs/ANALYSIS_REPORT.pdf) *(includes vector charts & Appendix A SQL `Q01`–`Q12`)*
+- **20-Minute Judge Walkthrough Guide:** [docs/WALKTHROUGH_GUIDE.md](docs/WALKTHROUGH_GUIDE.md)
+- **AI Judgment Summary (M7):** [docs/AI_JUDGMENT_SUMMARY.md](docs/AI_JUDGMENT_SUMMARY.md) *(20 genuine entries `AJ-001`–`AJ-021`)*
+- **Requirement Traceability:** [docs/REQUIREMENT_TRACEABILITY.md](docs/REQUIREMENT_TRACEABILITY.md)
+- **Live Public Dashboard URL:** *Pending user connection at [share.streamlit.io](https://share.streamlit.io)* (`aarjupawara/nightowl-intelligence`, branch `main`, entry point `dashboard/app.py`). Zero raw data or API keys required.
 
-NightOwl Intelligence will evaluate unit economics, operational reliability, customer retention, experimental lift, and demand forecasts — backed by reproducible SQL, statistical rigor, and a grounded hybrid AI copilot.
+## Verified Headline Findings (Data Cutoff: 22 Nov 2026 IST)
+| Metric | Verified Result | Source |
+|---|---|---|
+| Clean delivered orders (16 weeks) | **316,981** (`Q01`) | `sql/business_questions/Q01.sql` |
+| Duplicate rows removed / UTC raw rows | **3,702** (`Q10`) / **102,224** (`Q11`) | `outputs/cleaning_reconciliation.json` |
+| Night variable contribution (56 nights) | **+INR 1,429,286.57** (`+₹48.71/ord`) | `outputs/unit_economics_night_day.csv` |
+| Fixed night-store cost (896 store-nights) | **INR 2,060,800.00** (`16 × 56 × ₹2,300`) | `fact_store_night_costs` |
+| Night operating contribution (`Q06`) | **-INR 631,513.43** (`-₹21.52/ord`) | `sql/business_questions/Q06.sql` |
+| Worst night city (`Q07`) | **Hyderabad (`-₹52.14/ord`)** | `sql/business_questions/Q07.sql` |
+| Official night repeat rate (`Q08`) | **85.7159%** (`79.36%` 28d complete window) | `outputs/customer_retention.csv` |
+| Free-delivery ITT lift (`Q12`) | **+14.86%** (`0.746706` vs `0.650129`) | `sql/business_questions/Q12.sql` |
+| Experiment economic effect (ITT) | **-₹12.48/user (`-30.96%`, p=1.10e-47)** | `outputs/experiment_economic_impact.csv` |
+| Required break-even lift (free delivery) | **+66.37%** (pure ₹25 waiver: `+67.59%`) | `outputs/experiment_economic_impact.csv` |
+| 28-day base forecast (`2026-11-23..12-20`) | **14,151.76 orders → -INR 341,174.01** | `outputs/forecast_financial_scenarios.csv` |
 
-## Current Implementation Status
-
-**Phase 6 — 9/9 Enterprise Pages Live + Verified Hybrid AI Copilot (`Ask NightOwl`)**
-
-- [x] Public GitHub repository (`main`) & **5 consecutive green GitHub Actions CI runs**
-- [x] Official Zippto Night Owl v1.1 dataset verified & safely extracted (git-ignored)
-- [x] **M1 Data Trust Engine (`src/cleaning/*`):** 16-stage atomic pipeline, 12 curated Parquet datasets, exact `DECIMAL(18,2)` math, independent SQL reconciliation (`13/13` PASS)
-- [x] **M2 Unit Economics & DuckDB Warehouse (`src/warehouse/*`):** `fact_delivered_orders`, `fact_store_night_costs` (`896` store-nights, `INR 2,060,800`), city/hour/store profitability & break-even
-- [x] **M3 All 12 Official SQL Answers (`sql/business_questions/Q01.sql`..`Q12.sql`):** Independently cross-verified via Pandas/NumPy (`0.0` abs_diff on all 12)
-- [x] **M4 Experiment Intelligence Lab + B1 Daytime Spillover (`src/analytics/*`):** `42,000`-user ITT, SRM, balance, `B=3,000` bootstrap CIs, Holm adj., novelty decay, retention cohorts & ops SLA audit
-- [x] **B2 28-Day Night-Order Forecast & Decision Studio (`src/forecasting/*`, `src/decision_engine/*`):** Coherent bottom-up `moving_avg_7` (`COMPANY` `h=14` WAPE `3.957%`), empirical P10/P90 bands, simulator, break-even, sensitivity & recommendations
-- [x] **B3 `Ask NightOwl` Hybrid AI Copilot (`ai/`):** `26` allowlisted tools + BM25 retrieval (`36` chunks) + deterministic API-independent mode + hard security guardrails (**`49/49` eval, `15/15` adversarial PASS**)
-- [x] **M5 9/9 Live Dashboard Pages:** Executive, Decision Studio, Financial (combined City × Band × Week × Group filters), Experiment Lab, Customer, Operational, Verified Business Answers, Data Trust Center, Ask NightOwl
-- [x] **M7 AI Judgment Log (`docs/AI_JUDGMENT.md`, `docs/AI_JUDGMENT_SUMMARY.md`):** 20 genuine verified entries (`AJ-001`–`AJ-020`)
-- [ ] Phase 7: One-page ReportLab PDF CFO Memo (M6), final analytical report, live public URL & independent QA
-
-> **Deployment Data-Access Strategy:** All **9/9 live dashboard pages** and `Ask NightOwl` run entirely on safe aggregate CSV/JSON artifacts in `outputs/` (`public_filter_cube.csv`, `public_store_night_ledger_cube.csv`, `public_repeat_rate_lookups.csv`, etc.) with **zero raw CSVs, Parquet, `.duckdb`, or paid API keys required**.
-
-## Planned Capabilities
-
-1. Data Trust and Reliability Engine (profiling, cleaning, deduplication, IST normalization, refund linkage, quarantine)
-2. Financial Intelligence Engine (unit economics by city & hour band, fixed store-night allocation including zero-order nights)
-3. Promotion and Revenue Leakage Intelligence
-4. Operational Intelligence Engine (on-time SLA, delivery duration, store/rider loads)
-5. Customer Growth and Retention Intelligence (night repeat rates, cohorts, daytime spillover)
-6. Experiment Intelligence Lab (ITT, confidence intervals, p-values, weekly novelty)
-7. Forecasting Intelligence (4-week night-order demand forecast with uncertainty bands)
-8. Decision Intelligence Studio & Strategic Recommendation Engine
-9. Hybrid AI Business Copilot (`Ask NightOwl` using approved SQL tools, BM25 retrieval, and deterministic scenario tools)
-10. One-page CFO Memo (PDF & web report) and Automated Insight Engine
-
-## Technology Stack
-
-- **Data & Storage:** Python 3.12, DuckDB, Pandas, NumPy, PyArrow, Parquet
-- **Statistics & Forecasting:** SciPy, Statsmodels
-- **App & Visualization:** Streamlit, Plotly
-- **Validation & Config:** Pydantic, PyYAML, Pytest
-- **Retrieval & Reporting:** `rank-bm25`, ReportLab, Jupyter
-- **CI & VCS:** Git, GitHub, GitHub Actions
-
-## Local Setup
-
-```powershell
-# 1. Clone repository
-git clone https://github.com/aarjupawara/nightowl-intelligence.git
-cd nightowl-intelligence
-
-# 2. Create and activate virtual environment (Python 3.11 or 3.12 recommended)
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# 3. Install dependencies
-python -m pip install -r requirements.txt
-
-# 4. Configure optional environment variables (never commit .env)
-Copy-Item .env.example .env
-
-# 5. Download and verify the official dataset into data/raw/ (ignored by Git)
-python scripts/download_dataset.py
-
-# 6. Run lightweight source verification
-python scripts/inspect_sources.py
-
-# 7. Run foundation tests (CI-safe subset excludes dataset-dependent tests)
-pytest -m "not dataset"
-
-# 8. Run dataset-dependent foundation tests locally
-pytest
-
-# 9. Launch the Streamlit application skeleton
-streamlit run dashboard/app.py
+## Architecture
+```mermaid
+flowchart LR
+    RAW["Raw CSVs (git-ignored)"] --> CLN["Data Trust Engine<br/>src/cleaning/ (M1)"]
+    CLN --> WH["DuckDB Warehouse<br/>nightowl.duckdb (M2/M3)"]
+    WH --> ANA["Analytics & Inference<br/>M4 + B1 + B2"]
+    WH --> EXP["Safe Public Cubes<br/>outputs/public_*.csv (576 rows)"]
+    ANA --> EXP
+    EXP --> UI["Streamlit App (9/9 Pages)<br/>dashboard/app.py"]
+    EXP --> AI["Ask NightOwl Copilot<br/>26 Tools + BM25 (B3)"]
+    AI --> UI
+    EXP --> PDF["ReportLab Vector PDFs<br/>CFO_MEMO + ANALYSIS_REPORT"]
 ```
 
-## Dataset Acquisition & Data Policy
+## Nine Live Dashboard Pages (Zero Raw Data Required)
+1. **Executive Command Center** — `RESTRUCTURE` decision headline, KPIs, waterfall, city chart, experiment & novelty, forecast, action cards.
+2. **Decision Intelligence Studio** — 7 tabs: 28d forecast, profitability simulator, break-even, fee strategy, store network, capacity, recommendations.
+3. **Financial Intelligence** — Combined **City × 5 Active Hour Bands × Weeks 9–16 × Experiment Group** filters (`14/14` DuckDB parity), waterfalls, heatmaps, promos.
+4. **Experiment Intelligence Lab** — ITT outcomes, SRM, balance SMDs, `B=3,000` bootstrap CIs, Holm adj., weekly decay, break-even lift.
+5. **Customer Intelligence** — Repeat rates, 7/14/28d complete-window cohorts, segments, daytime spillover.
+6. **Operational Intelligence** — Cancellations, SLA promise confounder (`15m` vs `10m`), observed rider workload, refund-delay association.
+7. **Verified Business Answers** — All 12 locked official SQL questions (`0.0` abs_diff vs independent Pandas).
+8. **Data Trust Center** — M1 cleaning audit, mutually exclusive reconciliation (`13/13` PASS), duplicate/city/UTC/refund evidence.
+9. **Ask NightOwl** — Hybrid AI copilot in transparent **API-independent deterministic mode** (`26` tools + `36` BM25 chunks + security guardrails).
 
-The official competition dataset is **Zippto Night Owl v1.1** (`zippto_night_owl_v1.1.zip`, 9,098,609 bytes). Run `python scripts/download_dataset.py` to download it directly from the official CloudFront URL, verify archive integrity, validate against path traversal, extract safely into `data/raw/`, and generate `data/raw/download_manifest.json`.
+## AI Evaluation Summary (Honest Separation)
+- **Dev regression benchmark (49 cases):** `49/49` (`100.0%`), `15/15` adversarial PASS, `13/13` official answers PASS, mean latency `2.26 ms`.
+- **Unseen held-out benchmark (32 new cases, first-pass):** **`20/32 (62.5%)`** — status accuracy `93.75%`, `4/4` prompt injections blocked, `3/3` unsupported abstained. Post-fix regression after `HO-12/13/15/23` fixes: `23/32 (71.88%)`.
 
-Raw data, processed customer-level data, quarantined rows, local DuckDB databases, and secrets are excluded from Git via `.gitignore` until redistribution permissions are verified.
+## Local Setup & Full Reproduction
+```powershell
+git clone https://github.com/aarjupawara/nightowl-intelligence.git
+cd nightowl-intelligence
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 
-## Repository Structure
+# Run dashboard immediately using committed safe outputs (no raw data or API key needed):
+streamlit run dashboard/app.py
 
-See [PROJECT_SPEC.md](PROJECT_SPEC.md) for the complete architecture, module list, 12 official business questions, and phased roadmap.
+# Full reproduction from official dataset:
+python scripts/download_dataset.py
+python scripts/run_phase1_profiling.py
+python scripts/run_phase2_cleaning.py
+python scripts/run_phase3_warehouse.py
+python scripts/run_business_answers.py
+python scripts/run_phase4_analytics.py
+python scripts/run_phase5_analytics.py
+python scripts/export_public_aggregates.py
+python scripts/build_knowledge_base.py
+python scripts/run_ai_evaluation.py
+python scripts/run_heldout_ai_eval.py
+python scripts/run_phase7_audit.py
+python scripts/generate_reports.py
+pytest
+```
+
+## Known Limitations & Redistribution Policy
+Raw, processed customer-level, and quarantined datasets (`data/raw/*`, `data/processed/*`, `*.parquet`, `*.duckdb`) are strictly excluded from Git. Source data lacks live rider shift/availability logs, cancellation reasons/initiators, refund recovery splits, lease avoidability, customer coordinates, and corporate overhead; only 56 post-launch days exist. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).

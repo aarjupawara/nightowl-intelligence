@@ -10,8 +10,9 @@
 | **Phase 3** | DuckDB analytical warehouse, Semantic metric engine, M2 unit economics, M3 all 12 answers, Finance/Answers/Exec pages | **Completed** (`fb86c72`, CI Green) | See `docs/PHASE3_IMPLEMENTATION_REPORT.md` |
 | **Phase 4** | M4 Experiment Lab, Customer Retention/Cohorts, Ops/SLA/Workload, Daytime Spillover (Bonus 1), 7/9 live pages | **Completed** (`b89b961`, CI Green) | See `docs/PHASE4_IMPLEMENTATION_REPORT.md` |
 | **Phase 5** | 4-week Demand Forecast (Bonus 2), Decision Intelligence Studio, Simulator, Break-Even, Recommendations, 8/9 live pages | **Completed (`28e02bc`, CI Green)** | See `docs/PHASE5_IMPLEMENTATION_REPORT.md` |
-| **Phase 6** | Hybrid AI Copilot `Ask NightOwl` (Bonus 3), 26 tools, BM25 RAG, Security, 49-case Eval, M5 combined filters, 9/9 live pages | **Completed (pending final review & M6 PDF)** | See `docs/PHASE6_IMPLEMENTATION_REPORT.md` |
-| Phase 7 | One-page ReportLab PDF CFO Memo (M6), final analytical report, public deployment & independent QA | Not Started | — |
+| **Phase 6** | Hybrid AI Copilot `Ask NightOwl` (Bonus 3), 26 tools, BM25 RAG, Security, 49-case Eval, M5 combined filters, 9/9 live pages | **Completed (`694176e`, CI Green)** | See `docs/PHASE6_IMPLEMENTATION_REPORT.md` |
+| **Phase 7** | Final Submission Engineering: M5 hour-band cube (`14/14` parity), 32-q unseen AI eval, Exec UI polish, `CFO_MEMO.pdf` (1p), `ANALYSIS_REPORT.pdf` (9p), Walkthrough | **Release Candidate (public URL pending user connection)** | See `docs/PHASE7_IMPLEMENTATION_REPORT.md` |
+| Phase 8 | Independent judging simulation, live URL verification & walkthrough rehearsal | Not Started | — |
 
 ## Phase 0 Task Checklist
 
