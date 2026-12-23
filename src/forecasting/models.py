@@ -57,7 +57,7 @@ def forecast_trend_weekday_ols(y: np.ndarray, dates: pd.DatetimeIndex, horizon: 
         return forecast_seasonal_naive_7(y, dates, horizon)
     try:
         t_train = np.arange(len(y), dtype=np.float64)
-        dow_train = np.asarray(dates.dayofweek, dtype=int)
+        dow_train = np.asarray(dates.day_of_week, dtype=int)
         # Design matrix: intercept + trend + 6 weekday dummies (Mon=0 reference)
         X_train = np.column_stack(
             [np.ones(len(y)), t_train] + [(dow_train == d).astype(np.float64) for d in range(1, 7)]
@@ -69,7 +69,7 @@ def forecast_trend_weekday_ols(y: np.ndarray, dates: pd.DatetimeIndex, horizon: 
 
         future_dates = pd.date_range(dates[-1] + pd.Timedelta(days=1), periods=horizon, freq="D")
         t_fut = np.arange(len(y), len(y) + horizon, dtype=np.float64)
-        dow_fut = np.asarray(future_dates.dayofweek, dtype=int)
+        dow_fut = np.asarray(future_dates.day_of_week, dtype=int)
         X_fut = np.column_stack(
             [np.ones(horizon), t_fut] + [(dow_fut == d).astype(np.float64) for d in range(1, 7)]
         )

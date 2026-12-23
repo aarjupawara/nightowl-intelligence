@@ -18,6 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from dashboard.components.ask_nightowl import render_ask_nightowl  # noqa: E402
 from dashboard.components.business_answers import render_business_answers  # noqa: E402
 from dashboard.components.customer_intelligence import render_customer_intelligence  # noqa: E402
 from dashboard.components.data_trust_center import render_data_trust_center  # noqa: E402
@@ -41,7 +42,7 @@ PAGES = [
     ("Operational Intelligence", "Phase 4 (LIVE)", "Cancellations, SLA vs. actual speed, observed rider workload & refund-delay associations."),
     ("Verified Business Answers", "Phase 3 (LIVE)", "All 12 official business questions with reproducible SQL & independent verification."),
     ("Data Trust Center", "Phase 2 (LIVE)", "Production cleaning audit, reconciliation, lineage metrics, and M1 answers."),
-    ("Ask NightOwl", "Phase 6", "Grounded hybrid AI copilot with SQL tools and BM25 retrieval."),
+    ("Ask NightOwl", "Phase 6 (LIVE)", "Grounded hybrid AI copilot with 26 allowlisted tools, BM25 retrieval & guardrails."),
 ]
 
 
@@ -123,7 +124,7 @@ def main() -> None:
 
     with st.sidebar:
         st.markdown("### 🦉 NightOwl Intelligence")
-        st.caption(f"V{cfg['project']['version']} · Phase 0 Foundation")
+        st.caption(f"V{cfg['project']['version']} · Phase 6 Complete")
         st.divider()
         selected_page = st.radio(
             "Navigation (Planned Modules)",
@@ -143,8 +144,8 @@ def main() -> None:
     st.markdown('<div class="no-hero-title">NightOwl Intelligence V7.0</div>', unsafe_allow_html=True)
     st.markdown(f"*{cfg['project']['tagline']}*")
     st.markdown(
-        '<span class="no-badge no-badge-ok">PHASE 5 — 8/9 ENTERPRISE PAGES LIVE</span> '
-        '<span class="no-badge">FORECAST + DECISION STUDIO READY</span>',
+        '<span class="no-badge no-badge-ok">PHASE 6 — 9/9 ENTERPRISE PAGES LIVE</span> '
+        '<span class="no-badge">ASK NIGHTOWL + M1–M4 + BONUSES 1–3</span>',
         unsafe_allow_html=True,
     )
     st.write("")
@@ -172,6 +173,9 @@ def main() -> None:
         return
     if selected_page == "Data Trust Center":
         render_data_trust_center()
+        return
+    if selected_page == "Ask NightOwl":
+        render_ask_nightowl()
         return
 
     page_info = next(p for p in PAGES if p[0] == selected_page)

@@ -9,13 +9,9 @@
 | **Phase 2** | Production Data Trust Engine, cleaning, reconciliation, M1 audit, Q01/Q10/Q11, Data Trust Center | **Completed** (`b4a2dc1`, CI Green) | See `docs/PHASE2_IMPLEMENTATION_REPORT.md` |
 | **Phase 3** | DuckDB analytical warehouse, Semantic metric engine, M2 unit economics, M3 all 12 answers, Finance/Answers/Exec pages | **Completed** (`fb86c72`, CI Green) | See `docs/PHASE3_IMPLEMENTATION_REPORT.md` |
 | **Phase 4** | M4 Experiment Lab, Customer Retention/Cohorts, Ops/SLA/Workload, Daytime Spillover (Bonus 1), 7/9 live pages | **Completed** (`b89b961`, CI Green) | See `docs/PHASE4_IMPLEMENTATION_REPORT.md` |
-| **Phase 5** | 4-week Demand Forecast (Bonus 2), Decision Intelligence Studio, Simulator, Break-Even, Recommendations, 8/9 live pages | **Completed (pending user approval to start Phase 6)** | See `docs/PHASE5_IMPLEMENTATION_REPORT.md` |
-| Phase 6 | Hybrid AI Copilot `Ask NightOwl` (Bonus 3), One-page PDF CFO Memo (M6), Final QA & Judge Walkthrough Pack | Not Started | — |
-| Phase 3 | Experiment Lab (M4), Customer & Daytime spillover (Bonus 1) | Not Started | — |
-| Phase 4 | Operations, Promos, 4-week forecast (Bonus 2), Decision Engine | Not Started | — |
-| Phase 5 | Full 9-page Streamlit Dashboard (M5) | Not Started | — |
-| Phase 6 | Hybrid AI Copilot (Bonus 3), One-page CFO Memo (M6) | Not Started | — |
-| Phase 7 | Independent QA, deployment, final submission polish | Not Started | — |
+| **Phase 5** | 4-week Demand Forecast (Bonus 2), Decision Intelligence Studio, Simulator, Break-Even, Recommendations, 8/9 live pages | **Completed (`28e02bc`, CI Green)** | See `docs/PHASE5_IMPLEMENTATION_REPORT.md` |
+| **Phase 6** | Hybrid AI Copilot `Ask NightOwl` (Bonus 3), 26 tools, BM25 RAG, Security, 49-case Eval, M5 combined filters, 9/9 live pages | **Completed (pending final review & M6 PDF)** | See `docs/PHASE6_IMPLEMENTATION_REPORT.md` |
+| Phase 7 | One-page ReportLab PDF CFO Memo (M6), final analytical report, public deployment & independent QA | Not Started | — |
 
 ## Phase 0 Task Checklist
 

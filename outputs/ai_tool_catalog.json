@@ -1,0 +1,868 @@
+[
+  {
+    "tool_id": "TOOL_OFFICIAL_ANSWERS",
+    "description": "Retrieve one or all 12 locked official competition business answers (Q01\u2013Q12).",
+    "parameters": {
+      "question_id": "optional str (Q01\u2013Q12)"
+    },
+    "allowed_values": {
+      "question_id": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08",
+        "Q09",
+        "Q10",
+        "Q11",
+        "Q12"
+      ]
+    },
+    "default_scope": "Official locked competition definitions",
+    "data_source": "outputs/business_answers.csv",
+    "output_schema": [
+      "question_id",
+      "official_question",
+      "answer",
+      "unit",
+      "scope",
+      "sql_file",
+      "verification_status"
+    ],
+    "units": "varies by question",
+    "metric_contract": "Locked official Q01\u2013Q12 definitions; never overwritten by exploratory filters",
+    "limitations": "Official scope only; ask filtered questions separately.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_EXECUTIVE_KPIS",
+    "description": "Cross-functional executive KPI snapshot across post-launch orders, GMV, margin, repeat, SLA, refunds, and profitable stores.",
+    "parameters": {
+      "day_night": "optional Night|Day|Both"
+    },
+    "allowed_values": {
+      "day_night": [
+        "Night",
+        "Day",
+        "Both"
+      ]
+    },
+    "default_scope": "Post-launch 56 nights (2026-09-28..2026-11-22)",
+    "data_source": "outputs/unit_economics_night_day.csv + outputs/store_break_even.csv",
+    "output_schema": [
+      "metric",
+      "value",
+      "unit",
+      "context"
+    ],
+    "units": "orders / INR / %",
+    "metric_contract": "Official contribution includes 896 eligible store-nights = INR 2,060,800",
+    "limitations": "Corporate overhead and supplier funding splits are unavailable.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_UNIT_ECONOMICS_ND",
+    "description": "Official unit economics comparing Night (00:00\u201304:00 IST) vs Day (04:00\u201324:00 IST).",
+    "parameters": {
+      "day_night": "optional Night|Day|Both"
+    },
+    "allowed_values": {
+      "day_night": [
+        "Night",
+        "Day",
+        "Both"
+      ]
+    },
+    "default_scope": "Post-launch 56 nights (2026-09-28..2026-11-22)",
+    "data_source": "outputs/unit_economics_night_day.csv",
+    "output_schema": [
+      "day_night_label",
+      "delivered_orders",
+      "gross_gmv_inr",
+      "net_gmv_inr",
+      "aov_inr",
+      "net_revenue_inr",
+      "variable_contribution_inr",
+      "fixed_store_night_cost_inr",
+      "operating_contribution_inr",
+      "contribution_per_order_inr",
+      "refund_rate_pct",
+      "on_time_pct"
+    ],
+    "units": "orders / INR / %",
+    "metric_contract": "Net revenue = 0.22*(GMV - discount) + delivery_fee; Night includes INR 2,300/store-night",
+    "limitations": "Does not include corporate overhead or refund recovery splits.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_CITY_PROFITABILITY",
+    "description": "City-level profitability, net GMV, AOV, variable & operating contribution (supports single city or city comparison).",
+    "parameters": {
+      "city": "optional city",
+      "compare_cities": "optional list[city]",
+      "day_night": "optional Night|Day|Both"
+    },
+    "allowed_values": {
+      "city": [
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ],
+      "day_night": [
+        "Night",
+        "Day",
+        "Both"
+      ]
+    },
+    "default_scope": "Post-launch 56 nights (Night default)",
+    "data_source": "outputs/unit_economics_by_city.csv",
+    "output_schema": [
+      "city",
+      "day_night_label",
+      "delivered_orders",
+      "net_gmv_inr",
+      "aov_inr",
+      "variable_contribution_inr",
+      "fixed_store_night_cost_inr",
+      "operating_contribution_inr",
+      "contribution_per_order_inr",
+      "refund_rate_pct",
+      "on_time_pct"
+    ],
+    "units": "orders / INR / %",
+    "metric_contract": "Direct store-night ledger cost aggregates cleanly by city (4 stores \u00d7 56 nights = INR 515,200/city)",
+    "limitations": "Does not quantify lease avoidability or inter-store distance.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_STORE_PROFITABILITY",
+    "description": "Store-level night profitability and break-even metrics across the 16 night-enabled stores.",
+    "parameters": {
+      "city": "optional city",
+      "store_id": "optional store_id"
+    },
+    "allowed_values": {
+      "city": [
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ]
+    },
+    "default_scope": "Post-launch 56 nights (16 night-enabled stores)",
+    "data_source": "outputs/store_profitability.csv + outputs/store_break_even.csv",
+    "output_schema": [
+      "store_id",
+      "city",
+      "night_orders",
+      "avg_orders_per_store_night",
+      "total_var_contrib_inr",
+      "total_fixed_cost_inr",
+      "total_operating_contrib_inr",
+      "contrib_per_order_inr"
+    ],
+    "units": "orders / INR",
+    "metric_contract": "Exact 56 eligible store-nights per store (INR 128,800 fixed cost/store)",
+    "limitations": "Store closure savings depend on unverified avoidable-cost and transfer fractions.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_HOURLY_ECONOMICS",
+    "description": "Hour-by-hour unit economics (0\u201323 IST) with descriptive fixed-cost allocation.",
+    "parameters": {
+      "city": "optional city",
+      "hour": "optional int 0\u201323",
+      "day_night": "optional Night|Day|Both"
+    },
+    "allowed_values": {
+      "hour": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "day_night": [
+        "Night",
+        "Day",
+        "Both"
+      ]
+    },
+    "default_scope": "Post-launch 56 nights (24 placement hours)",
+    "data_source": "outputs/unit_economics_by_hour.csv + outputs/unit_economics_city_hour.csv",
+    "output_schema": [
+      "ist_hour",
+      "delivered_orders",
+      "contribution_per_order_inr",
+      "variable_contribution_inr",
+      "operating_contribution_inr"
+    ],
+    "units": "orders / INR",
+    "metric_contract": "Fixed night-store cost allocated proportionally to orders for descriptive hourly views only",
+    "limitations": "Allocated fixed cost is descriptive, not marginal hourly avoidable cost.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_REFUND_RATES",
+    "description": "Refund exposure and refunded GMV % of gross GMV (parent-cohort attribution).",
+    "parameters": {
+      "city": "optional city",
+      "day_night": "optional Night|Day|Both"
+    },
+    "allowed_values": {
+      "city": [
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ],
+      "day_night": [
+        "Night",
+        "Day",
+        "Both"
+      ]
+    },
+    "default_scope": "Post-launch parent-order cohort (incl. trailing Nov 23 refunds)",
+    "data_source": "outputs/unit_economics_by_city.csv + outputs/refund_reconciliation.json",
+    "output_schema": [
+      "city",
+      "day_night_label",
+      "gross_gmv_inr",
+      "refund_gmv_abs_inr",
+      "refund_rate_pct"
+    ],
+    "units": "INR / %",
+    "metric_contract": "CLN-005 strict terminal -R parent linkage; 100% linked",
+    "limitations": "Refund funding, supplier recovery, and fee reversal data are absent.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_CANCELLATION_RATES",
+    "description": "Observed order-attempt cancellation rates by city and Night/Day (excludes refunds from attempts).",
+    "parameters": {
+      "city": "optional city",
+      "day_night": "optional Night|Day|Both"
+    },
+    "allowed_values": {
+      "city": [
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ],
+      "day_night": [
+        "Night",
+        "Day",
+        "Both"
+      ]
+    },
+    "default_scope": "Post-launch observed order attempts (delivered + cancelled)",
+    "data_source": "outputs/operational_summary.csv",
+    "output_schema": [
+      "city",
+      "day_night_label",
+      "observed_attempts",
+      "delivered_orders",
+      "cancelled_orders",
+      "cancellation_rate_pct"
+    ],
+    "units": "attempts / %",
+    "metric_contract": "Denominator = delivered + cancelled attempts; refunds excluded",
+    "limitations": "Cancellation reason, initiator, and unobserved demand are NOT in the source dataset.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_SLA_DELIVERY",
+    "description": "Promised SLA on-time % alongside actual median/P90 delivery duration and common absolute thresholds (\u226410m/\u226415m/\u226420m).",
+    "parameters": {
+      "city": "optional city",
+      "day_night": "optional Night|Day|Both"
+    },
+    "allowed_values": {
+      "city": [
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ],
+      "day_night": [
+        "Night",
+        "Day",
+        "Both"
+      ]
+    },
+    "default_scope": "Post-launch delivered orders (100% duration coverage)",
+    "data_source": "outputs/operational_summary.csv + outputs/delivery_sla_comparison.csv",
+    "output_schema": [
+      "city",
+      "day_night_label",
+      "on_time_pct",
+      "median_min",
+      "p90_min",
+      "avg_promised_min"
+    ],
+    "units": "% / minutes",
+    "metric_contract": "On-time = delivered_minutes <= promised_minutes",
+    "limitations": "Night uses 15m promise vs Day 10m promise; observational only (not causal proof).",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_RIDER_WORKLOAD",
+    "description": "Observed delivered orders per active rider (NOT true rider utilization or idle count).",
+    "parameters": {
+      "city": "optional city",
+      "day_night": "optional Night|Day|Both"
+    },
+    "allowed_values": {
+      "day_night": [
+        "Night",
+        "Day",
+        "Both"
+      ]
+    },
+    "default_scope": "Post-launch observed delivered orders per active rider",
+    "data_source": "outputs/rider_workload_summary.csv",
+    "output_schema": [
+      "city",
+      "day_night_label",
+      "active_riders",
+      "orders_per_active_rider"
+    ],
+    "units": "riders / orders per rider",
+    "metric_contract": "Observed order count divided by distinct riders delivering orders",
+    "limitations": "Live shift logs, rider availability, queue time, and idle rider counts do NOT exist in source data.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_PROMOTION_ECONOMICS",
+    "description": "Descriptive comparison of orders with and without NIGHT15/other promotions.",
+    "parameters": {
+      "day_night": "optional Night|Day|Both"
+    },
+    "allowed_values": {
+      "day_night": [
+        "Night",
+        "Day",
+        "Both"
+      ]
+    },
+    "default_scope": "Post-launch descriptive promo comparison",
+    "data_source": "outputs/promotion_performance.csv",
+    "output_schema": [
+      "promo_code",
+      "day_night_label",
+      "delivered_orders",
+      "aov_inr",
+      "avg_discount_inr",
+      "avg_var_contrib_inr"
+    ],
+    "units": "orders / INR",
+    "metric_contract": "Descriptive (non-causal); distinct from randomized free-delivery assignment",
+    "limitations": "Promo funding/vendor cost-sharing unavailable; self-selection likely.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_CUSTOMER_REPEAT",
+    "description": "Official Q08 night repeat rate and exact precomputed distinct-customer repeat rates by supported scopes.",
+    "parameters": {
+      "city": "optional city",
+      "experiment_group": "optional free_delivery|control",
+      "week_num": "optional int 9\u201316"
+    },
+    "allowed_values": {
+      "city": [
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ],
+      "experiment_group": [
+        "free_delivery",
+        "control"
+      ]
+    },
+    "default_scope": "Post-launch night adopters (\u22651 night order)",
+    "data_source": "outputs/public_repeat_rate_lookups.csv + outputs/customer_repeat_summary.csv",
+    "output_schema": [
+      "scope_type",
+      "city",
+      "experiment_group",
+      "week_num",
+      "night_customers",
+      "repeat_customers",
+      "repeat_rate_pct"
+    ],
+    "units": "customers / %",
+    "metric_contract": "Conditional on adopting night delivery; non-additive across arbitrary combinations",
+    "limitations": "Post-treatment selection possible when comparing repeat rates across experiment arms.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_RETENTION_COHORTS",
+    "description": "Complete-window 7/14/28-day night repeat rates and weekly retention cohorts.",
+    "parameters": {},
+    "allowed_values": {},
+    "default_scope": "Eligible night adopters with full observation windows",
+    "data_source": "outputs/customer_retention.csv + outputs/customer_cohorts.csv",
+    "output_schema": [
+      "horizon_days",
+      "eligible_customers",
+      "retained_customers",
+      "retention_pct"
+    ],
+    "units": "customers / %",
+    "metric_contract": "Only includes adopters whose observation window completes before 2026-11-22",
+    "limitations": "Limited to 8 post-launch weeks; no long-term habit claim.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_EXPERIMENT_VALIDITY",
+    "description": "Experiment assignment counts, SRM chi-square test, baseline balance (|SMD|), and delivery-fee compliance.",
+    "parameters": {},
+    "allowed_values": {},
+    "default_scope": "42,000 assigned users (ITT)",
+    "data_source": "outputs/experiment_validity.json + outputs/experiment_balance.csv + outputs/experiment_compliance.csv",
+    "output_schema": [
+      "check",
+      "value",
+      "p_value",
+      "status"
+    ],
+    "units": "users / \u03c7\u00b2 / SMD / %",
+    "metric_contract": "50:50 intended split; pre-launch covariate balance & observed compliance",
+    "limitations": "Measured balance supports randomization integrity but cannot prove unmeasured assumptions or rule out SUTVA interference.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_EXPERIMENT_FREQ",
+    "description": "ITT primary frequency lift (night orders/assigned user), conversion rate, bootstrap CIs, and Holm p-values.",
+    "parameters": {},
+    "allowed_values": {},
+    "default_scope": "42,000 assigned users (incl. zero-order users)",
+    "data_source": "outputs/experiment_results.csv",
+    "output_schema": [
+      "outcome_id",
+      "metric_name",
+      "free_delivery_est",
+      "control_est",
+      "abs_diff",
+      "rel_lift_pct",
+      "ci_low",
+      "ci_high",
+      "p_value_raw",
+      "p_value_holm_family"
+    ],
+    "units": "orders/user / % / pp",
+    "metric_contract": "Welch t-test + user-clustered bootstrap (B=3,000); Holm multiplicity adjustment",
+    "limitations": "8-week horizon; shared-rider SUTVA cannot be ruled out.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_EXPERIMENT_ECON",
+    "description": "ITT economic impact (variable contribution/user), break-even lift required, and fee-waiver comparison.",
+    "parameters": {},
+    "allowed_values": {},
+    "default_scope": "42,000 assigned users (ITT)",
+    "data_source": "outputs/experiment_economic_impact.csv + outputs/experiment_results.csv",
+    "output_schema": [
+      "scenario",
+      "ctrl_var_contrib_per_order_inr",
+      "trt_var_contrib_per_order_inr",
+      "observed_freq_lift_pct",
+      "required_break_even_lift_pct",
+      "inc_var_contrib_per_user_inr",
+      "ci_low_per_user_inr",
+      "ci_high_per_user_inr"
+    ],
+    "units": "INR/user / INR/order / %",
+    "metric_contract": "Variable contribution only (shared fixed costs NOT allocated causally); break-even uses per-order VC",
+    "limitations": "-INR 524,050 is a hypothetical all-42k-user policy contrast, NOT actual booked loss.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_EXPERIMENT_WEEKLY",
+    "description": "Weekly treatment effects (Weeks 9\u201316) and novelty-decay trend test.",
+    "parameters": {
+      "week_num": "optional int 9\u201316"
+    },
+    "allowed_values": {
+      "week_num": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    "default_scope": "336,000 assigned user-weeks (Weeks 9\u201316)",
+    "data_source": "outputs/experiment_weekly_effects.csv + outputs/experiment_validity.json",
+    "output_schema": [
+      "week_num",
+      "free_delivery_est",
+      "control_est",
+      "abs_diff",
+      "rel_lift_pct",
+      "p_value"
+    ],
+    "units": "orders/user / %",
+    "metric_contract": "All 42,000 users retained in every post-launch week",
+    "limitations": "Declining lift is consistent with novelty decay, NOT definitive proof of the underlying mechanism.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_DAYTIME_SPILLOVER",
+    "description": "ITT daytime spillover and total (Day+Night) orders/GMV/contribution effects with raw and Holm-adjusted p-values.",
+    "parameters": {},
+    "allowed_values": {},
+    "default_scope": "42,000 assigned users (ITT)",
+    "data_source": "outputs/experiment_results.csv + outputs/daytime_spillover_itt.csv",
+    "output_schema": [
+      "outcome_id",
+      "metric_name",
+      "free_delivery_est",
+      "control_est",
+      "abs_diff",
+      "rel_lift_pct",
+      "ci_low",
+      "ci_high",
+      "p_value_raw",
+      "p_value_holm_family",
+      "stat_sig_alpha_0_05_holm"
+    ],
+    "units": "orders/user / INR/user / %",
+    "metric_contract": "Spillover family (5 outcomes) adjusted with Holm correction; raw & Holm p both reported",
+    "limitations": "Non-significant day test is NOT proof of zero cannibalization. Nominal 95% CI and Holm p may disagree.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_FORECAST_SUMMARY",
+    "description": "Coherent 28-day delivered night-order forecast (2026-11-23..2026-12-20) and constant-economics financial translation.",
+    "parameters": {
+      "series_name": "optional COMPANY|Bengaluru|Mumbai|Gurugram|Hyderabad"
+    },
+    "allowed_values": {
+      "series_name": [
+        "COMPANY",
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ]
+    },
+    "default_scope": "2026-11-23..2026-12-20 (origin 2026-11-22)",
+    "data_source": "outputs/forecast_financial_scenarios.csv + outputs/forecast_metadata.json",
+    "output_schema": [
+      "series_name",
+      "scenario_band",
+      "forecast_orders_28d",
+      "projected_gmv_inr",
+      "projected_var_contrib_inr",
+      "fixed_store_night_cost_28d_inr",
+      "projected_operating_contrib_inr"
+    ],
+    "units": "orders / INR",
+    "metric_contract": "Reuses src.decision_engine.copilot_tools.tool_get_forecast_summary; bottom-up sum of city forecasts",
+    "limitations": "56-day history; empirical P10/P90 rolling-origin sensitivity bands are NOT calibrated 95% PIs.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_FORECAST_MODELS",
+    "description": "Chronological rolling-origin backtest comparison (MAE, RMSE, WAPE, Bias) across 7d, 14d, and 28d horizons.",
+    "parameters": {
+      "series_name": "optional COMPANY|Bengaluru|Mumbai|Gurugram|Hyderabad"
+    },
+    "allowed_values": {
+      "series_name": [
+        "COMPANY",
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ]
+    },
+    "default_scope": "Expanding-window chronological backtests (min_train=21d)",
+    "data_source": "outputs/forecast_model_comparison.csv",
+    "output_schema": [
+      "series_name",
+      "model_name",
+      "horizon_days",
+      "n_folds",
+      "n_eval_obs",
+      "mean_mae",
+      "mean_rmse",
+      "mean_wape_pct",
+      "mean_bias"
+    ],
+    "units": "orders / %",
+    "metric_contract": "14-day WAPE used for parsimonious model selection; 28-day backtest has only 2 folds",
+    "limitations": "Do NOT equate 14-day WAPE (3.957%) with 28-day forecast accuracy (4.507% over 2 folds).",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_BREAK_EVEN",
+    "description": "Advanced break-even order volume, required lift, AOV increase, and fee/cost improvement by Company and city.",
+    "parameters": {
+      "city": "optional city"
+    },
+    "allowed_values": {
+      "city": [
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ]
+    },
+    "default_scope": "Post-launch 56 nights (2026-09-28..2026-11-22)",
+    "data_source": "outputs/break_even_summary.csv",
+    "output_schema": [
+      "scope",
+      "orders",
+      "var_contrib_per_order_inr",
+      "fixed_cost_inr",
+      "break_even_orders",
+      "additional_orders_needed",
+      "required_volume_increase_pct",
+      "required_aov_increase_inr",
+      "required_fee_or_cost_improvement_inr",
+      "status"
+    ],
+    "units": "orders / INR / %",
+    "metric_contract": "Reuses src.decision_engine.copilot_tools.tool_get_break_even_summary",
+    "limitations": "Assumes constant observed average variable contribution per order; if VC<=0, volume alone cannot break even.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_SCENARIO_SIM",
+    "description": "Deterministic financial scenario simulator for order volume, AOV, discount, fee, rider cost, fixed cost, or store-count changes.",
+    "parameters": {
+      "baseline_scope": "optional COMPANY|city",
+      "volume_change_pct": "float [-100, 300]",
+      "aov_change_inr": "float [-400, 1000]",
+      "discount_change_inr": "float [-100, 300]",
+      "delivery_fee_change_inr": "float [-50, 150]",
+      "rider_cost_change_inr": "float [-58, 100]",
+      "fixed_per_store_night_inr": "float [0, 20000]",
+      "store_count": "optional int [0, 28]"
+    },
+    "allowed_values": {
+      "baseline_scope": [
+        "COMPANY",
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ]
+    },
+    "default_scope": "Post-launch 56 nights verified baseline",
+    "data_source": "outputs/scenario_baselines.csv + src.decision_engine.simulator.run_scenario",
+    "output_schema": [
+      "baseline",
+      "scenario",
+      "delta"
+    ],
+    "units": "orders / INR",
+    "metric_contract": "Reuses deterministic src.decision_engine.simulator.run_scenario (official formula)",
+    "limitations": "Hypothetical scenario \u2014 NOT a predicted causal demand elasticity.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_STORE_NETWORK",
+    "description": "Hypothetical store-closure scenarios (Hyderabad/Gurugram 1-store or custom avoidable-cost & transfer assumptions).",
+    "parameters": {
+      "city": "optional Hyderabad|Gurugram|Bengaluru|Mumbai",
+      "avoidable_fixed_fraction": "optional float [0,1]",
+      "demand_transfer_fraction": "optional float [0,1]"
+    },
+    "allowed_values": {
+      "city": [
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ]
+    },
+    "default_scope": "Post-launch 56 nights (average night store in city)",
+    "data_source": "outputs/store_network_scenarios.csv + src.decision_engine.strategy.simulate_store_closure",
+    "output_schema": [
+      "city",
+      "scenario",
+      "avoided_fixed_cost_inr",
+      "transferred_orders",
+      "lost_orders",
+      "net_modeled_improvement_inr",
+      "coverage_feasibility"
+    ],
+    "units": "orders / INR",
+    "metric_contract": "Reuses src.decision_engine.strategy.simulate_store_closure",
+    "limitations": "UNVERIFIED operationally \u2014 requires customer lat/long, travel times, and avoidable lease/shift cost.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_RECOMMENDATIONS",
+    "description": "Guardrail-driven strategic recommendations with evidence, assumptions, risks, pilot, and rollback criteria.",
+    "parameters": {
+      "classification": "optional FIX|KEEP|EXPANSION CANDIDATE|REVIEW|INSUFFICIENT EVIDENCE"
+    },
+    "allowed_values": {
+      "classification": [
+        "FIX",
+        "KEEP",
+        "EXPANSION CANDIDATE",
+        "REVIEW",
+        "INSUFFICIENT EVIDENCE"
+      ]
+    },
+    "default_scope": "Post-launch evidence + 28d forecast",
+    "data_source": "outputs/strategic_recommendations.json",
+    "output_schema": [
+      "rec_id",
+      "scope",
+      "classification",
+      "recommended_action",
+      "supporting_evidence",
+      "risks",
+      "proposed_pilot"
+    ],
+    "units": "structured_recommendations",
+    "metric_contract": "Reuses src.decision_engine.copilot_tools.tool_get_recommendations",
+    "limitations": "All recommendations require human management review before execution.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_DATA_QUALITY",
+    "description": "M1 data cleaning audit, exact & semantic duplicate counts, UTC timestamps, test exclusions, and reconciliation assertions.",
+    "parameters": {},
+    "allowed_values": {},
+    "default_scope": "Raw orders.csv (340,249 rows) \u2192 Curated datasets",
+    "data_source": "outputs/cleaning_reconciliation.json + outputs/data_quality_audit.csv",
+    "output_schema": [
+      "raw_orders",
+      "removed_duplicate_exact",
+      "removed_duplicate_semantic",
+      "total_duplicates_removed",
+      "removed_test_orders_after_dedup",
+      "retained_delivered",
+      "retained_refund_events",
+      "raw_utc_rows_q11",
+      "all_assertions_passed"
+    ],
+    "units": "rows / boolean",
+    "metric_contract": "Mutually exclusive row disposition reconciliation (13/13 SQL assertions PASS)",
+    "limitations": "Does not expose individual quarantined or excluded rows.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  },
+  {
+    "tool_id": "TOOL_FILTERED_CUBE",
+    "description": "Exact additive joint aggregate query across city \u00d7 day/night \u00d7 week \u00d7 experiment_group (public-compatible).",
+    "parameters": {
+      "city": "optional city",
+      "day_night": "optional Night|Day|Both",
+      "week_num": "optional int 1\u201316",
+      "experiment_group": "optional free_delivery|control"
+    },
+    "allowed_values": {
+      "city": [
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+      ],
+      "day_night": [
+        "Night",
+        "Day",
+        "Both"
+      ],
+      "week_num": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "experiment_group": [
+        "free_delivery",
+        "control"
+      ]
+    },
+    "default_scope": "Post-launch 56 nights (unless week_num 1\u20138 specified)",
+    "data_source": "outputs/public_filter_cube.csv + outputs/public_store_night_ledger_cube.csv",
+    "output_schema": [
+      "delivered_orders",
+      "gross_gmv_inr",
+      "net_gmv_inr",
+      "aov_inr",
+      "var_contrib_per_order_inr",
+      "fixed_cost_inr",
+      "operating_contrib_inr",
+      "on_time_pct",
+      "refund_rate_pct"
+    ],
+    "units": "orders / INR / %",
+    "metric_contract": "Exact weighted numerator/denominator aggregation; fixed cost omitted under experiment_group filter",
+    "limitations": "Distinct-customer repeat rate is non-additive and served only at supported scopes via TOOL_CUSTOMER_REPEAT.",
+    "supports_public_mode": true,
+    "supports_local_mode": true
+  }
+]

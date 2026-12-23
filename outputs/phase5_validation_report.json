@@ -1,8 +1,8 @@
 {
-  "runtime_seconds": 1.36,
-  "peak_rss_mb": 181.12,
-  "ram_avail_start_gb": 0.78,
-  "ram_avail_end_gb": 0.75,
+  "runtime_seconds": 1.6,
+  "peak_rss_mb": 180.9,
+  "ram_avail_start_gb": 1.01,
+  "ram_avail_end_gb": 0.97,
   "checks": {
     "baseline_orders_exact": true,
     "baseline_op_contrib_within_1_inr": true,

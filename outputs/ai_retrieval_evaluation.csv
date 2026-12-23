@@ -1,0 +1,9 @@
+query,expected_chunk,top_hit_chunk,top_score,hit_at_1,hit_at_3
+What is contribution margin?,PRIMER-CONTRIB-MARGIN,PRIMER-CONTRIB-MARGIN,16.129,True,True
+Why did we use ITT?,PRIMER-ITT,PRIMER-ITT,16.938,True,True
+Why are empty store-nights included?,PRIMER-EMPTY-STORE-NIGHTS,PRIMER-EMPTY-STORE-NIGHTS,12.68,True,True
+Why did we choose moving average?,PRIMER-MOVING-AVG,PRIMER-MOVING-AVG,10.744,True,True
+What is a confidence interval?,PRIMER-CI,PRIMER-CI,12.542,True,True
+Why can we not infer rider availability?,PRIMER-RIDER-LIMIT,PRIMER-RIDER-LIMIT,10.95,True,True
+Cancellation reasons limitations,PRIMER-CANCELLATION-LIMIT,PRIMER-CANCELLATION-LIMIT,11.389,True,True
+zxqvm nonsense unrelated astronomy token,NONE,NONE,0.0,True,True

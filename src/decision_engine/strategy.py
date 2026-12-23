@@ -113,13 +113,14 @@ def build_strategic_recommendations(
 
     # 1. Blanket free delivery policy -> FIX (Stop blanket waiver!)
     ec0 = exp_econ_df.iloc[0]
+    p_txt = "p<0.0001" if novelty_p < 1e-4 else f"p={novelty_p:.4f}"
     recs.append(
         {
             "rec_id": "REC-001",
             "scope": "Company-wide Night Delivery Fee Policy",
             "classification": "FIX",
             "recommended_action": "End blanket INR 25 free delivery at night; pivot to a targeted minimum-basket or time-limited acquisition test.",
-            "supporting_evidence": f"ITT lift +{ec0['observed_freq_lift_pct']:.2f}% falls short of +{ec0['required_break_even_lift_pct']:.2f}% break-even lift; variable contrib fell INR {ec0['inc_var_contrib_per_user_inr']:.2f}/user (W9 +36.6% -> W16 -0.03%, slope p={novelty_p:.2e}).",
+            "supporting_evidence": f"ITT lift +{ec0['observed_freq_lift_pct']:.2f}% falls short of +{ec0['required_break_even_lift_pct']:.2f}% break-even lift; variable contrib fell INR {ec0['inc_var_contrib_per_user_inr']:.2f}/user (W9 +36.6% -> W16 -0.03%, slope {p_txt} — consistent with novelty decay, mechanism not proven).",
             "business_objective": "Recover ~INR 25/order margin erosion on non-incremental repeat orders while testing targeted incentives.",
             "assumptions": "No company-wide rollout interference beyond observed experiment; user-level elasticity may differ under new threshold.",
             "uncertainty": "Hypothetical all-user policy contrast (-INR 524,050) is NOT booked loss; 8-week horizon only.",
@@ -138,12 +139,31 @@ def build_strategic_recommendations(
         op = float(row["operating_contribution_inr"])
         vc = float(row["variable_contribution_inr"])
         cpo = float(row["contribution_per_order_inr"])
-        if op >= 0:
-            cls, action = "KEEP", f"Maintain {city} 4-store night operations."
-        elif cpo >= -15.0 and vc > 0:
-            cls, action = "EXPANSION CANDIDATE", f"Keep {city} night stores open; close small break-even gap (+3–11 orders/store-night) via AOV/basket bundles and fee discipline."
+        orders_val = float(row["delivered_orders"])
+        fc_val = float(row["fixed_store_night_cost_inr"])
+        vc_per_ord = vc / orders_val if orders_val > 0 else 0.0
+        city_stores = store_be_df[store_be_df["city"] == city] if "city" in store_be_df.columns else pd.DataFrame()
+        n_stores = len(city_stores) if len(city_stores) > 0 else 4
+        n_store_nights = float(n_stores * 56)
+        if vc_per_ord > 0:
+            be_orders = int(math.ceil(fc_val / vc_per_ord))
+            gap_orders = max(0, be_orders - int(orders_val))
+            gap_pct = (100.0 * gap_orders / orders_val) if orders_val > 0 else 0.0
+            gap_per_sn = gap_orders / n_store_nights if n_store_nights > 0 else 0.0
         else:
-            cls, action = "REVIEW", f"Conduct deep operational/coverage review for {city} night stores (consolidate 4→2 or narrow peak hours 00:00–02:00 subject to avoidable cost & distance data)."
+            gap_orders, gap_pct, gap_per_sn = 0, 0.0, 0.0
+        if op >= 0:
+            cls, action = "KEEP", f"Maintain {city} {n_stores}-store night operations."
+        elif cpo >= -15.0 and vc > 0:
+            cls, action = (
+                "EXPANSION CANDIDATE",
+                f"Keep {city} night stores open; close break-even gap (+{gap_orders:,} orders, +{gap_pct:.2f}% / +{gap_per_sn:.2f} orders/store-night) via AOV/basket bundles and fee discipline.",
+            )
+        else:
+            cls, action = (
+                "REVIEW",
+                f"Conduct deep operational/coverage review for {city} night stores (+{gap_orders:,} orders, +{gap_pct:.2f}% / +{gap_per_sn:.2f} orders/store-night to break even; consolidation 4→2 or peak-window hours remain UNVERIFIED pending avoidable-cost & distance data).",
+            )
 
         recs.append(
             {

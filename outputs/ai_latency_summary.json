@@ -1,0 +1,7 @@
+{
+  "n_queries": 49,
+  "mean_ms": 2.26,
+  "median_ms": 1.76,
+  "p95_ms": 5.85,
+  "max_ms": 13.36
+}

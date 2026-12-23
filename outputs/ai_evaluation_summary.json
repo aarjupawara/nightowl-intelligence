@@ -1,0 +1,26 @@
+{
+  "total_cases": 49,
+  "overall_passed": 49,
+  "overall_pass_rate_pct": 100.0,
+  "intent_routing_accuracy_pct": 100.0,
+  "tool_selection_accuracy_pct": 100.0,
+  "official_12_passed": "13/13",
+  "adversarial_15_passed": "15/15",
+  "bm25_hit_at_1_pct": 100.0,
+  "bm25_hit_at_3_pct": 100.0,
+  "multi_turn_followup_passed": true,
+  "public_local_parity_checks": {
+    "post_launch_all": true,
+    "hyd_night_w12": true,
+    "ben_night_free_w9": true
+  },
+  "response_engine": "deterministic_fallback_no_api_key",
+  "latency_summary_ms": {
+    "n_queries": 49,
+    "mean_ms": 2.26,
+    "median_ms": 1.76,
+    "p95_ms": 5.85,
+    "max_ms": 13.36
+  },
+  "failed_cases": []
+}

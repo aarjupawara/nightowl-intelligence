@@ -50,8 +50,8 @@ def render_executive_overview() -> None:
     day_ot = float(nd.loc["Day", "on_time_pct"])
 
     st.markdown(
-        '<span class="no-badge no-badge-ok">M1–M4 + BONUSES 1–2 VERIFIED</span> '
-        '<span class="no-badge no-badge-warn">AI COPILOT &amp; CFO PDF PENDING (PHASE 6)</span>',
+        '<span class="no-badge no-badge-ok">M1–M4 + BONUSES 1–3 VERIFIED</span> '
+        '<span class="no-badge no-badge-warn">CFO PDF FINAL REVIEW PENDING</span>',
         unsafe_allow_html=True,
     )
     st.write("")

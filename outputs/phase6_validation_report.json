@@ -1,0 +1,10 @@
+{
+  "runtime_seconds": 0.35,
+  "peak_rss_mb": 110.27,
+  "ram_avail_gb": 1.56,
+  "all_official_12_passed": true,
+  "all_adversarial_15_passed": true,
+  "followup_passed": true,
+  "public_local_parity_all_true": true,
+  "overall_pass_rate_pct": 100.0
+}

@@ -58,3 +58,8 @@
 - **P005 — On-Time Null/Invalid Handling (CONFIRMED):** `0` null or `<= 0` `promised_minutes` / `delivered_minutes` on `DELIVERED` orders.
 - **P006 — Experiment Integrity Checks (CONFIRMED):** `42,000` unique customers (1:1 with `customers.csv`), all assigned `2026-09-28`. `free_delivery`: `21,098`, `control`: `20,902`. SRM `χ² = 0.9147, p = 0.3389` (no SRM). City balance `χ² = 2.4062, p = 0.4925`. Compliance proxy: `100%` zero fee in `free_delivery`, `0%` in `control`.
 - **P007 — `is_test` and Non-Standard Values (CONFIRMED `CLN-003`):** `is_test` has only `True` (`917`: `886` DELIVERED, `31` CANCELLED) and `False` (`339,332`). `100%` of orphan `customer_id` (`917`) and `discount > gmv` (`171`) belong to `is_test = True`.
+
+### D006 — Public-Compatible Joint Aggregate Cube for M5 Filtering & Ask NightOwl
+- **Status:** Accepted (Phase 6)
+- **Decision:** Export a compact, privacy-safe 192-row cube (`city × day/night × week × experiment_group`) plus 32-row store-night ledger cube and 23-row exact distinct-customer repeat-rate lookup table so all 6 mandatory M5 metrics and Ask NightOwl work in public aggregate mode without git-ignored raw/DuckDB files, matching local DuckDB read-only parity (`3/3` test scopes exact).
+- **Rationale:** Satisfies public deployment requirements while preventing non-additive distortion of repeat rates or causal attribution of shared fixed store-night costs.

@@ -9,7 +9,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from dashboard.components.filters import render_city_band_filters
+from dashboard.components.filters import render_full_m5_filters
 from src.analytics.profitability import compute_refund_adjusted_contribution
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -35,6 +35,9 @@ def _load_fin_data() -> dict[str, pd.DataFrame] | None:
         "promotion_performance.csv",
         "financial_waterfall.csv",
         "weekly_business_trends.csv",
+        "public_filter_cube.csv",
+        "public_store_night_ledger_cube.csv",
+        "public_repeat_rate_lookups.csv",
     ]
     if not all((OUT / f).exists() for f in files):
         return None
@@ -47,40 +50,93 @@ def render_financial_intelligence() -> None:
         st.warning("Phase 3 financial outputs missing. Run warehouse & business-answer scripts first.")
         return
 
-    cities, band = render_city_band_filters("fin")
-    if not cities:
-        st.info("Select at least one city to display Financial Intelligence metrics.")
+    cities, band, week_range, groups = render_full_m5_filters("fin")
+    if not cities or not groups:
+        st.info("Select at least one city and one experiment group to display Financial Intelligence metrics.")
         return
+
+    # Joint public-compatible cube powers exact additive M5 filters (City × Band × Week × Group)
+    cube = data["public_filter_cube"]
+    filt_cube = cube[
+        (cube["is_post_launch_ist"] == True)  # noqa: E712
+        & (cube["city"].isin(cities))
+        & (cube["week_num"] >= week_range[0])
+        & (cube["week_num"] <= week_range[1])
+        & (cube["experiment_group"].isin(groups))
+    ].copy()
+    if band != "Both":
+        filt_cube = filt_cube[filt_cube["day_night_label"] == band]
 
     city_df = data["unit_economics_by_city"]
     filt = city_df[city_df["city"].isin(cities)].copy()
     if band != "Both":
         filt = filt[filt["day_night_label"] == band]
 
-    if filt.empty:
+    if filt_cube.empty:
         st.warning("No records match the selected filters.")
         return
 
-    orders = int(filt["delivered_orders"].sum())
-    gross_gmv = float(filt["gross_gmv_inr"].sum())
-    refund_gmv = float(filt["refund_gmv_abs_inr"].sum())
-    net_gmv = float(filt["net_gmv_inr"].sum())
-    net_rev = float(filt["net_revenue_inr"].sum())
-    var_c = float(filt["variable_contribution_inr"].sum())
-    fixed_c = float(filt["fixed_store_night_cost_inr"].sum())
-    op_c = float(filt["operating_contribution_inr"].sum())
+    orders = int(filt_cube["delivered_orders"].sum())
+    gross_gmv = float(filt_cube["gross_gmv_inr"].sum())
+    refund_gmv = float(filt_cube["refund_gmv_abs_inr"].sum())
+    net_gmv = float(filt_cube["net_gmv_inr"].sum())
+    net_rev = float(filt_cube["net_revenue_inr"].sum())
+    var_c = float(filt_cube["variable_contribution_inr"].sum())
+    on_time_orders = int(filt_cube["on_time_orders"].sum())
+    sla_denom = int(filt_cube["sla_eligible_orders"].sum())
+    on_time_pct = (100.0 * on_time_orders / sla_denom) if sla_denom else None
+
+    both_groups = len(groups) == 2
+    if both_groups and band in {"Night", "Both"}:
+        sn_cube = data["public_store_night_ledger_cube"]
+        sn_filt = sn_cube[
+            (sn_cube["city"].isin(cities))
+            & (sn_cube["week_num"] >= week_range[0])
+            & (sn_cube["week_num"] <= week_range[1])
+        ]
+        fixed_c = float(sn_filt["fixed_store_night_cost_inr"].sum())
+        op_c = var_c - fixed_c
+        fixed_note = "Direct ledger"
+    elif not both_groups:
+        fixed_c = 0.0
+        op_c = var_c
+        fixed_note = "Excluded (single arm)"
+    else:
+        fixed_c = 0.0
+        op_c = var_c
+        fixed_note = "Day window (₹0)"
+
+    # Exact precomputed distinct-customer repeat rate lookup (non-additive metric)
+    rep_df = data["public_repeat_rate_lookups"]
+    rep_label = "N/A (non-additive)"
+    if week_range == (9, 16) and len(cities) == 4 and both_groups:
+        rr = rep_df[rep_df["scope_type"] == "overall"]
+        rep_label = f"{float(rr.iloc[0]['repeat_rate_pct']):.2f}%"
+    elif week_range == (9, 16) and len(cities) == 1 and both_groups:
+        rr = rep_df[(rep_df["scope_type"] == "city") & (rep_df["city"] == cities[0])]
+        rep_label = f"{float(rr.iloc[0]['repeat_rate_pct']):.2f}%"
+    elif week_range == (9, 16) and len(cities) == 4 and len(groups) == 1:
+        rr = rep_df[(rep_df["scope_type"] == "experiment_group") & (rep_df["experiment_group"] == groups[0])]
+        rep_label = f"{float(rr.iloc[0]['repeat_rate_pct']):.2f}%"
+    elif week_range == (9, 16) and len(cities) == 1 and len(groups) == 1:
+        rr = rep_df[(rep_df["scope_type"] == "city_experiment_group") & (rep_df["city"] == cities[0]) & (rep_df["experiment_group"] == groups[0])]
+        rep_label = f"{float(rr.iloc[0]['repeat_rate_pct']):.2f}%"
+    elif week_range[0] == week_range[1] and len(cities) == 4 and both_groups:
+        rr = rep_df[(rep_df["scope_type"] == "week") & (rep_df["week_num"] == week_range[0])]
+        if not rr.empty:
+            rep_label = f"{float(rr.iloc[0]['repeat_rate_pct']):.2f}%"
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Gross GMV", f"₹{gross_gmv:,.0f}")
+    c1.metric("Delivered Orders", f"{orders:,}", f"W{week_range[0]}–W{week_range[1]}", delta_color="off")
     c2.metric("Net GMV", f"₹{net_gmv:,.0f}", f"-₹{refund_gmv:,.0f} refunds", delta_color="off")
     c3.metric("Weighted AOV", f"₹{gross_gmv/orders:,.2f}" if orders else "N/A")
-    c4.metric("Official Net Revenue", f"₹{net_rev:,.0f}")
+    c4.metric("On-Time %", f"{on_time_pct:.2f}%" if on_time_pct is not None else "N/A", f"Repeat: {rep_label}", delta_color="off")
 
     c5, c6, c7, c8 = st.columns(4)
     c5.metric("Variable Contribution", f"₹{var_c:,.0f}", f"₹{var_c/orders:,.2f}/ord" if orders else "N/A", delta_color="off")
-    c6.metric("Fixed Night-Store Cost", f"₹{fixed_c:,.0f}", "Direct ledger", delta_color="off")
-    c7.metric("Operating Contribution", f"₹{op_c:,.0f}", f"₹{op_c/orders:,.2f}/ord" if orders else "N/A", delta_color="normal" if op_c >= 0 else "inverse")
-    c8.metric("Refund Rate", f"{100*refund_gmv/gross_gmv:.2f}%" if gross_gmv else "N/A")
+    c6.metric("Fixed Night-Store Cost", f"₹{fixed_c:,.0f}", fixed_note, delta_color="off")
+    c7.metric("Operating / Var Contrib", f"₹{op_c:,.0f}", f"₹{op_c/orders:,.2f}/ord" if orders else "N/A", delta_color="normal" if op_c >= 0 else "inverse")
+    c8.metric("Refund Rate", f"{100*refund_gmv/gross_gmv:.2f}%" if gross_gmv else "N/A", f"Net Rev: ₹{net_rev:,.0f}", delta_color="off")
 
     # Separate refund-adjusted sensitivity control (does NOT alter official Q06/Q07)
     with st.expander("Refund-Adjusted Economic Sensitivity (Separate from Official Formula CLN-008)"):
@@ -181,8 +237,8 @@ def render_financial_intelligence() -> None:
     )
 
     st.download_button(
-        "Download Filtered City Unit Economics (CSV)",
-        data=filt.to_csv(index=False).encode("utf-8"),
+        "Download Filtered Joint Aggregate Cube (CSV)",
+        data=filt_cube.to_csv(index=False).encode("utf-8"),
         file_name="nightowl_unit_economics_filtered.csv",
         mime="text/csv",
     )
