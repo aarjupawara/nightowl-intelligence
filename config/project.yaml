@@ -1,0 +1,54 @@
+# NightOwl Intelligence V7.0 — Project Configuration
+project:
+  name: "NightOwl Intelligence"
+  version: "7.0.0"
+  tagline: "Turning Late-Night Orders into Sustainable Business Decisions."
+  repository: "https://github.com/aarjupawara/nightowl-intelligence"
+  default_branch: "main"
+  competition: "India AI Open Round 2 — Data Analyst (Gen AI) Build"
+  phase: 0
+  random_seed: 42
+
+time:
+  timezone: "Asia/Kolkata"
+  timezone_abbr: "IST"
+  dataset_start_date: "2026-08-03"
+  dataset_weeks: 16
+  launch_timestamp_ist: "2026-09-28T00:00:00+05:30"
+  launch_date_ist: "2026-09-28"
+  launch_week_number: 9
+  night_hour_start_inclusive: 0
+  night_hour_end_exclusive: 4
+
+entities:
+  cities:
+    - "Bengaluru"
+    - "Mumbai"
+    - "Gurugram"
+    - "Hyderabad"
+  experiment_groups:
+    - "free_delivery"
+    - "control"
+
+paths:
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  quarantine_data_dir: "data/quarantine"
+  sample_data_dir: "data/sample"
+  duckdb_path: "data/processed/nightowl.duckdb"
+  outputs_dir: "outputs"
+  docs_dir: "docs"
+
+app:
+  page_title: "NightOwl Intelligence V7.0"
+  layout: "wide"
+  theme:
+    background: "#0B1120"
+    surface: "#111827"
+    primary: "#6366F1"
+    accent: "#06B6D4"
+    positive: "#10B981"
+    warning: "#F59E0B"
+    negative: "#EF4444"
+    text_primary: "#F8FAFC"
+    text_secondary: "#94A3B8"

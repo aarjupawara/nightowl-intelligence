@@ -1,0 +1,60 @@
+# Central Semantic Metric Definitions (Phase 0 Skeleton)
+# Authoritative source: data/raw/questions.md and data/raw/cost_sheet.json.
+# Items marked status: pending MUST be finalized in Phase 1/2 after full data profiling.
+
+analytical_population:
+  default_status_filter: "DELIVERED"
+  exclude_test_orders: true
+  deduplicate_exact_and_key: "pending" # Policy finalized after Phase 1 duplicate profiling
+  timestamp_timezone: "Asia/Kolkata"
+  night_window: "00:00 inclusive to 04:00 exclusive IST"
+  since_launch_start_ist: "2026-09-28T00:00:00+05:30"
+  refunds_linkage: "Separate negative rows (status = REFUNDED) linked by order_id"
+
+metrics:
+  net_revenue:
+    formula: "0.22 * (gmv - discount) + delivery_fee"
+    source: "cost_sheet.json"
+    status: "confirmed"
+
+  contribution_margin_official:
+    formula: "net_revenue - rider_cost - packaging_cost - allocated_night_store_cost"
+    notes: "Night store cost includes eligible store-nights (night_enabled=True since launch) with zero orders."
+    refund_treatment: "pending" # Official formula omits refund deduction; report refund-adjusted view separately.
+    status: "confirmed_formula_pending_refund_policy"
+
+  contribution_margin_refund_adjusted:
+    formula: "pending"
+    notes: "To be reported separately with explicit definition; never replace official formula."
+    status: "pending"
+
+  net_gmv:
+    formula: "gmv - refunded_gmv"
+    grain: "delivered orders linked to negative REFUNDED rows by order_id"
+    edge_cases_orphan_refunds: "pending"
+    status: "pending_edge_case_verification"
+
+  aov:
+    formula: "SUM(gmv) / COUNT(delivered_orders)"
+    gross_or_net_of_discount: "gross GMV per questions.md Q4"
+    status: "confirmed"
+
+  on_time_rate:
+    formula: "delivered_minutes <= promised_minutes"
+    null_handling: "pending"
+    status: "pending_edge_case_verification"
+
+  night_repeat_rate:
+    formula: "users with >= 2 cleaned delivered night orders since launch / users with >= 1 cleaned delivered night order since launch"
+    status: "confirmed"
+
+  refund_rate:
+    formula: "ABS(refunded_gmv) / gmv * 100"
+    refund_denominator_scope: "pending" # Verify whether any refunds attach to non-delivered orders
+    status: "pending_edge_case_verification"
+
+  experiment_night_orders_per_user:
+    formula: "COUNT(cleaned delivered night orders since launch by assigned user) / COUNT(DISTINCT assigned users including zero-order users)"
+    groups: ["free_delivery", "control"]
+    assignment_integrity_checks: "pending"
+    status: "confirmed_formula_pending_phase1_audit"

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nightowl-intelligence"
+version = "7.0.0"
+description = "Turning Late-Night Orders into Sustainable Business Decisions — Zippto Quick-Commerce Decision Intelligence Platform"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v"
+markers = [
+    "dataset: tests that require the local raw dataset in data/raw/",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "ai*", "dashboard*"]

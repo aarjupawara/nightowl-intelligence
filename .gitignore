@@ -1,0 +1,69 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python caches & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Testing & linting caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets & environment
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+.streamlit/secrets.toml
+secrets.toml
+
+# Raw, processed, and quarantined datasets (do not commit until redistribution verified)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/quarantine/*
+!data/quarantine/.gitkeep
+
+# Local analytical databases & large binary dumps
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+
+# Temporary files & logs
+*.tmp
+*.temp
+*.log
+logs/
+scratch/
+
+# Build & packaging artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# IDE & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

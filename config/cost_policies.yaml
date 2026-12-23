@@ -1,0 +1,31 @@
+# Verified Cost Policies — Authoritative source files remain the single source of truth
+# Verified against data/raw/cost_sheet.json and data/raw/cost_rider_by_hour.csv on 2026-12-23.
+
+source_files:
+  cost_sheet: "data/raw/cost_sheet.json"
+  rider_cost_by_hour: "data/raw/cost_rider_by_hour.csv"
+
+currency: "INR"
+
+parameters:
+  gross_margin_on_goods: 0.22
+  packaging_cost_per_order: 7.0
+  night_store_cost_per_store_per_night_inr: 2300.0
+
+rider_cost_bands_summary:
+  night_00_to_03_ist: 58.0
+  shoulder_04_to_05_and_22_to_23_ist: 42.0
+  day_06_to_21_ist: 34.0
+  hours_covered: 24
+  note: "Actual per-hour lookup must always read data/raw/cost_rider_by_hour.csv directly."
+
+night_store_eligibility:
+  source: "data/raw/stores.csv"
+  condition: "night_enabled == True"
+  total_stores: 28
+  night_enabled_stores: 16
+  stores_per_city_total: 7
+  stores_per_city_night_enabled: 4
+  applies_from_ist: "2026-09-28T00:00:00+05:30"
+  include_zero_order_store_nights: true
+  source_note: "Per questions.md Q6, night store cost must include eligible store-nights with no orders."

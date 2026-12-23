@@ -1,0 +1,99 @@
+# Official Data Sources Registry — Zippto Night Owl v1.1
+dataset:
+  name: "Zippto Night Owl"
+  version: "v1.1"
+  official_url: "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip"
+  archive_name: "zippto_night_owl_v1.1.zip"
+  archive_size_bytes: 9098609
+  archive_sha256: "51695f151f550dbf3268389acac242c2fae7973002977125c353b34df342946e"
+  redistribution_verified: false
+
+files:
+  orders:
+    path: "data/raw/orders.csv"
+    format: "csv"
+    expected_columns:
+      - "order_id"
+      - "customer_id"
+      - "store_id"
+      - "rider_id"
+      - "city"
+      - "created_at"
+      - "source_system"
+      - "status"
+      - "gmv"
+      - "discount"
+      - "delivery_fee"
+      - "promo_code"
+      - "promised_minutes"
+      - "delivered_minutes"
+      - "is_test"
+    observed_rows: 340249
+    sha256: "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a"
+
+  customers:
+    path: "data/raw/customers.csv"
+    format: "csv"
+    expected_columns:
+      - "customer_id"
+      - "city"
+      - "signup_date"
+    observed_rows: 42000
+    sha256: "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a"
+
+  stores:
+    path: "data/raw/stores.csv"
+    format: "csv"
+    expected_columns:
+      - "store_id"
+      - "city"
+      - "night_enabled"
+    observed_rows: 28
+    sha256: "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc"
+
+  riders:
+    path: "data/raw/riders.csv"
+    format: "csv"
+    expected_columns:
+      - "rider_id"
+      - "city"
+    observed_rows: 240
+    sha256: "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9"
+
+  experiment_assignment:
+    path: "data/raw/experiment_assignment.csv"
+    format: "csv"
+    expected_columns:
+      - "customer_id"
+      - "experiment_group"
+      - "assigned_at"
+    observed_rows: 42000
+    sha256: "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721"
+
+  cost_sheet:
+    path: "data/raw/cost_sheet.json"
+    format: "json"
+    authoritative: true
+    sha256: "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7"
+
+  cost_rider_by_hour:
+    path: "data/raw/cost_rider_by_hour.csv"
+    format: "csv"
+    authoritative: true
+    expected_columns:
+      - "hour"
+      - "rider_cost_per_order"
+    observed_rows: 24
+    sha256: "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340"
+
+  questions:
+    path: "data/raw/questions.md"
+    format: "markdown"
+    authoritative: true
+    sha256: "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916"
+
+  readme:
+    path: "data/raw/README.md"
+    format: "markdown"
+    authoritative: true
+    sha256: "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107"

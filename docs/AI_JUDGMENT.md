@@ -1,0 +1,15 @@
+# AI Judgment and Verification Log (M7)
+
+This log tracks genuine AI assistance, AI-generated proposals, independent verification steps, decisions to accept/reject suggestions, and real bugs or mistakes discovered and corrected during development. No entries are fabricated.
+
+| ID | Phase | Date | AI Suggestion / Action | Verification Method | Decision | Outcome / Actual Correction |
+|---|---|---|---|---|---|---|
+| AJ-001 | Phase 0 | 2026-12-23 | Created `scripts/download_dataset.py` with ZIP path-traversal validation and SHA-256 manifest generation. | Executed script against real downloaded archive `zippto_night_owl_v1.1.zip`. | Fixed & Accepted | **Real bug caught during verification:** `dest_path.relative_to(target_dir)` raised `ValueError` because `dest_path` was `.resolve()`d (absolute) while `target_dir` was relative (`data/raw`). Fixed by calling `target_dir.resolve()` before `relative_to()`, re-ran script, verified clean extraction of all 9 files and manifest creation. |
+| AJ-002 | Phase 0 | 2026-12-23 | Proposed adding `tzdata` alongside required packages in `.venv`. | Verified Python 3.12 on Windows requires IANA tz database for `zoneinfo.ZoneInfo("Asia/Kolkata")`. | Accepted | Included in `requirements.txt` and tested in foundation test suite. |
+| AJ-003 | Phase 0 | 2026-12-23 | Checked official dataset notes wording (`cost_sheet.json` vs `questions.md` Q6) regarding zero-order store-nights. | Read both source files verbatim before writing `cost_policies.yaml` and `DECISIONS.md`. | Accepted with Explicit Note | Documented exact wording difference in `DECISIONS.md` (`A003`) so Phase 2 preserves zero-order eligible store-nights per Q6 without silently altering definitions. |
+| AJ-004 | Phase 0 | 2026-12-23 | Proposed ignoring raw/processed/quarantine datasets in `.gitignore` and separating CI tests from local dataset tests. | Checked `README.md` of official dataset (no explicit public redistribution license stated) and ran `git status`. | Accepted | Raw data excluded from Git; reproducible downloader provided; pytest marker `@pytest.mark.dataset` separates CI-safe checks from local dataset checks. |
+| AJ-005 | Phase 0 | 2026-12-23 | Verified `rank_bm25` and Streamlit server startup with automated smoke checks rather than import-only checks. | Ran `BM25Okapi` query check (2-doc vs 3-doc corpus) and live HTTP `/_stcore/health` probe on `dashboard/app.py`. | Fixed & Accepted | **Two real verification catches:** (1) On a 2-doc corpus with `df=1`, `BM25Okapi` IDF evaluates to `0.0` (verified `ok: True` with 3-doc corpus: `[0.5108, 0.0, 0.0]`). (2) First Streamlit HTTP probe timed out on onboarding email prompt / credentials file access; added `[browser] gatherUsageStats = false` to `.streamlit/config.toml` and verified `HTTP_HEALTH: 200 ok`. |
+
+## Notes on Unobserved Items
+- No analytical dataset findings or cleaning errors are logged yet because deep profiling and cleaning belong to Phase 1.
+- Additional entries will be added as real analytical judgments, LLM/AI checks, and corrections occur in Phases 1–7.

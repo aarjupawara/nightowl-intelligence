@@ -1,0 +1,42 @@
+# NightOwl Intelligence V7.0 — Progress Tracker
+
+## Phase Status Overview
+
+| Phase | Scope | Status | Verification Evidence |
+|---|---|---|---|
+| **Phase 0** | Foundation, GitHub, venv, dataset download & verification, config, docs, CI, skeleton | **Completed (pending user approval to start Phase 1)** | See `docs/PHASE0_IMPLEMENTATION_REPORT.md` |
+| Phase 1 | Profiling, Data Trust Engine, cleaning, DuckDB warehouse (M1) | Not Started | — |
+| Phase 2 | Semantic metrics, Unit economics (M2), 12 SQL questions (M3) | Not Started | — |
+| Phase 3 | Experiment Lab (M4), Customer & Daytime spillover (Bonus 1) | Not Started | — |
+| Phase 4 | Operations, Promos, 4-week forecast (Bonus 2), Decision Engine | Not Started | — |
+| Phase 5 | Full 9-page Streamlit Dashboard (M5) | Not Started | — |
+| Phase 6 | Hybrid AI Copilot (Bonus 3), One-page CFO Memo (M6) | Not Started | — |
+| Phase 7 | Independent QA, deployment, final submission polish | Not Started | — |
+
+## Phase 0 Task Checklist
+
+- [x] Task A: System & workspace inspection (`C:\NightOwl-Intelligence`, Win 11, 7.65 GB RAM / 0.75 GB free at check time, i5-12450H, 295.11 GB free disk, Python 3.12.4, Git 2.47.1, `gh` 2.108.0 authenticated)
+- [x] Task B: Git initialized on `main`; public repo `https://github.com/aarjupawara/nightowl-intelligence` created and connected as `origin`
+- [x] Task C: Clean modular directory structure created (minimal `__init__.py` and `.gitkeep`)
+- [x] Task D: `.gitignore` and `.env.example` configured (excludes raw/processed/quarantine data, `.duckdb`, `.parquet`, `.env`, secrets, `.venv`)
+- [x] Task E: `.venv` created and core packages installed & verified
+- [x] Task F: Official dataset `zippto_night_owl_v1.1.zip` downloaded, CRC checked, SHA-256 verified, and safely extracted into `data/raw/`
+- [x] Task G: Lightweight source verification executed (`scripts/inspect_sources.py`); official `README.md`, `questions.md`, `cost_sheet.json`, `cost_rider_by_hour.csv`, `stores.csv` read in full
+- [x] Task H: Centralized YAML configs (`config/project.yaml`, `data_sources.yaml`, `cost_policies.yaml`, `metric_definitions.yaml`)
+- [x] Task I: Initial documentation (`README.md`, `PROJECT_SPEC.md`, `PROGRESS.md`, `DECISIONS.md`, `docs/AI_JUDGMENT.md`, `docs/REQUIREMENT_TRACEABILITY.md`, `docs/LIMITATIONS.md`)
+- [x] Task J: Foundation pytest suite & GitHub Actions CI workflow (`.github/workflows/ci.yml`)
+- [x] Task K: Minimal Streamlit application skeleton (`dashboard/app.py`) smoke-tested
+- [x] Task L: Initial commit & push to `main` (verified in final report)
+
+## Current Blockers & Hardware Notes
+
+- **Hardware note (non-blocking, monitor):** Machine has 7.65 GB total RAM with 0.75 GB free during inspection. Mitigation: Use DuckDB streaming/SQL queries and Parquet instead of loading many large Pandas copies into memory.
+- **Data redistribution status:** Unverified; raw/processed/quarantine data remain strictly excluded from Git.
+- **Approval gate:** Stopped at end of Phase 0 pending user approval to begin Phase 1.
+
+## Next Phase (Phase 1 Preview)
+
+1. Deep profile `orders.csv` (nulls, duplicates, `status` values, `is_test`, `city` spellings, `source_system` timestamps, negative GMV/discounts, `order_id` refund matching, `delivered_minutes` anomalies).
+2. Audit `customers.csv`, `stores.csv`, `riders.csv`, and `experiment_assignment.csv` (PK uniqueness, FK coverage, balance, date ranges).
+3. Finalize deduplication rule, refund orphan rule, and on-time null rule in `DECISIONS.md` and `config/metric_definitions.yaml`.
+4. Build Data Trust Engine and DuckDB warehouse with full M1 audit outputs.
