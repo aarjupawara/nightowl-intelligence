@@ -1,0 +1,4 @@
+promo_usage_group,night_customers,repeat_customers,repeat_rate_pct,avg_night_orders,avg_night_var_contrib_inr
+Never Used NIGHT15,4912,3863,78.64,2.787,145.12
+Mixed (NIGHT15 + Non-Promo),3736,3736,100.0,4.076,187.47
+NIGHT15 Only,320,88,27.5,1.325,50.18

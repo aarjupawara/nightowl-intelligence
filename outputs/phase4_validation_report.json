@@ -1,0 +1,14 @@
+{
+  "generated_at_utc": "2026-12-23T11:47:13.281347+00:00",
+  "runtime_seconds": 72.37,
+  "peak_rss_mb": 229.81,
+  "system_ram_avail_start_gb": 0.83,
+  "system_ram_avail_end_gb": 1.04,
+  "checks": {
+    "assigned_users_eq_42000": true,
+    "srm_passed_p_ge_0_01": true,
+    "all_baseline_features_balanced_smd_lt_0_10": true,
+    "weekly_spine_rows_covered": true,
+    "q08_repeat_matches": true
+  }
+}

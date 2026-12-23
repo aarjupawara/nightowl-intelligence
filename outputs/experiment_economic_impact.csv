@@ -1,0 +1,3 @@
+scenario,ctrl_var_contrib_per_order_inr,trt_var_contrib_per_order_inr,waived_fee_inr,observed_freq_lift_pct,required_break_even_lift_pct,lift_gap_pp,inc_var_contrib_per_user_inr,ci_low_per_user_inr,ci_high_per_user_inr,extrapolated_42k_users_inr,note
+Observed Group Comparison (ITT),61.99,37.26,25.0,14.855,66.366,-51.511,-12.4774,-14.2944,-10.8115,-524050.25,Observed AOV/discount differences included alongside fee waiver; NOT pure demand elasticity.
+Simplified Pure Fee-Waiver Model,61.99,36.99,25.0,14.855,67.5945,-52.7395,,,,,Assumes identical basket/discount/rider cost and only subtracts INR 25 waived delivery fee.

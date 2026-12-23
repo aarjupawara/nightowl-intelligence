@@ -1,0 +1,35 @@
+{
+  "generated_at_utc": "2026-12-23T11:47:13.281347+00:00",
+  "evidence": [
+    {
+      "metric_id": "EXP_NIGHT_ORDERS_USER",
+      "question": "Did free delivery increase night orders and is it statistically significant?",
+      "population": "42,000 assigned users (ITT incl. zero-order)",
+      "result": "free_delivery=0.746706, control=0.650129, diff=0.096577 (+14.86%)",
+      "uncertainty": "95% bootstrap CI [0.067051, 0.127385], Holm p=1.661e-10",
+      "source": "outputs/experiment_results.csv"
+    },
+    {
+      "metric_id": "EXP_NIGHT_VAR_CONTRIB_USER",
+      "question": "Did free delivery improve night variable contribution per assigned user?",
+      "population": "42,000 assigned users (ITT)",
+      "result": "diff=INR -12.4774/user (-30.96%)",
+      "uncertainty": "95% bootstrap CI [-14.2944, -10.8115], Holm p=1.101e-47",
+      "source": "outputs/experiment_economic_impact.csv"
+    },
+    {
+      "metric_id": "EXP_BREAK_EVEN_LIFT",
+      "question": "Does observed frequency lift compensate for waived delivery fees?",
+      "population": "Observed ITT group comparison",
+      "result": "Observed lift +14.86% vs required break-even lift +66.37% (gap -51.51 pp)",
+      "source": "outputs/experiment_economic_impact.csv"
+    },
+    {
+      "metric_id": "SLA_CONFOUNDER",
+      "question": "Why is night on-time percentage higher than daytime?",
+      "population": "Post-launch delivered orders",
+      "result": "Night on-time 80.31% vs Day 66.58%, despite slower median delivery (13.0m vs 9.0m), because night promised SLA is 15m vs daytime 10m.",
+      "source": "outputs/delivery_sla_comparison.csv"
+    }
+  ]
+}

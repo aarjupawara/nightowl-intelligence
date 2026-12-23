@@ -1,0 +1,11 @@
+day_night_label,delay_band,delivered_orders,orders_with_refund,order_refund_incidence_pct,gmv_refund_rate_pct,refunded_gmv_inr,section,event_type,eligible_events,reordered_14d,reorder_14d_pct
+Day,0m (On Time),96136,2913,3.0301,1.8192,1006552.63,refund_by_delay_band,,,,
+Day,1-2m Late,25296,730,2.8858,1.8009,261437.03,refund_by_delay_band,,,,
+Day,3-5m Late,18313,537,2.9323,1.7711,186708.55,refund_by_delay_band,,,,
+Day,6+m Late,4638,140,3.0185,1.8339,49084.54,refund_by_delay_band,,,,
+Night,0m (On Time),23566,1103,4.6805,2.7135,303897.25,refund_by_delay_band,,,,
+Night,1-2m Late,3532,159,4.5017,2.843,47583.84,refund_by_delay_band,,,,
+Night,3-5m Late,1898,85,4.4784,2.7998,25271.05,refund_by_delay_band,,,,
+Night,6+m Late,347,10,2.8818,1.3671,2246.14,refund_by_delay_band,,,,
+,,,,,,,post_event_14d_reorder,POST_CANCELLATION_14D,3745,2701,72.12
+,,,,,,,post_event_14d_reorder,POST_REFUND_14D,4262,3053,71.63

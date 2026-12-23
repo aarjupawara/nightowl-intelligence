@@ -1,0 +1,3 @@
+cohort_group,users,pre_day_orders_per_user,post_day_orders_per_user,day_orders_delta_post_minus_pre,pre_day_gmv_per_user,post_day_gmv_per_user,day_gmv_delta_post_minus_pre,pre_day_vc_per_user,post_day_vc_per_user,post_night_orders_per_user,post_total_vc_per_user,approach
+Night Adopter (>=1 night order),8968,3.4539,3.4391,-0.0148,1991.08,1976.54,-14.53,336.19,333.88,3.272,493.26,observational_non_causal
+Non-Adopter (0 night orders),33032,3.3991,3.4373,0.0382,1960.87,1978.02,17.15,331.47,334.1,0.0,334.1,observational_non_causal

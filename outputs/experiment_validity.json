@@ -1,0 +1,34 @@
+{
+  "assignment_unit": "customer_id",
+  "analysis_unit": "customer_id (independent unit; repeated orders never treated as independent)",
+  "estimand_primary": "ITT difference in post-launch night delivered orders per assigned user",
+  "estimand_economic": "ITT difference in post-launch night variable contribution (INR) per assigned user",
+  "total_assigned_users": 42000,
+  "unique_assigned_users": 42000,
+  "free_delivery_users": 21098,
+  "control_users": 20902,
+  "zero_night_order_users_free_delivery": 16556,
+  "zero_night_order_users_control": 16476,
+  "srm_expected_ratio": "50:50",
+  "srm_chi2": 0.914667,
+  "srm_p_value": 0.338879,
+  "srm_flag_p_lt_0_01": false,
+  "novelty_interaction_test": {
+    "model": "OLS: night_orders ~ trt + week_idx + trt*week_idx (customer-clustered SEs, 336,000 rows)",
+    "trt_coef_week9_baseline": 0.023883,
+    "trt_x_week_coef": -0.003375,
+    "trt_x_week_se": 0.000449,
+    "trt_x_week_p_value": 0.0,
+    "trt_x_week_ci_low": -0.004254,
+    "trt_x_week_ci_high": -0.002495,
+    "interpretation": "Statistically significant slope change across weeks (exploratory)"
+  },
+  "sutva_exploratory_congestion_check": {
+    "n_city_nights": 224,
+    "corr_trt_share_vs_avg_deliv_min": 0.008,
+    "p_value_deliv_min": 0.9047,
+    "corr_trt_share_vs_on_time_pct": 0.0881,
+    "p_value_on_time_pct": 0.1889,
+    "note": "Observational proxy only; shared riders/stores mean SUTVA interference cannot be ruled out without dispatch/queue telemetry."
+  }
+}

@@ -1,0 +1,10 @@
+segment_type,segment,customers,orders_per_customer,gmv_per_customer,aov_inr,discount_pct_gmv,var_contrib_per_customer,refund_rate_pct
+mutually_exclusive_lifecycle,Day-Only,28612,3.968,2283.59,575.46,2.05,385.71,1.8
+mutually_exclusive_lifecycle,Mixed Day & Night,7740,7.257,3846.84,530.06,2.11,546.77,2.2
+mutually_exclusive_lifecycle,Inactive Post-Launch,4420,0.0,0.0,,,0.0,
+mutually_exclusive_lifecycle,Night-Only,1228,3.268,1540.12,471.28,2.39,155.97,2.82
+overlapping_behavioral_flag,Repeat Night (>=2 orders),7687,3.651,1735.71,,,177.64,
+overlapping_behavioral_flag,Non-Promo Night Only,4912,2.787,1330.56,,,145.12,
+overlapping_behavioral_flag,High-Freq Night (>=5 orders),1971,5.769,2741.98,,,273.11,
+overlapping_behavioral_flag,Promo-Heavy Night (>=50% promo),1484,2.559,1205.97,,,111.33,
+overlapping_behavioral_flag,Recently Inactive Night (>=14d),4000,2.607,1235.9,,,126.02,

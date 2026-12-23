@@ -1,0 +1,8 @@
+slice_type,slice_value,unique_night_customers,repeat_night_customers,official_repeat_rate_pct,median_days_to_second,eligible_7d,retention_7d_pct,eligible_14d,retention_14d_pct,eligible_28d,retention_28d_pct
+ALL,ALL,8968,7687,85.7159,10.0,8793,34.9483,8504,55.8678,7496,79.3623
+city,Bengaluru,3089,2655,85.9501,10.0,3033,35.0478,2933,56.6314,2582,79.1634
+city,Gurugram,1583,1359,85.8497,10.0,1543,35.58,1504,56.3165,1318,80.1214
+city,Hyderabad,1560,1321,84.6795,9.0,1526,36.4351,1469,55.1396,1296,78.3951
+city,Mumbai,2736,2352,85.9649,10.0,2691,33.6306,2598,55.1578,2300,79.6957
+experiment_group,control,4426,3685,83.258,11.0,4325,31.6301,4165,52.533,3570,77.0308
+experiment_group,free_delivery,4542,4002,88.111,9.0,4468,38.1603,4339,59.0689,3926,81.4824

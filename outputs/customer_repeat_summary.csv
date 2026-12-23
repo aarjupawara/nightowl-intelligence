@@ -1,0 +1,14 @@
+frequency_bucket,customers,total_night_orders,section,week_num,active_night_customers,new_night_customers,returning_night_customers
+1 order,1281,1281.0,frequency_distribution,,,,
+2 orders,2056,4112.0,frequency_distribution,,,,
+3-4 orders,3660,12580.0,frequency_distribution,,,,
+5-9 orders,1958,11233.0,frequency_distribution,,,,
+10+ orders,13,137.0,frequency_distribution,,,,
+,,,weekly_active_vs_returning,9,3191,3191,0
+,,,weekly_active_vs_returning,10,3128,2042,1086
+,,,weekly_active_vs_returning,11,3099,1393,1706
+,,,weekly_active_vs_returning,12,2989,870,2119
+,,,weekly_active_vs_returning,13,2961,602,2359
+,,,weekly_active_vs_returning,14,3031,406,2625
+,,,weekly_active_vs_returning,15,2932,289,2643
+,,,weekly_active_vs_returning,16,2959,175,2784

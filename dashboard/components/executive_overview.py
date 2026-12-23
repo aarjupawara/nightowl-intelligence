@@ -50,8 +50,8 @@ def render_executive_overview() -> None:
     day_ot = float(nd.loc["Day", "on_time_pct"])
 
     st.markdown(
-        '<span class="no-badge no-badge-ok">M1 + M2 + M3 VERIFIED</span> '
-        '<span class="no-badge no-badge-warn">M4 STATS PENDING (PHASE 4)</span>',
+        '<span class="no-badge no-badge-ok">M1 + M2 + M3 + M4 + BONUS 1 VERIFIED</span> '
+        '<span class="no-badge no-badge-warn">FORECAST &amp; CFO MEMO PENDING (PHASE 5)</span>',
         unsafe_allow_html=True,
     )
     st.write("")
@@ -103,10 +103,11 @@ def render_executive_overview() -> None:
 
     st.markdown("#### Automated Evidence-Backed Business Alerts")
     alerts = [
-        ("Negative Operating Margin, Positive Variable Margin", "All 4 Cities (Night)", f"Variable contribution is +₹{float(nd.loc['Night','variable_contribution_inr']):,.0f} (+₹48.71/order), but ₹2,060,800 fixed night-store cost drives -₹{abs(night_op):,.0f} operating loss.", "Night delivery is a volume-density problem, not a negative-unit-margin problem.", "Evaluate break-even levers & Phase 4 free-delivery experiment ROI.", "Final CFO recommendation deferred until M4 statistical inference."),
+        ("Free Delivery Lifted Frequency (+14.86%) But Destroyed Contribution (-₹12.48/user)", "Randomized Experiment (42,000 Users)", "Night orders/user rose +0.0966 (p=1.66e-10), but night variable contribution fell -₹12.48/user (95% CI [-₹14.29, -₹10.81], p=1.10e-47; -₹524,050 across 42k users).", "Waiving ₹25 requires +66.37% lift just to break even vs +14.86% observed; moreover, weekly lift decayed from +36.6% (W9) to -0.03% (W16, slope p<0.0001).", "Phase 5: Evaluate targeted fee/threshold scenarios instead of blanket free delivery.", "Short 8-week post-launch horizon; shared-rider SUTVA cannot be fully ruled out."),
+        ("No Daytime Cannibalization Detected", "Daytime Spillover (ITT)", "Day orders/user moved +0.0326 (+0.95%, Holm p=0.319); Total (Day+Night) orders/user rose +0.1292 (+3.17%, Holm p=5.77e-4).", "Extra late-night orders are incremental demand, not shifted from daytime.", "Include spillover stability in Phase 5 CFO memo.", "Non-significant day test does not prove zero spillover."),
+        ("Negative Operating Margin, Positive Variable Margin", "All 4 Cities (Night)", f"Variable contribution is +₹{float(nd.loc['Night','variable_contribution_inr']):,.0f} (+₹48.71/order), but ₹2,060,800 fixed night-store cost drives -₹{abs(night_op):,.0f} operating loss.", "Night delivery is a volume-density problem, not a negative-unit-margin problem.", "Evaluate break-even levers & selective store-hours scenarios in Phase 5.", "Final CFO recommendation deferred until Phase 5 forecasting & Decision Studio."),
         ("Severe Loss Concentration", "Gurugram & Hyderabad", f"Gurugram (-₹265,380) and Hyderabad (-₹263,896) drive 83.8% of total night operating loss; Hyderabad has worst loss/order (-₹52.14).", "Low store-night density (~22–24 orders vs ~46–51 break-even) leaves fixed ₹2,300/night under-absorbed.", "Assess consolidation, dynamic hours, or demand levers rather than blind closure.", "Avoidable costs & customer spillover unmeasured."),
-        ("Elevated Late-Night Refund Exposure", "Night Orders", "Night refund rate is 2.72% vs 1.81% daytime (+50% relative).", "Higher refund share erodes goods margin on already thin night economics.", "Inspect item/store refund drivers and Phase 4 sensitivity scenarios.", "Refund funding/recovery split is absent from source data."),
-        ("SLA Promised-Time Confounder", "Night vs Day On-Time", "Night on-time % (80.31%) exceeds day (66.58%), even though night median delivery time (13.0m) is slower than day (9.0m).", "Night promised SLA is 15 min vs daytime 10 min; compare duration directly alongside SLA %.", "Separate speed analysis from promised-window compliance in Phase 4.", "Operational shift/rider availability logs absent."),
+        ("SLA Promised-Time Confounder", "Night vs Day On-Time", "Night on-time % (80.31%) exceeds day (66.58%), even though night median delivery time (13.0m) is slower than day (9.0m). Day beats night at ≤10m (66.6% vs 28.4%), ≤15m (96.8% vs 80.3%), and ≤20m (99.9% vs 98.8%).", "Night promised SLA is 15 min vs daytime 10 min; compare duration directly alongside SLA %.", "Separate speed analysis from promised-window compliance in ops reviews.", "Operational shift/rider availability logs absent."),
     ]
     for title, seg, obs, imp, nxt, lim in alerts:
         with st.expander(f"⚠️ {title} — *{seg}*"):

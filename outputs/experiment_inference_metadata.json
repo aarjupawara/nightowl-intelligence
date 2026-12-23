@@ -1,0 +1,9 @@
+{
+  "bootstrap_replications": 3000,
+  "bootstrap_batch_size": 500,
+  "random_seed": 42,
+  "multiple_testing_method": "Holm-Bonferroni within outcome family (primary, secondary, spillover, secondary_conditional)",
+  "prospective_preregistration": false,
+  "note": "Q12 & Phase 3 descriptive results were observed prior to Phase 4 inference.",
+  "runtime_seconds": 70.29
+}
