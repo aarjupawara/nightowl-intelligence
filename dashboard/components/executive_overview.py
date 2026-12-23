@@ -114,6 +114,11 @@ def render_executive_overview() -> None:
         unsafe_allow_html=True,
     )
 
+    if st.button("▶ Launch 3-Min Executive Story Mode (Presentation)", type="primary", key="ov_launch_story"):
+        st.session_state["no_story_active"] = True
+        st.session_state["no_story_idx"] = 0
+        st.rerun()
+
     # --- Prominent Management Decision ---
     st.markdown(
         f"""

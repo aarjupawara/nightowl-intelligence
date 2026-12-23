@@ -169,6 +169,28 @@ def render_decision_studio() -> None:
             if ref_loss > 0:
                 st.caption(f"Separate refund-adjusted sensitivity ({ref_loss*100:.0f}% loss): **₹{out['scenario']['refund_adjusted_operating_inr']:,.0f}**")
 
+        with st.expander("Compare against Scenario B (side-by-side hypothetical)"):
+            sb1, sb2, sb3 = st.columns(3)
+            b_vol = sb1.number_input("Scenario B Demand Δ (%)", -40.0, 100.0, 10.0, 5.0, key="dsb_vol")
+            b_fee = sb2.number_input("Scenario B Fee Δ (₹)", fee_min, 25.0, round(25.0 - float(brow["avg_delivery_fee_inr"]), 1), 1.0, key="dsb_fee")
+            b_aov = sb3.number_input("Scenario B AOV Δ (₹)", -100.0, 200.0, 50.0, 5.0, key="dsb_aov")
+            out_b = run_scenario(ScenarioInputs(
+                baseline_orders=float(brow["orders"]), baseline_aov_inr=float(brow["aov_inr"]),
+                baseline_discount_inr=float(brow["avg_discount_inr"]), baseline_delivery_fee_inr=float(brow["avg_delivery_fee_inr"]),
+                baseline_rider_cost_inr=float(brow["rider_cost_inr"]), baseline_packaging_cost_inr=7.0,
+                baseline_goods_margin_rate=0.22, baseline_stores=max_stores, baseline_nights=int(brow["nights"]),
+                baseline_fixed_per_store_night_inr=2300.0, baseline_refunded_gmv_inr=float(brow["refunded_gmv_inr"]),
+                volume_change_pct=b_vol, delivery_fee_change_inr=b_fee, aov_change_inr=b_aov,
+            ))
+            sb_op = out_b["scenario"]["operating_contribution_inr"]
+            cmp_ab = pd.DataFrame([
+                {"Case": "Baseline (Observed)", "Orders": out["baseline"]["orders"], "Operating Contrib (INR)": b_op, "Contrib/Order": out["baseline"]["contrib_per_order_inr"]},
+                {"Case": "Scenario A (Sliders)", "Orders": out["scenario"]["orders"], "Operating Contrib (INR)": s_op, "Contrib/Order": cpo},
+                {"Case": "Scenario B (Compare)", "Orders": out_b["scenario"]["orders"], "Operating Contrib (INR)": sb_op, "Contrib/Order": out_b["scenario"]["contrib_per_order_inr"]},
+            ])
+            st.dataframe(cmp_ab, use_container_width=True, hide_index=True)
+            st.download_button("Download A/B Scenario Comparison (CSV)", data=cmp_ab.to_csv(index=False).encode("utf-8"), file_name="nightowl_scenario_ab.csv", mime="text/csv", key="dl_ds_ab")
+
         render_evidence_expander("View pre-built policy comparison & fee strategy tables", df=d["scenarios"], filename="nightowl_scenario_comparison.csv", key_suffix="ds_scen")
         render_evidence_expander("View fee strategy comparison (causal vs. illustrative)", df=d["fee"], filename="nightowl_fee_strategy.csv", key_suffix="ds_fee")
 
@@ -219,8 +241,19 @@ def render_decision_studio() -> None:
             render_kpi_card("Required Riders @ 80% Util.", f"{cap['required_riders_at_target_util']}", f"Implied util: {cap['implied_utilization_pct']}% (illustrative only)", "acc")
         render_evidence_expander("View pre-built store closure scenarios table", df=d["sn"], filename="nightowl_store_network_scenarios.csv", key_suffix="ds_sn")
 
-    # --- Tab 4: Recommendations ---
+    # --- Tab 4: Recommendations & Business Decision Roadmap ---
     with tabs[3]:
+        st.markdown("##### Phased Business Decision Roadmap (Proposed Owners)")
+        roadmap = [
+            ("Immediate Investigation", "Finance & Ops", "Audit lease/shift avoidable costs & customer coordinates in Gurugram and Hyderabad (83.8% of night losses)."),
+            ("Short-Term Optimization", "Growth & Finance", "Launch AOV/bundle experiments in Bengaluru (+1.61 ord/store-night gap) & Mumbai (+7.85 ord/store-night)."),
+            ("Controlled Pilot", "Growth & Data", "Replace blanket ₹25 free delivery with store/cluster test: ₹25 vs. ₹10 fee vs. free ≥ ₹599 basket."),
+            ("Structural Review", "Finance & Ops", "Evaluate selective consolidation (4→2) or peak-window hours ONLY after avoidable-cost validation."),
+            ("Longer-Term Monitoring", "Data & Analytics", "Instrument shift logs, dispatch timestamps, cancellation codes & refund-funding splits."),
+        ]
+        for phase, owner, act in roadmap:
+            st.markdown(f"<div class='no-card-tight'>{render_badge(phase, 'info')}{render_badge(f'Proposed: {owner}', 'accent')}<div style='font-size:0.86rem;color:#263247;margin-top:0.25rem;'>{act}</div></div>", unsafe_allow_html=True)
+        st.divider()
         for r in d["recs"]:
             tone = {"FIX": "warn", "EXPANSION CANDIDATE": "ok", "REVIEW": "neg", "KEEP": "ok"}.get(r["classification"], "info")
             st.markdown(

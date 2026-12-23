@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from dashboard.components.data_trust_center import render_data_trust_center
+from dashboard.components.metric_dictionary import render_metric_dictionary_panel
 from dashboard.components.ui_components import render_badge, render_kpi_card
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -66,6 +67,12 @@ def render_reports_hub(sub_section: str = "CFO Memo & Downloads") -> None:
             st.markdown(sum_md.read_text(encoding="utf-8"))
         with st.expander("View full AI Judgment Log (AJ-001..AJ-022)"):
             st.markdown((DOCS / "AI_JUDGMENT.md").read_text(encoding="utf-8"))
+        return
+
+    if sub_section == "Metric Dictionary":
+        st.markdown("### Contextual Metric Dictionary")
+        st.caption("Unified official definitions, formulas, and analytical limitations across all pages.")
+        render_metric_dictionary_panel()
         return
 
     if sub_section == "Limitations & Methodology":

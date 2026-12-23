@@ -17,17 +17,26 @@ def test_top_navigation_and_all_subpages() -> None:
         at.radio(key="no_nav_top").set_value(top_page).run(timeout=25)
         assert not at.exception, f"Top nav {top_page!r} raised: {at.exception}"
 
-    # Verify Analytics sub-navigation
+    # Verify Analytics sub-navigation (incl. new City Intelligence & Comparison Workspace!)
     at.radio(key="no_nav_top").set_value("Analytics").run(timeout=25)
-    for sub in ["Financial Intelligence", "Experiment Intelligence", "Customer Intelligence", "Operational Intelligence"]:
+    for sub in ["Financial Intelligence", "City Intelligence", "Comparison Workspace", "Experiment Intelligence", "Customer Intelligence", "Operational Intelligence"]:
         at.radio(key="no_nav_sub_analytics").set_value(sub).run(timeout=25)
         assert not at.exception, f"Analytics sub {sub!r} raised: {at.exception}"
 
-    # Verify Reports sub-navigation
+    # Verify Reports sub-navigation (incl. new Metric Dictionary!)
     at.radio(key="no_nav_top").set_value("Reports").run(timeout=25)
-    for sub in ["CFO Memo & Downloads", "Data Trust Center", "AI Judgment & Evaluation", "Limitations & Methodology"]:
+    for sub in ["CFO Memo & Downloads", "Data Trust Center", "AI Judgment & Evaluation", "Metric Dictionary", "Limitations & Methodology"]:
         at.radio(key="no_nav_sub_reports").set_value(sub).run(timeout=25)
         assert not at.exception, f"Reports sub {sub!r} raised: {at.exception}"
+
+    # Verify Executive Story Mode launch & exit
+    at.radio(key="no_nav_top").set_value("Overview").run(timeout=25)
+    at.button(key="ov_launch_story").click().run(timeout=25)
+    assert not at.exception
+    at.button(key="sm_next").click().run(timeout=25)
+    assert not at.exception
+    at.button(key="sm_exit").click().run(timeout=25)
+    assert not at.exception
 
 
 def test_design_system_files_and_theme() -> None:

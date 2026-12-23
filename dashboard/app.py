@@ -14,6 +14,8 @@ if str(REPO_ROOT) not in sys.path:
 from dashboard.components.ask_nightowl import render_ask_nightowl  # noqa: E402
 from dashboard.components.bonus_insights import render_bonus_insights  # noqa: E402
 from dashboard.components.business_answers import render_business_answers  # noqa: E402
+from dashboard.components.city_intelligence import render_city_intelligence  # noqa: E402
+from dashboard.components.comparison_workspace import render_comparison_workspace  # noqa: E402
 from dashboard.components.customer_intelligence import render_customer_intelligence  # noqa: E402
 from dashboard.components.decision_studio import render_decision_studio  # noqa: E402
 from dashboard.components.executive_overview import render_executive_overview  # noqa: E402
@@ -21,6 +23,7 @@ from dashboard.components.experiment_intelligence import render_experiment_intel
 from dashboard.components.financial_intelligence import render_financial_intelligence  # noqa: E402
 from dashboard.components.operational_intelligence import render_operational_intelligence  # noqa: E402
 from dashboard.components.reports_hub import render_reports_hub  # noqa: E402
+from dashboard.components.story_mode import render_story_mode  # noqa: E402
 from src.config_loader import get_data_sources_config, get_project_config  # noqa: E402
 
 TOP_NAV = [
@@ -35,6 +38,8 @@ TOP_NAV = [
 
 ANALYTICS_SUB = [
     "Financial Intelligence",
+    "City Intelligence",
+    "Comparison Workspace",
     "Experiment Intelligence",
     "Customer Intelligence",
     "Operational Intelligence",
@@ -44,7 +49,24 @@ REPORTS_SUB = [
     "CFO Memo & Downloads",
     "Data Trust Center",
     "AI Judgment & Evaluation",
+    "Metric Dictionary",
     "Limitations & Methodology",
+]
+
+QUICK_SEARCH_TARGETS: list[tuple[str, str, str | None, str | None]] = [
+    ("Profitability / Losses (Q06)", "Analytics", "Financial Intelligence", None),
+    ("Bengaluru / Mumbai / Gurugram / Hyderabad", "Analytics", "City Intelligence", None),
+    ("Compare Night vs Day / City vs City", "Analytics", "Comparison Workspace", None),
+    ("Free Delivery Experiment (Q12)", "Analytics", "Experiment Intelligence", None),
+    ("Repeat Rate & Retention (Q08)", "Analytics", "Customer Intelligence", None),
+    ("On-Time SLA & Refunds (Q05 / Q09)", "Analytics", "Operational Intelligence", None),
+    ("Break-Even & Scenarios", "Decision Studio", None, None),
+    ("4-Week Forecast & Daytime Bonus", "Bonus Insights", None, None),
+    ("Official 12 Answers (Q01–Q12)", "Business Answers", None, None),
+    ("Ask NightOwl AI Copilot", "Ask AI", None, None),
+    ("CFO Memo PDF & Analytical Report", "Reports", "CFO Memo & Downloads", None),
+    ("Data Trust & Cleaning Audit (Q10 / Q11)", "Reports", "Data Trust Center", None),
+    ("Metric Dictionary (Definitions & Formulas)", "Reports", "Metric Dictionary", None),
 ]
 
 # Legacy direct jump list (kept inside collapsed sidebar for power users & regression AppTest parity!)
@@ -123,25 +145,40 @@ def main() -> None:
         st.caption(f"Local raw files: {present_files}/{total_files} (not required in public mode)")
         st.caption(f"Timezone: {cfg['time']['timezone']} ({cfg['time']['timezone_abbr']})")
 
+    # Distraction-free Executive Story Mode (reuses verified components, zero auto-advance)
+    if st.session_state.get("no_story_active"):
+        render_story_mode()
+        return
+
     # --- Clean SaaS Top Brand & Horizontal Navigation Bar ---
-    st.markdown(
-        """
-        <div class="no-brand-bar">
-            <div class="no-brand-left">
-                <div class="no-logo-mark">NO</div>
-                <div>
-                    <div class="no-brand-title">NightOwl Intelligence</div>
-                    <div class="no-brand-sub">Turning Late-Night Orders into Sustainable Business Decisions</div>
+    br_l, br_r = st.columns([4.2, 1.0])
+    with br_l:
+        st.markdown(
+            """
+            <div class="no-brand-bar">
+                <div class="no-brand-left">
+                    <div class="no-logo-mark">NO</div>
+                    <div>
+                        <div class="no-brand-title">NightOwl Intelligence</div>
+                        <div class="no-brand-sub">Turning Late-Night Orders into Sustainable Business Decisions</div>
+                    </div>
                 </div>
             </div>
-            <div>
-                <span class="no-badge no-badge-ok">Public Aggregate Mode · Zero API Key Required</span>
-                <span class="no-badge">Zippto v1.1 · IST</span>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
+    with br_r:
+        with st.popover("⌕ Quick Jump", use_container_width=True):
+            qs = st.text_input("Find topic, city, or Q#", placeholder="e.g. Q06, forecast, city...", key="qj_in").strip().lower()
+            matches = [t for t in QUICK_SEARCH_TARGETS if not qs or qs in t[0].lower() or qs in t[1].lower()]
+            for lbl, top_t, sub_t, _ in matches[:8]:
+                if st.button(lbl, key=f"qj_{lbl}", use_container_width=True):
+                    st.session_state["_pending_nav_top"] = top_t
+                    if top_t == "Analytics" and sub_t:
+                        st.session_state["_pending_nav_sub_analytics"] = sub_t
+                    elif top_t == "Reports" and sub_t:
+                        st.session_state["_pending_nav_sub_reports"] = sub_t
+                    st.rerun()
 
     active_top = st.radio(
         "Primary Navigation",
@@ -171,6 +208,10 @@ def main() -> None:
         st.write("")
         if sub == "Financial Intelligence":
             render_financial_intelligence()
+        elif sub == "City Intelligence":
+            render_city_intelligence()
+        elif sub == "Comparison Workspace":
+            render_comparison_workspace()
         elif sub == "Experiment Intelligence":
             render_experiment_intelligence()
         elif sub == "Customer Intelligence":

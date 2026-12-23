@@ -208,6 +208,32 @@ def render_business_answers() -> None:
     _render_question_chart(sel_q)
     render_insight_box(what, why, action, tone="neutral")
 
+    # Related-question & deep-dive links (Task 15)
+    rel_map = {
+        "Q03": ("Compare night demand to profitability (Q06) →", "Q06"),
+        "Q04": ("See how basket size impacts contribution (Q06) →", "Q06"),
+        "Q05": ("Inspect refund rates alongside delivery (Q09) →", "Q09"),
+        "Q06": ("Which city has the worst night margin? (Q07) →", "Q07"),
+        "Q07": ("Open City Intelligence Workspace →", "CITY"),
+        "Q08": ("Explore Customer Retention Cohorts →", "CUST"),
+        "Q12": ("Open Experiment Intelligence Lab →", "EXP"),
+    }
+    if sel_q in rel_map:
+        r_lbl, r_tgt = rel_map[sel_q]
+        if st.button(r_lbl, key=f"ba_rel_{sel_q}"):
+            if r_tgt.startswith("Q"):
+                st.session_state["ba_active_q"] = r_tgt
+            elif r_tgt == "CITY":
+                st.session_state["_pending_nav_top"] = "Analytics"
+                st.session_state["_pending_nav_sub_analytics"] = "City Intelligence"
+            elif r_tgt == "CUST":
+                st.session_state["_pending_nav_top"] = "Analytics"
+                st.session_state["_pending_nav_sub_analytics"] = "Customer Intelligence"
+            elif r_tgt == "EXP":
+                st.session_state["_pending_nav_top"] = "Analytics"
+                st.session_state["_pending_nav_sub_analytics"] = "Experiment Intelligence"
+            st.rerun()
+
     sql_file = REPO_ROOT / str(row["sql_file"])
     sql_txt = sql_file.read_text(encoding="utf-8") if sql_file.exists() else None
     render_evidence_expander(

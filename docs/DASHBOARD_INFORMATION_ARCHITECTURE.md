@@ -3,8 +3,10 @@
 ## Top Horizontal Navigation (7 Primary Destinations)
 1. **Overview** — 1-minute executive briefing: `RESTRUCTURE` banner, 6 core Night KPIs, 5 question-oriented story sections with click-to-drill-down city bar & *Explore Details →* navigation.
 2. **Business Answers** — Complete `Q01`–`Q12` workspace grouped into 5 business categories, search, jump pills, Prev/Next, visible direct answer hero card, custom pastel chart, insights, and expandable SQL/Pandas checks.
-3. **Analytics** *(4 crisp pill sub-tabs)*:
+3. **Analytics** *(6 crisp pill sub-tabs)*:
    - *Financial Intelligence* — Global 5-filter toolbar (`City × Time Window × Hour Band × Week × Experiment Group`), waterfall bridge, city-hour heatmap, store bubble chart, break-even bars, refund sensitivity.
+   - *City Intelligence* — Dedicated profiles for Bengaluru, Mumbai, Gurugram, Hyderabad + **Store Decision Quadrant** & store drill-down.
+   - *Comparison Workspace* — Night vs. Day, City vs. City, Free Delivery vs. Control, Week vs. Week with safe `%` delta rules & CSV export.
    - *Experiment Intelligence* — Plain-language headline first, growth achieved vs. required, weekly CI trend, forest plot, Love plot, collapsed Holm/SUTVA details.
    - *Customer Intelligence* — Segment KPIs, cohort heatmap (blank incomplete windows), new vs. returning bars, frequency distribution, collapsed segment tables.
    - *Operational Intelligence* — Prominent SLA confounder hero (`15m` vs `10m`), common-threshold bars, cancellation heatmap, refund-by-delay bars, observed rider workload.
