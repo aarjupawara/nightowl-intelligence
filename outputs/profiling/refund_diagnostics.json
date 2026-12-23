@@ -1,0 +1,61 @@
+{
+  "order_id_linkage_discovery": {
+    "exact_order_id_matches_to_delivered": 0,
+    "normalized_base_order_id_matches_to_delivered": 10128,
+    "rule": "SPLIT_PART(order_id, '-', 1) strips '-R' suffix from REFUNDED order_id rows",
+    "refund_order_id_patterns": [
+      {
+        "pattern": "O#-R",
+        "row_count": 10128
+      }
+    ]
+  },
+  "row_counts_and_signs": {
+    "refund_rows": 10128,
+    "distinct_refund_order_ids": 10005,
+    "neg_gmv": 10128,
+    "zero_gmv": 0,
+    "pos_gmv": 0,
+    "null_gmv": 0,
+    "neg_discount": 0,
+    "zero_discount": 10128,
+    "pos_discount": 0,
+    "neg_delivery_fee": 0,
+    "zero_delivery_fee": 10128,
+    "pos_delivery_fee": 0,
+    "sum_refund_gmv_raw": -3414789.14,
+    "sum_refund_gmv_abs": 3414789.14,
+    "dedup_refund_rows": 10005,
+    "dedup_refund_gmv_abs": 3374553.45,
+    "sum_refund_discount_raw": 0.0,
+    "sum_refund_delivery_fee_raw": 0.0
+  },
+  "exact_duplicate_refund_groups": 123,
+  "exact_duplicate_refund_excess_rows": 123,
+  "parent_linkage": {
+    "total_refund_rows": 10128,
+    "linked_to_delivered": 10128,
+    "orphan_no_delivered_parent": 0,
+    "orphan_linked_to_non_delivered": 0,
+    "refund_row_is_test_true": 0,
+    "parent_is_test_true": 0,
+    "cust_mismatch": 0,
+    "store_mismatch": 0,
+    "refund_before_parent_ts": 0,
+    "refund_same_ts_as_parent": 0,
+    "refund_after_parent_ts": 10128,
+    "diff_calendar_date": 3894,
+    "diff_night_day_band": 4357,
+    "crosses_launch_boundary": 34,
+    "single_row_partial_refund": 10062,
+    "single_row_full_refund": 66,
+    "single_row_exceeds_gmv": 0
+  },
+  "multi_refund_order_summary": {
+    "order_ids_with_multi_refund_rows": 123,
+    "order_ids_total_refund_exceeds_gmv": 79,
+    "order_ids_total_partial_refund": 9860,
+    "order_ids_total_full_refund": 66
+  },
+  "negative_gmv_outside_refund_status": []
+}

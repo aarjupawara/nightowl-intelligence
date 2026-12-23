@@ -51,10 +51,10 @@
 
 ## Pending Analytical Decisions (To Resolve in Phase 1/2)
 
-- **P001 — Duplicate Resolution Rule:** Exact duplicate rows vs duplicate `order_id` with differing fields (must profile in Phase 1 before selecting rule).
-- **P002 — UTC Timestamp Identification:** Verify whether `source_system`, trailing `Z`, or both identify UTC-stamped rows in `orders.csv` (critical for Q11).
-- **P003 — Refund Reconciliation & Orphan Refunds:** Check whether all `REFUNDED` rows link cleanly to `DELIVERED` orders, whether partial refunds exist, and how refunds affect official vs refund-adjusted contribution margin.
-- **P004 — End Date / Final Night Boundary:** Confirm exact max timestamp in IST to determine the exact count of nights since `2026-09-28` for the store-night ledger.
-- **P005 — On-Time Null/Invalid Handling:** Check for missing/negative `delivered_minutes` or `promised_minutes` on `DELIVERED` orders.
-- **P006 — Experiment Integrity Checks:** Verify 1:1 `customer_id` uniqueness, randomization balance, city distribution, and pre-launch contamination checks.
-- **P007 — `is_test` and Non-Standard Values:** Profile distinct values of `is_test`, `status`, `city`, `source_system`, and `promo_code`.
+- **P001 — Duplicate Resolution Rule (PROVISIONAL `CLN-004`):** Resolved structurally — all `3,702` duplicate `(order_id, status)` pairs have `0` business-field conflicts (only `city_raw`, `created_at_raw`, `source_system` differ). Exact Q10 reporting scope (`3,702` total excess vs `3,477` delivered excess vs `3,461` non-test delivered excess vs `1,133` exact raw) awaits explicit Phase 2 confirmation.
+- **P002 — UTC Timestamp Identification (CONFIRMED `CLN-001`):** `ISO_UTC_Z` == `source_system = 'legacy_pos'` == **`102,224`** exact rows (`0` mismatches).
+- **P003 — Refund Reconciliation & Orphan Refunds (CONFIRMED `CLN-005`):** Stripping `-R` (`SPLIT_PART(order_id, '-', 1)`) links **`10,128 / 10,128` (100%)** refund rows cleanly to `DELIVERED` non-test orders (`0` orphans, `0` test refunds, `0` single-row GMV over-refunds). `123` duplicate refund pairs proven to be duplicate emissions (`79` exceed parent GMV when summed). Deduped refund magnitude: `INR 3,374,553.45` (`10,005` rows). Refund-adjusted contribution margin remains dual-reported (`CLN-008`).
+- **P004 — End Date / Final Night Boundary (CONFIRMED `CLN-006`):** `2026-11-23` holds **`36` refund-only rows** (`0` `DELIVERED`). True order window is `2026-08-03..2026-11-22` (`112` days; **`56` post-launch nights** × `16` stores = **`896` eligible store-nights** = `INR 2,060,800`).
+- **P005 — On-Time Null/Invalid Handling (CONFIRMED):** `0` null or `<= 0` `promised_minutes` / `delivered_minutes` on `DELIVERED` orders.
+- **P006 — Experiment Integrity Checks (CONFIRMED):** `42,000` unique customers (1:1 with `customers.csv`), all assigned `2026-09-28`. `free_delivery`: `21,098`, `control`: `20,902`. SRM `χ² = 0.9147, p = 0.3389` (no SRM). City balance `χ² = 2.4062, p = 0.4925`. Compliance proxy: `100%` zero fee in `free_delivery`, `0%` in `control`.
+- **P007 — `is_test` and Non-Standard Values (CONFIRMED `CLN-003`):** `is_test` has only `True` (`917`: `886` DELIVERED, `31` CANCELLED) and `False` (`339,332`). `100%` of orphan `customer_id` (`917`) and `discount > gmv` (`171`) belong to `is_test = True`.

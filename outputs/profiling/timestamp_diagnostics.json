@@ -1,0 +1,149 @@
+{
+  "source_system_x_format": [
+    {
+      "source_system": "app",
+      "ts_format": "NAIVE_SPACE_YMD_HMS",
+      "row_count": 238025,
+      "min_raw": "2026-08-03 06:00:31",
+      "max_raw": "2026-11-23 04:33:26"
+    },
+    {
+      "source_system": "legacy_pos",
+      "ts_format": "ISO_UTC_Z",
+      "row_count": 102224,
+      "min_raw": "2026-08-03T00:30:34Z",
+      "max_raw": "2026-11-22T23:33:47Z"
+    }
+  ],
+  "missing_timestamps": 0,
+  "parse_failures": 0,
+  "q11_candidates": {
+    "total_raw_rows": 340249,
+    "explicit_utc_marker_rows": 102224,
+    "iso_utc_z_rows": 102224,
+    "source_system_legacy_pos_rows": 102224,
+    "both_utc_marker_and_legacy_pos": 102224,
+    "utc_marker_not_legacy_pos": 0,
+    "legacy_pos_without_utc_marker": 0,
+    "explicit_ist_marker_rows": 0,
+    "naive_rows": 238025
+  },
+  "utc_by_status_and_is_test": [
+    {
+      "status": "DELIVERED",
+      "is_test": "False",
+      "utc_marker_rows": 96340,
+      "total_rows": 320442
+    },
+    {
+      "status": "REFUNDED",
+      "is_test": "False",
+      "utc_marker_rows": 2996,
+      "total_rows": 10128
+    },
+    {
+      "status": "CANCELLED",
+      "is_test": "False",
+      "utc_marker_rows": 2634,
+      "total_rows": 8762
+    },
+    {
+      "status": "DELIVERED",
+      "is_test": "True",
+      "utc_marker_rows": 244,
+      "total_rows": 886
+    },
+    {
+      "status": "CANCELLED",
+      "is_test": "True",
+      "utc_marker_rows": 10,
+      "total_rows": 31
+    }
+  ],
+  "raw_vs_normalized_shifts": {
+    "date_changed_rows": 10423,
+    "hour_changed_rows": 102224,
+    "night_day_flipped_rows": 17710,
+    "flipped_day_to_night": 10206,
+    "flipped_night_to_day": 7504,
+    "launch_flipped_rows": 201,
+    "flipped_pre_to_post_launch": 201,
+    "flipped_post_to_pre_launch": 0,
+    "week_changed_rows": 1484,
+    "utc_crossing_midnight_ist": 10423,
+    "utc_crossing_launch_ist": 201
+  },
+  "ist_range": {
+    "min_ist_ts": "2026-08-03 06:00:31",
+    "max_ist_ts": "2026-11-23 05:03:47",
+    "rows_before_2026_08_03": 0,
+    "rows_on_or_after_2026_11_23": 36,
+    "min_week_num": 1,
+    "max_week_num": 17
+  },
+  "boundary_verification_tests": [
+    {
+      "input": "2026-09-27T23:59:59+05:30",
+      "description": "pre-launch day boundary",
+      "ist_iso": "2026-09-27T23:59:59+05:30",
+      "is_night_ist": false,
+      "is_post_launch_ist": false
+    },
+    {
+      "input": "2026-09-28T00:00:00+05:30",
+      "description": "exact launch & night start",
+      "ist_iso": "2026-09-28T00:00:00+05:30",
+      "is_night_ist": true,
+      "is_post_launch_ist": true
+    },
+    {
+      "input": "2026-09-28T03:59:59+05:30",
+      "description": "night end inclusive second",
+      "ist_iso": "2026-09-28T03:59:59+05:30",
+      "is_night_ist": true,
+      "is_post_launch_ist": true
+    },
+    {
+      "input": "2026-09-28T04:00:00+05:30",
+      "description": "exact day start (night exclusive)",
+      "ist_iso": "2026-09-28T04:00:00+05:30",
+      "is_night_ist": false,
+      "is_post_launch_ist": true
+    },
+    {
+      "input": "2026-09-27T18:30:00Z",
+      "description": "UTC crossing midnight & launch -> 2026-09-28 00:00:00 IST",
+      "ist_iso": "2026-09-28T00:00:00+05:30",
+      "is_night_ist": true,
+      "is_post_launch_ist": true
+    },
+    {
+      "input": "2026-09-27T22:29:59Z",
+      "description": "UTC crossing midnight -> 2026-09-28 03:59:59 IST",
+      "ist_iso": "2026-09-28T03:59:59+05:30",
+      "is_night_ist": true,
+      "is_post_launch_ist": true
+    },
+    {
+      "input": "2026-09-27T22:30:00Z",
+      "description": "UTC crossing midnight -> 2026-09-28 04:00:00 IST",
+      "ist_iso": "2026-09-28T04:00:00+05:30",
+      "is_night_ist": false,
+      "is_post_launch_ist": true
+    }
+  ],
+  "other_tables": {
+    "experiment_assignment_assigned_at": [
+      {
+        "value": "2026-09-28",
+        "count": 42000
+      }
+    ],
+    "customers_signup_date": {
+      "min": "2025-06-30",
+      "max": "2026-08-03",
+      "strict_ymd_count": 42000,
+      "total": 42000
+    }
+  }
+}

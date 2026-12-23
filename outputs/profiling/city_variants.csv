@@ -1,0 +1,29 @@
+source_table,original_city,proposed_canonical_city,row_count,is_exact_canonical,mapping_evidence
+orders,Bengaluru,Bengaluru,80300,True,exact_canonical
+orders,Mumbai,Mumbai,72839,True,exact_canonical
+orders,Gurugram,Gurugram,42640,True,exact_canonical
+orders,Hyderabad,Hyderabad,42111,True,exact_canonical
+orders,Bombay,Mumbai,15687,False,controlled_variant_map
+orders,mumbai,Mumbai,15577,False,controlled_variant_map
+orders,bengaluru ,Bengaluru,11624,False,controlled_variant_map
+orders,Bangalore,Bengaluru,11578,False,controlled_variant_map
+orders,BLR,Bengaluru,11501,False,controlled_variant_map
+orders,Gurgaon,Gurugram,9228,False,controlled_variant_map
+orders,gurugram,Gurugram,9088,False,controlled_variant_map
+orders,hyderabad ,Hyderabad,9041,False,controlled_variant_map
+orders,Hyd,Hyderabad,9035,False,controlled_variant_map
+customers,Bengaluru,Bengaluru,14374,True,exact_canonical
+customers,Mumbai,Mumbai,12641,True,exact_canonical
+customers,Gurugram,Gurugram,7527,True,exact_canonical
+customers,Hyderabad,Hyderabad,7458,True,exact_canonical
+stores,Bengaluru,Bengaluru,7,True,exact_canonical
+stores,Gurugram,Gurugram,7,True,exact_canonical
+stores,Hyderabad,Hyderabad,7,True,exact_canonical
+stores,Mumbai,Mumbai,7,True,exact_canonical
+riders,Bengaluru,Bengaluru,60,True,exact_canonical
+riders,Gurugram,Gurugram,60,True,exact_canonical
+riders,Hyderabad,Hyderabad,60,True,exact_canonical
+riders,Mumbai,Mumbai,60,True,exact_canonical
+xtable_orders_vs_stores,DISAGREE,orders.norm_city != stores.city,0,False,agree_rows=340249
+xtable_orders_vs_customers,DISAGREE,orders.norm_city != customers.city,0,False,agree_rows=339332
+xtable_orders_vs_riders,DISAGREE,orders.norm_city != riders.city,0,False,agree_rows=340249

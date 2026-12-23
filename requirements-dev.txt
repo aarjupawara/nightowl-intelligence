@@ -1,0 +1,4 @@
+# NightOwl Intelligence V7.0 — Development, Testing & Notebook Dependencies
+-r requirements.txt
+pytest==9.2.0
+jupyter==1.1.1

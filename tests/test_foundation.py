@@ -114,7 +114,8 @@ def test_cost_and_metric_configs_load() -> None:
     assert costs["parameters"]["gross_margin_on_goods"] == 0.22
     assert costs["parameters"]["packaging_cost_per_order"] == 7.0
     assert costs["parameters"]["night_store_cost_per_store_per_night_inr"] == 2300.0
-    assert metrics["analytical_population"]["default_status_filter"] == "DELIVERED"
+    assert metrics["global_policies"]["timezone"] == "Asia/Kolkata"
+    assert "DELIVERED" in metrics["global_policies"]["official_population"]
 
 
 def test_duckdb_in_memory_query() -> None:

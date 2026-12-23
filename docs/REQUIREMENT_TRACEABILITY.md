@@ -4,7 +4,7 @@
 
 | ID | Requirement | Points | Planned Implementation | Evidence Location | Status |
 |---|---|---:|---|---|---|
-| M1 | Data cleaning and quality audit | 12 | Data Trust Engine (`src/ingestion`, `src/cleaning`, `src/validation`), quarantine logs, audit tables | Phase 1 outputs & Data Trust Center | Not Started (Phase 1) |
+| M1 | Data cleaning and quality audit | 12 | Phase 1 forensic profiling & contracts complete; production cleaner/quarantine in Phase 2 | `outputs/profiling/`, `config/cleaning_policies.yaml`, `docs/DATA_PROFILING_REPORT.md` | Profiling Done (Phase 1) |
 | M2 | Unit economics by city and hour band | 18 | Semantic metric layer + DuckDB marts with eligible zero-order store-nights | Phase 2 SQL/marts & Financial Intelligence page | Not Started (Phase 2) |
 | M3 | Twelve business questions with reproducible SQL | 20 | `sql/business_questions/q01_*.sql` .. `q12_*.sql`, reconciliation tests | Verified Business Answers page & `outputs/` | Not Started (Phase 2) |
 | M4 | Experiment analysis (significance, CIs, weekly novelty) | 20 | ITT analysis, Welch/bootstrap CIs, p-values, weekly novelty trends | Phase 3 analytics & Experiment Lab page | Not Started (Phase 3) |

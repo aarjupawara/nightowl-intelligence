@@ -1,0 +1,22 @@
+check_id,left_table,right_table,join_key,metric_name,affected_rows,denominator_rows,pct,notes
+PK_CUSTOMERS,customers,customers,customer_id,duplicate_or_blank_pk_rows,0,42000,0.0,0 means unique non-blank PK
+PK_STORES,stores,stores,store_id,duplicate_or_blank_pk_rows,0,28,0.0,0 means unique non-blank PK
+PK_RIDERS,riders,riders,rider_id,duplicate_or_blank_pk_rows,0,240,0.0,0 means unique non-blank PK
+PK_EXPERIMENT_ASSIGNMENT,experiment_assignment,experiment_assignment,customer_id,duplicate_or_blank_pk_rows,0,42000,0.0,0 means unique non-blank PK
+PK_COST_RIDER_BY_HOUR,cost_rider_by_hour,cost_rider_by_hour,hour,duplicate_or_blank_pk_rows,0,24,0.0,0 means unique non-blank PK
+NULL_FK_CUSTOMER_ID,orders,orders,customer_id,null_or_blank_fk_rows,0,340249,0.0,
+NULL_FK_STORE_ID,orders,orders,store_id,null_or_blank_fk_rows,0,340249,0.0,
+NULL_FK_RIDER_ID,orders,orders,rider_id,null_or_blank_fk_rows,0,340249,0.0,
+ORPHAN_CUSTOMER_ID,orders,customers,customer_id,orphan_fk_rows,917,340249,0.2695,
+CARD_CUSTOMERS,orders,customers,customer_id,join_row_multiplier_delta,0,340249,0.0,0 confirms join does not multiply order rows
+ORPHAN_STORE_ID,orders,stores,store_id,orphan_fk_rows,0,340249,0.0,
+CARD_STORES,orders,stores,store_id,join_row_multiplier_delta,0,340249,0.0,0 confirms join does not multiply order rows
+ORPHAN_RIDER_ID,orders,riders,rider_id,orphan_fk_rows,0,340249,0.0,
+CARD_RIDERS,orders,riders,rider_id,join_row_multiplier_delta,0,340249,0.0,0 confirms join does not multiply order rows
+EA_ORPHAN_CUST,experiment_assignment,customers,customer_id,assignments_without_customer,0,42000,0.0,
+CUST_UNASSIGNED,customers,experiment_assignment,customer_id,customers_without_assignment,0,42000,0.0,
+CARD_EXPERIMENT_ASSIGNMENT,orders,experiment_assignment,customer_id,join_row_multiplier_delta,0,340249,0.0,0 confirms join does not multiply order rows
+TEMPORAL_BEFORE_SIGNUP,orders,customers,customer_id,orders_before_customer_signup_date,0,340249,0.0,
+TEMPORAL_BEFORE_ASSIGN,orders,experiment_assignment,customer_id,orders_before_experiment_assigned_at,152917,340249,44.9427,Expected for pre-launch weeks 1-8
+INVALID_SIGNUP_DATE,customers,customers,signup_date,invalid_signup_dates,0,42000,0.0,
+INVALID_ASSIGN_DATE,experiment_assignment,experiment_assignment,assigned_at,invalid_assigned_at_dates,0,42000,0.0,

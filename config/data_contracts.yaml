@@ -1,0 +1,135 @@
+# Formal Analytical Data Contracts — NightOwl Intelligence V7.0
+version: "1.0"
+timezone: "Asia/Kolkata"
+
+contracts:
+  raw_orders:
+    grain: "One raw row as ingested from orders.csv (immutable)"
+    primary_key: "raw_row_num (surrogate)"
+    required_columns:
+      order_id: {type: VARCHAR, nullable: false}
+      customer_id: {type: VARCHAR, nullable: false}
+      store_id: {type: VARCHAR, nullable: false}
+      rider_id: {type: VARCHAR, nullable: false}
+      city: {type: VARCHAR, nullable: false}
+      created_at: {type: VARCHAR, nullable: false}
+      source_system: {type: VARCHAR, nullable: false, accepted: ["app", "legacy_pos"]}
+      status: {type: VARCHAR, nullable: false, accepted: ["DELIVERED", "REFUNDED", "CANCELLED"]}
+      gmv: {type: VARCHAR, nullable: false}
+      discount: {type: VARCHAR, nullable: false}
+      delivery_fee: {type: VARCHAR, nullable: false}
+      promo_code: {type: VARCHAR, nullable: true}
+      promised_minutes: {type: VARCHAR, nullable: false}
+      delivered_minutes: {type: VARCHAR, nullable: true}
+      is_test: {type: VARCHAR, nullable: false, accepted: ["True", "False"]}
+    failure_handling: "Immutable source; verify SHA-256 against config/data_sources.yaml."
+
+  normalized_orders:
+    grain: "One row per raw_orders row with parsed IST timestamp, canonical city, and numeric casts"
+    primary_key: "raw_row_num"
+    required_columns:
+      raw_row_num: {type: BIGINT, nullable: false}
+      order_id: {type: VARCHAR, nullable: false}
+      parent_order_id: {type: VARCHAR, nullable: false, rule: "SPLIT_PART(order_id, '-', 1) for REFUNDED"}
+      ist_ts: {type: TIMESTAMP, nullable: false}
+      ist_date: {type: DATE, nullable: false}
+      ist_hour: {type: INTEGER, nullable: false, range: [0, 23]}
+      is_night_ist: {type: BOOLEAN, nullable: false}
+      is_post_launch_ist: {type: BOOLEAN, nullable: false}
+      canonical_city: {type: VARCHAR, nullable: false, accepted: ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]}
+      is_utc_raw: {type: BOOLEAN, nullable: false}
+      is_test_bool: {type: BOOLEAN, nullable: false}
+    failure_handling: "Unparseable timestamp or unmapped city routes to quarantine."
+
+  clean_delivered_orders:
+    grain: "One deduplicated non-test DELIVERED order"
+    primary_key: "order_id"
+    foreign_keys:
+      customer_id: "dim_customers.customer_id (100% match)"
+      store_id: "dim_stores.store_id (100% match)"
+      rider_id: "dim_riders.rider_id (100% match)"
+      ist_hour: "dim_rider_cost.hour (100% match)"
+    financial_constraints:
+      - "gmv > 0"
+      - "discount >= 0 AND discount <= gmv"
+      - "delivery_fee >= 0"
+      - "promised_minutes > 0 AND delivered_minutes > 0"
+    uniqueness: ["order_id"]
+    failure_handling: "Fail pipeline build if any constraint or FK check fails."
+
+  fact_refund_events:
+    grain: "One deduplicated non-test REFUNDED event row"
+    primary_key: "refund_order_id"
+    foreign_keys:
+      parent_order_id: "clean_delivered_orders.order_id (100% match verified in Phase 1)"
+    financial_constraints:
+      - "refund_gmv_raw < 0"
+      - "refund_gmv_abs > 0"
+      - "refund_ts_ist >= parent_order_ts_ist"
+    known_exceptions:
+      - "No distinct refund_event_id exists; 123 duplicate (order_id, status) pairs deduplicated per CLN-005."
+      - "36 refund rows occur on 2026-11-23 after final delivered order date 2026-11-22."
+
+  fact_order_outcomes:
+    grain: "One deduplicated non-test order attempt (DELIVERED or CANCELLED)"
+    primary_key: "order_id"
+    accepted_statuses: ["DELIVERED", "CANCELLED"]
+    limitations: "Cancellation reason, initiator, and sunk costs are NOT present in source data."
+
+  fact_store_night_ledger:
+    grain: "One night-enabled store per eligible post-launch night (2026-09-28..2026-11-22)"
+    primary_key: "(store_id, night_date)"
+    expected_rows: 896
+    financial_constraints:
+      - "fixed_store_night_cost_inr = 2300.0"
+      - "Includes zero-order eligible store-nights"
+      - "Total fixed cost = 896 * 2300 = 2,060,800 INR (subject to Phase 2 verification)"
+
+  dim_experiment_user_spine:
+    grain: "One assigned customer (including zero-order customers)"
+    primary_key: "customer_id"
+    expected_rows: 42000
+    accepted_groups: ["free_delivery", "control"]
+    timestamp_semantics: "assigned_at = 2026-09-28 (all 42,000 rows)"
+
+  dim_customers:
+    grain: "One customer"
+    primary_key: "customer_id"
+    expected_rows: 42000
+    constraints: ["signup_date between 2025-06-30 and 2026-08-03", "canonical city only"]
+
+  dim_stores:
+    grain: "One store"
+    primary_key: "store_id"
+    expected_rows: 28
+    constraints: ["16 night_enabled = True (4 per city)", "12 night_enabled = False (3 per city)"]
+
+  dim_riders:
+    grain: "One rider ID"
+    primary_key: "rider_id"
+    expected_rows: 240
+    limitations: "Does NOT contain shift schedules, availability, or capacity."
+
+  dim_date:
+    grain: "One calendar date in IST"
+    primary_key: "date_ist"
+    range: ["2026-08-03", "2026-11-22"]
+    expected_rows: 112
+
+  dim_hour:
+    grain: "One IST hour of day"
+    primary_key: "hour_ist"
+    range: [0, 23]
+    expected_rows: 24
+    night_flag_rule: "hour_ist IN (0, 1, 2, 3)"
+
+  dim_rider_cost:
+    grain: "One IST hour of day"
+    primary_key: "hour"
+    expected_rows: 24
+    constraints: ["0..3 -> 58.0", "4..5, 22..23 -> 42.0", "6..21 -> 34.0"]
+
+  audit_data_quality:
+    grain: "One row per cleaning rule or validation assertion per pipeline run"
+    primary_key: "(run_id, check_id)"
+    required_columns: ["run_id", "check_id", "stage", "status", "rows_affected", "details"]

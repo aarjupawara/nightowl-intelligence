@@ -1,60 +1,176 @@
-# Central Semantic Metric Definitions (Phase 0 Skeleton)
-# Authoritative source: data/raw/questions.md and data/raw/cost_sheet.json.
-# Items marked status: pending MUST be finalized in Phase 1/2 after full data profiling.
+# Central Semantic Metric Policy Contracts — NightOwl Intelligence V7.0 (Phase 1)
+# Authoritative sources: data/raw/questions.md, data/raw/cost_sheet.json, data/raw/cost_rider_by_hour.csv.
+# Official questions remain locked to their specified scopes; dashboard filters must never alter official answers.
 
-analytical_population:
-  default_status_filter: "DELIVERED"
-  exclude_test_orders: true
-  deduplicate_exact_and_key: "pending" # Policy finalized after Phase 1 duplicate profiling
-  timestamp_timezone: "Asia/Kolkata"
+global_policies:
+  timezone: "Asia/Kolkata"
   night_window: "00:00 inclusive to 04:00 exclusive IST"
-  since_launch_start_ist: "2026-09-28T00:00:00+05:30"
-  refunds_linkage: "Separate negative rows (status = REFUNDED) linked by order_id"
+  launch_ist: "2026-09-28T00:00:00+05:30"
+  observation_order_window: "2026-08-03 through 2026-11-22 IST (112 days / 16 full weeks; 56 post-launch nights)"
+  official_population: "Deduplicated non-test DELIVERED orders"
+  refund_linkage: "parent_order_id = SPLIT_PART(refund_order_id, '-', 1)"
 
 metrics:
-  net_revenue:
-    formula: "0.22 * (gmv - discount) + delivery_fee"
-    source: "cost_sheet.json"
-    status: "confirmed"
+  delivered_orders:
+    metric_id: "M01_DELIVERED_ORDERS"
+    business_meaning: "Total cleaned delivered orders"
+    numerator: "COUNT(order_id)"
+    denominator: "None (count)"
+    population: "clean_delivered_orders"
+    time_window: "All 16 weeks (2026-08-03..2026-11-22 IST)"
+    grain: "Order / slice"
+    missing_policy: "0 nulls expected"
+    zero_denominator_policy: "N/A"
+    related_questions: ["Q01"]
 
-  contribution_margin_official:
-    formula: "net_revenue - rider_cost - packaging_cost - allocated_night_store_cost"
-    notes: "Night store cost includes eligible store-nights (night_enabled=True since launch) with zero orders."
-    refund_treatment: "pending" # Official formula omits refund deduction; report refund-adjusted view separately.
-    status: "confirmed_formula_pending_refund_policy"
-
-  contribution_margin_refund_adjusted:
-    formula: "pending"
-    notes: "To be reported separately with explicit definition; never replace official formula."
-    status: "pending"
+  gross_gmv:
+    metric_id: "M02_GROSS_GMV"
+    business_meaning: "Total pre-refund, pre-discount order basket value (INR)"
+    numerator: "SUM(gmv)"
+    denominator: "None"
+    population: "clean_delivered_orders"
+    grain: "Order / city / hour"
+    related_questions: ["Q02", "Q04", "Q09"]
 
   net_gmv:
-    formula: "gmv - refunded_gmv"
-    grain: "delivered orders linked to negative REFUNDED rows by order_id"
-    edge_cases_orphan_refunds: "pending"
-    status: "pending_edge_case_verification"
+    metric_id: "M03_NET_GMV"
+    business_meaning: "Gross GMV minus linked refund GMV magnitude attributed to parent delivered order cohort"
+    numerator: "SUM(gmv) - SUM(COALESCE(refund_gmv_abs, 0))"
+    denominator: "None"
+    population: "clean_delivered_orders LEFT JOIN aggregated fact_refund_events ON parent_order_id"
+    time_window: "Since launch (2026-09-28..2026-11-22 IST)"
+    grain: "City / day-night / order"
+    limitations: "Includes 36 trailing refund rows processed on 2026-11-23 attributed to parent orders."
+    related_questions: ["Q02"]
 
   aov:
-    formula: "SUM(gmv) / COUNT(delivered_orders)"
-    gross_or_net_of_discount: "gross GMV per questions.md Q4"
-    status: "confirmed"
+    metric_id: "M04_AOV"
+    business_meaning: "Average gross GMV per delivered order"
+    numerator: "SUM(gmv)"
+    denominator: "COUNT(order_id)"
+    population: "clean_delivered_orders"
+    time_window: "Since launch"
+    zero_denominator_policy: "NULL"
+    related_questions: ["Q04"]
 
-  on_time_rate:
-    formula: "delivered_minutes <= promised_minutes"
-    null_handling: "pending"
-    status: "pending_edge_case_verification"
+  night_order_share:
+    metric_id: "M05_NIGHT_ORDER_SHARE"
+    business_meaning: "Percentage of delivered orders placed during 00:00-04:00 IST"
+    numerator: "COUNT(*) FILTER (WHERE is_night_ist)"
+    denominator: "COUNT(*)"
+    population: "clean_delivered_orders since launch"
+    zero_denominator_policy: "NULL"
+    related_questions: ["Q03"]
 
-  night_repeat_rate:
-    formula: "users with >= 2 cleaned delivered night orders since launch / users with >= 1 cleaned delivered night order since launch"
-    status: "confirmed"
+  on_time_pct:
+    metric_id: "M06_ON_TIME_PCT"
+    business_meaning: "Percentage of delivered orders arriving at or before promised minutes"
+    numerator: "COUNT(*) FILTER (WHERE delivered_minutes <= promised_minutes)"
+    denominator: "COUNT(*)"
+    population: "clean_delivered_orders since launch"
+    missing_policy: "0 null durations verified on DELIVERED orders"
+    zero_denominator_policy: "NULL"
+    related_questions: ["Q05"]
 
   refund_rate:
-    formula: "ABS(refunded_gmv) / gmv * 100"
-    refund_denominator_scope: "pending" # Verify whether any refunds attach to non-delivered orders
-    status: "pending_edge_case_verification"
+    metric_id: "M07_REFUND_RATE"
+    business_meaning: "Refunded GMV magnitude as percentage of parent delivered gross GMV"
+    numerator: "SUM(COALESCE(refund_gmv_abs, 0)) * 100.0"
+    denominator: "SUM(gmv)"
+    population: "clean_delivered_orders LEFT JOIN aggregated fact_refund_events ON parent_order_id"
+    time_window: "Since launch"
+    zero_denominator_policy: "NULL"
+    related_questions: ["Q09"]
 
-  experiment_night_orders_per_user:
-    formula: "COUNT(cleaned delivered night orders since launch by assigned user) / COUNT(DISTINCT assigned users including zero-order users)"
-    groups: ["free_delivery", "control"]
-    assignment_integrity_checks: "pending"
-    status: "confirmed_formula_pending_phase1_audit"
+  night_repeat_rate:
+    metric_id: "M08_NIGHT_REPEAT_RATE"
+    business_meaning: "Share of night-ordering customers who placed 2+ delivered night orders since launch"
+    numerator: "COUNT(DISTINCT customer_id with >= 2 post-launch night delivered orders) * 100.0"
+    denominator: "COUNT(DISTINCT customer_id with >= 1 post-launch night delivered order)"
+    population: "clean_delivered_orders since launch (night only)"
+    zero_denominator_policy: "NULL"
+    related_questions: ["Q08"]
+
+  net_revenue:
+    metric_id: "M09_NET_REVENUE"
+    business_meaning: "Official Zippto net revenue before delivery/packaging/store costs"
+    numerator: "SUM(0.22 * (gmv - discount) + delivery_fee)"
+    denominator: "None"
+    population: "clean_delivered_orders"
+    cost_allocation_policy: "Per cost_sheet.json exact formula; refunds not subtracted in official formula."
+    related_questions: ["Q06", "Q07"]
+
+  rider_cost:
+    metric_id: "M10_RIDER_COST"
+    business_meaning: "Hour-specific delivery rider payout per delivered order"
+    numerator: "SUM(dim_rider_cost.rider_cost_per_order)"
+    denominator: "None"
+    population: "clean_delivered_orders JOIN dim_rider_cost ON ist_hour"
+    related_questions: ["Q06", "Q07"]
+
+  packaging_cost:
+    metric_id: "M11_PACKAGING_COST"
+    business_meaning: "Packaging cost per delivered order (INR 7.00)"
+    numerator: "COUNT(order_id) * 7.0"
+    denominator: "None"
+    population: "clean_delivered_orders"
+    related_questions: ["Q06", "Q07"]
+
+  variable_contribution:
+    metric_id: "M12_VARIABLE_CONTRIBUTION"
+    business_meaning: "Net revenue minus variable rider and packaging costs (before fixed night-store cost)"
+    numerator: "net_revenue - rider_cost - packaging_cost"
+    denominator: "None"
+    population: "clean_delivered_orders"
+    related_questions: ["Q06", "Q07"]
+
+  store_night_fixed_cost:
+    metric_id: "M13_STORE_NIGHT_FIXED_COST"
+    business_meaning: "Fixed INR 2,300 per night-enabled store per eligible post-launch night (incl. zero-order nights)"
+    numerator: "COUNT(store_nights in fact_store_night_ledger) * 2300.0"
+    denominator: "None"
+    population: "fact_store_night_ledger (896 store-nights = 16 stores x 56 nights)"
+    cost_allocation_policy: "Applies to night orders only; never allocated to daytime orders."
+    related_questions: ["Q06", "Q07"]
+
+  operating_contribution:
+    metric_id: "M14_OPERATING_CONTRIBUTION"
+    business_meaning: "Official contribution after rider, packaging, and fixed night-store costs"
+    numerator: "variable_contribution - store_night_fixed_cost (night only)"
+    denominator: "None"
+    population: "clean_delivered_orders + fact_store_night_ledger"
+    limitations: "Omits unmeasured CAC, gateway fees, overhead, spoilage, and refund deduction (report refund-adjusted separately)."
+    related_questions: ["Q06", "Q07"]
+
+  contribution_per_order:
+    metric_id: "M15_CONTRIBUTION_PER_ORDER"
+    business_meaning: "Official operating contribution divided by delivered orders"
+    numerator: "operating_contribution"
+    denominator: "COUNT(order_id)"
+    population: "clean_delivered_orders since launch"
+    zero_denominator_policy: "NULL"
+    related_questions: ["Q06", "Q07"]
+
+  orders_per_assigned_user:
+    metric_id: "M16_ORDERS_PER_ASSIGNED_USER"
+    business_meaning: "Intent-to-Treat average post-launch night delivered orders per assigned user"
+    numerator: "COUNT(post-launch night delivered orders by group)"
+    denominator: "COUNT(DISTINCT assigned customers in group, INCLUDING zero-order users)"
+    population: "dim_experiment_user_spine LEFT JOIN clean_delivered_orders (night, post-launch)"
+    related_questions: ["Q12"]
+
+  experiment_relative_lift:
+    metric_id: "M17_EXPERIMENT_RELATIVE_LIFT"
+    business_meaning: "Percentage lift of free_delivery vs control on night orders per assigned user"
+    numerator: "(rate_free_delivery - rate_control) * 100.0"
+    denominator: "rate_control"
+    zero_denominator_policy: "NULL"
+    related_questions: ["Q12"]
+
+  observed_rider_workload:
+    metric_id: "M18_OBSERVED_RIDER_WORKLOAD"
+    business_meaning: "Observed delivered orders associated with active rider_id per hour/night (NOT true capacity/utilization)"
+    numerator: "COUNT(delivered orders)"
+    denominator: "COUNT(DISTINCT rider_id observed in slice)"
+    limitations: "Rider shift schedules, online hours, and batching flags are absent."
+    related_questions: []

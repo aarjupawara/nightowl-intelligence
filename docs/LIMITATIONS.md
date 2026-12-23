@@ -17,14 +17,17 @@ This document records verified and structural limitations of the **Zippto Night 
 - **Short post-launch window:** Night delivery launches in week 9 (`2026-09-28`) of a 16-week dataset, giving roughly 8 post-launch weeks. Long-term habit formation, seasonality (e.g., festivals, monsoon, exams), and steady-state unit economics cannot be guaranteed from 8 weeks alone.
 - **Forecast uncertainty:** A 4-week night-order demand forecast will extrapolate from ~8 weeks of post-launch history; wide prediction intervals and explicit sensitivity caveats will be required.
 
-## 3. Data Quality Messiness (Flagged by Official README — To Quantify in Phase 1)
+## 3. Data Quality Findings Verified in Phase 1 (To Remediate in Phase 2)
 
-The official `README.md` flags known raw data issues in `orders.csv` that are **not yet quantified** in Phase 0:
-- Duplicate order rows
-- Inconsistent city spellings (sample row already shows lowercase `'mumbai'`)
-- Mixed UTC and IST timestamps linked to `source_system` (sample row shows `'2026-08-24T13:17:47Z'` with `legacy_pos`)
-- Test orders (`is_test` column)
-- Separate negative refund rows (`status = REFUNDED`) linked by `order_id`
+Empirical counts from `outputs/profiling/` (raw files remain immutable):
+- **Duplicate `(order_id, status)` pairs:** `3,702` excess rows (`3,477` `DELIVERED`, `123` `REFUNDED`, `102` `CANCELLED`), only `1,133` exact 15-col duplicates because duplicate pairs vary `city_raw`, `created_at_raw`, and `source_system` (`0` business-field conflicts).
+- **City variants:** `9` non-canonical variants across `102,359` rows (`30.08%`).
+- **Mixed UTC/IST timestamps:** `102,224` `legacy_pos` rows stamped `ISO_UTC_Z` (`30.04%`); `238,025` `app` rows naive IST.
+- **Test orders:** `917` rows (`886` `DELIVERED`, `31` `CANCELLED`) accounting for 100% of orphan `customer_id` (`917`) and 100% of `discount > gmv` (`171`).
+- **Refund `order_id` `-R` suffix:** All `10,128` `REFUNDED` rows use `O######-R` (`0` exact matches to `DELIVERED`, `10,128/10,128` match after stripping `-R`). `123` duplicate refund pairs have no distinct `refund_event_id` (`79` exceed parent GMV when summed).
+- **Refund timing vs. parent order:** `4,357` land in a different night/day band, `3,894` on a different calendar date, `34` cross `2026-09-28`, and `36` fall on trailing date `2026-11-23` (`0` delivered orders on `2026-11-23`). All `640` raw night rows at non-night-enabled stores are `REFUNDED` events from daytime orders.
+- **Missing cancellation metadata:** `8,793` `CANCELLED` rows (`8,762` non-test + `31` test) contain no reason, initiator, prep stage, or sunk-cost field.
+- **Missing `promo_code`:** `280,899` blank rows (`82.56%`) represent non-promo orders (`SAVE15`: `53,726`, `NIGHT15`: `5,624`).
 
 ## 4. Redistribution & Licensing
 

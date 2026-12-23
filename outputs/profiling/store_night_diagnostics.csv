@@ -1,0 +1,6 @@
+city,eligible_store_nights,store_nights_with_orders,store_nights_without_orders,night_delivered_orders_exact_dedup,provisional_fixed_store_cost_inr,eligible_stores,stores_with_any_night_order
+Bengaluru,224,224,0,10070.0,515200.0,4,4
+Gurugram,224,224,0,5239.0,515200.0,4,4
+Hyderabad,224,224,0,5061.0,515200.0,4,4
+Mumbai,224,224,0,8973.0,515200.0,4,4
+ALL_CITIES,896,896,0,29343.0,2060800.0,16,16

@@ -1,0 +1,90 @@
+# Formal Cleaning Decision Registry — NightOwl Intelligence V7.0 (Phase 1)
+# Status values: confirmed | provisional_pending_phase2_approval | deferred_ambiguous
+
+policies:
+  CLN-001:
+    issue: "UTC-stamped timestamps in legacy_pos rows"
+    evidence: "102,224 raw rows have BOTH ISO_UTC_Z suffix ('Z') AND source_system='legacy_pos'; 238,025 rows are naive IST ('app'). 0 parse failures, 0 missing."
+    affected_raw_rows: 102224
+    action: "correct"
+    rule: "Convert ISO_UTC_Z timestamps via TIMESTAMPTZ AT TIME ZONE 'Asia/Kolkata'; treat naive 'app' timestamps as Asia/Kolkata local time."
+    survivor_or_quarantine: "Preserve raw created_at string in raw_created_at column."
+    downstream_impact: "Flips 10,423 dates, 102,224 hours, 17,710 night/day labels (10,206 day->night, 7,504 night->day), 201 pre->post launch orders, and 1,484 week numbers."
+    regression_tests: ["UTC midnight crossing", "UTC launch crossing 2026-09-27T18:30:00Z", "Q11 count = 102224"]
+    confidence: "high"
+    status: "confirmed"
+
+  CLN-002:
+    issue: "Non-canonical city spellings, casing, and trailing whitespace in orders.csv"
+    evidence: "9 variant strings affect 102,359 raw rows (30.08%). After explicit mapping, 100% agree with stores.city (340,249/340,249)."
+    affected_raw_rows: 102359
+    action: "correct"
+    rule: "Apply config/city_mapping.yaml controlled dictionary; cross-check against stores.city; quarantine any unmapped value."
+    downstream_impact: "Eliminates city fragmentation across Q02 and Q07."
+    regression_tests: ["No unmapped cities", "0 disagreements vs stores.city"]
+    confidence: "high"
+    status: "confirmed"
+
+  CLN-003:
+    issue: "Test orders (is_test = True)"
+    evidence: "917 raw rows (886 DELIVERED, 31 CANCELLED; 0 REFUNDED). 100% of orphan customer_ids (917) and 100% of discount > gmv rows (171) belong to is_test=True."
+    affected_raw_rows: 917
+    action: "exclude_and_quarantine"
+    rule: "Exclude rows where LOWER(TRIM(is_test)) = 'true' from analytical marts; route to quarantine with reason_code='TEST_ORDER'. Do NOT infer test status from order_id prefix alone."
+    downstream_impact: "Removes all 917 orphan customers and all 171 discount > gmv anomalies cleanly."
+    regression_tests: ["0 test orders in clean_delivered_orders", "0 orphan customer_ids after exclusion"]
+    confidence: "high"
+    status: "confirmed"
+
+  CLN-004:
+    issue: "Duplicate order rows (exact & format/source-variant duplicates)"
+    evidence: "3,702 repeated (order_id, status) pairs: 3,477 DELIVERED, 123 REFUNDED, 102 CANCELLED. Only 1,133 are exact raw 15-col duplicates because duplicates vary city_raw (1,694 delivered pairs), created_at_raw (1,459), and source_system (1,459). Business attributes have 0 real conflicts."
+    affected_raw_rows: 3702
+    action: "deduplicate_deterministic"
+    rule: "Deduplicate within (order_id, status). Prefer survivor with: (1) source_system='app' (native IST), (2) canonical exact city spelling, (3) deterministic lowest raw_row_num tie-breaker. Log dropped rows in quarantine with reason_code='DUPLICATE_ROW'."
+    alternative_considered: "Exact 15-col dedup (rejected: leaves 2,569 duplicate business orders!) and order_id-only dedup (rejected: unsafe if statuses share ID)."
+    downstream_impact: "Directly governs Q01 and Q10. Note: Q10 wording ambiguity (3,702 total excess vs 3,477 delivered excess vs 3,461 non-test delivered excess vs 1,133 exact raw) MUST be confirmed explicitly in Phase 2 reporting."
+    regression_tests: ["Unique order_id in clean_delivered_orders", "Zero business-field conflicts in duplicate pairs"]
+    confidence: "high_rule_medium_q10_scope"
+    status: "provisional_pending_phase2_approval"
+
+  CLN-005:
+    issue: "REFUNDED order_id carries '-R' suffix (O######-R vs parent O######)"
+    evidence: "10,128 raw REFUNDED rows (10,005 distinct IDs, 123 duplicated pairs). Exact join r.order_id = d.order_id matches 0 rows! Stripping '-R' via SPLIT_PART(order_id, '-', 1) matches 10,128/10,128 (100%) to DELIVERED non-test orders with 0 customer/store mismatches, 0 negative durations, 0 before-parent timestamps, and 0 refunds exceeding parent GMV."
+    affected_raw_rows: 10128
+    action: "separate_fact_table_with_normalized_fk"
+    rule: "Store deduplicated refund rows in fact_refund_events with refund_order_id (original '-R') and parent_order_id = SPLIT_PART(order_id, '-', 1). Report refund GMV as positive magnitude for Q02/Q09 attributed to parent DELIVERED order cohort (city, date, night/day, post-launch)."
+    ambiguity_note: "123 duplicate REFUNDED pairs have no separate refund_event_id; business-attribute inspection checks whether they are duplicate emissions vs legitimate repeated refunds."
+    downstream_impact: "Prevents zero-refund failure in Q02 and Q09 and prevents 640 daytime-parent refunds from misattributing to non-enabled stores at night."
+    regression_tests: ["100% refund-to-delivered linkage via parent_order_id", "0 duplicate order multiplication on join"]
+    confidence: "high"
+    status: "confirmed"
+
+  CLN-006:
+    issue: "Trailing observation date 2026-11-23 contains refund-only rows"
+    evidence: "2026-11-23 has 36 raw rows: ALL 36 are REFUNDED events (0 DELIVERED orders, 0 CANCELLED orders). True 16-week order window is 2026-08-03 through 2026-11-22 (112 days; 56 post-launch nights)."
+    affected_raw_rows: 36
+    action: "exclude_from_store_night_spine"
+    rule: "Build eligible store-night ledger from 2026-09-28 through 2026-11-22 inclusive (56 nights x 16 night_enabled stores = 896 store-nights = INR 2,060,800 fixed cost). Keep the 36 trailing refund events attributed to their parent orders in fact_refund_events."
+    downstream_impact: "Prevents falsely inflating fixed night-store cost by INR 36,800 (16 x INR 2,300) for a non-existent 57th night."
+    regression_tests: ["896 eligible store-nights", "INR 2,060,800 total fixed night-store cost", "0 DELIVERED orders on 2026-11-23"]
+    confidence: "high"
+    status: "confirmed"
+
+  CLN-007:
+    issue: "CANCELLED rows (8,762 non-test + 31 test)"
+    evidence: "All 8,793 CANCELLED rows have positive GMV and NULL delivered_minutes. No cancellation_reason or cancellation_initiator column exists."
+    affected_raw_rows: 8793
+    action: "separate_outcome_table"
+    rule: "Exclude from official delivered-order metrics (Q01-Q09, Q12). Store deduplicated non-test CANCELLED + DELIVERED rows in optional fact_order_outcomes for descriptive attempt-status context only (no initiator/reason/sunk-cost inference)."
+    confidence: "high"
+    status: "confirmed"
+
+  CLN-008:
+    issue: "Official contribution margin refund treatment"
+    evidence: "cost_sheet.json defines net_revenue = 0.22 * (GMV - discount) + delivery_fee without specifying refund deduction. Official Q06 omits refund deduction wording."
+    affected_raw_rows: 0
+    action: "dual_reporting_policy"
+    rule: "Preserve official contribution margin formula unchanged. Report refund-adjusted contribution margin separately with explicit formula in Phase 2."
+    confidence: "high"
+    status: "provisional_pending_phase2_approval"

@@ -1,0 +1,82 @@
+# Explicit Controlled City Mapping — NightOwl Intelligence V7.0
+# No uncontrolled fuzzy matching is permitted.
+# Verified against orders.csv (340,249 rows), customers.csv (42,000), stores.csv (28), riders.csv (240).
+
+canonical_cities:
+  - "Bengaluru"
+  - "Mumbai"
+  - "Gurugram"
+  - "Hyderabad"
+
+authoritative_order_city_source:
+  primary: "stores.city via store_id"
+  rationale: "orders.norm_city agrees 100.00% with stores.city (340,249/340,249), riders.city (340,249/340,249), and customers.city (339,332/339,332 non-test). Unmapped order city count = 0."
+  preserve_customer_and_rider_city: true
+
+variant_mapping:
+  # Canonical exact values
+  "Bengaluru":
+    canonical: "Bengaluru"
+    observed_orders_rows: 80300
+    is_variant: false
+  "Mumbai":
+    canonical: "Mumbai"
+    observed_orders_rows: 72839
+    is_variant: false
+  "Gurugram":
+    canonical: "Gurugram"
+    observed_orders_rows: 42640
+    is_variant: false
+  "Hyderabad":
+    canonical: "Hyderabad"
+    observed_orders_rows: 42111
+    is_variant: false
+
+  # Observed non-canonical variants in orders.csv (102,359 rows total = 30.0836%)
+  "Bombay":
+    canonical: "Mumbai"
+    observed_orders_rows: 15687
+    is_variant: true
+    evidence: "Historical alias for Mumbai; 100% match to stores.city='Mumbai'"
+  "mumbai":
+    canonical: "Mumbai"
+    observed_orders_rows: 15577
+    is_variant: true
+    evidence: "Lowercase casing variant; 100% match to stores.city='Mumbai'"
+  "bengaluru ":
+    canonical: "Bengaluru"
+    observed_orders_rows: 11624
+    is_variant: true
+    evidence: "Lowercase + trailing whitespace; 100% match to stores.city='Bengaluru'"
+  "Bangalore":
+    canonical: "Bengaluru"
+    observed_orders_rows: 11578
+    is_variant: true
+    evidence: "Official former name; 100% match to stores.city='Bengaluru'"
+  "BLR":
+    canonical: "Bengaluru"
+    observed_orders_rows: 11501
+    is_variant: true
+    evidence: "IATA/common abbreviation; 100% match to stores.city='Bengaluru'"
+  "Gurgaon":
+    canonical: "Gurugram"
+    observed_orders_rows: 9228
+    is_variant: true
+    evidence: "Official former name; 100% match to stores.city='Gurugram'"
+  "gurugram":
+    canonical: "Gurugram"
+    observed_orders_rows: 9088
+    is_variant: true
+    evidence: "Lowercase casing variant; 100% match to stores.city='Gurugram'"
+  "hyderabad ":
+    canonical: "Hyderabad"
+    observed_orders_rows: 9041
+    is_variant: true
+    evidence: "Lowercase + trailing whitespace; 100% match to stores.city='Hyderabad'"
+  "Hyd":
+    canonical: "Hyderabad"
+    observed_orders_rows: 9035
+    is_variant: true
+    evidence: "Common abbreviation; 100% match to stores.city='Hyderabad'"
+
+unmapped_handling: "quarantine_and_fail_validation"

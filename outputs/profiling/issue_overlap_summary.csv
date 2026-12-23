@@ -1,0 +1,50 @@
+section,issue_a,issue_b,category,row_count,pct_of_raw_rows,description
+single_issue,f_utc_timestamp,,correction_candidate,102224,30.0439,UTC-stamped timestamp requiring IST conversion
+single_issue,f_city_variant,,correction_candidate,102359,30.0836,Non-canonical city spelling/casing
+single_issue,f_city_unmapped,,quarantine_candidate,0,0.0,City unmapped to canonical 4 cities
+single_issue,f_exact_dup_excess,,exclusion_candidate,1133,0.333,Exact raw duplicate excess row
+single_issue,f_other_same_oid_status,,review_candidate,6271,1.8431,"Survivor row sharing (order_id, status) with another row"
+single_issue,f_test_order,,exclusion_candidate,917,0.2695,Test order (is_test = True)
+single_issue,f_refund_row,,separate_fact_table,10128,2.9766,Negative REFUNDED event row (keep in refund ledger)
+single_issue,f_other_status,,separate_outcome_table,8793,2.5843,"Non-DELIVERED, non-REFUNDED status row"
+single_issue,f_ts_parse_fail,,quarantine_candidate,0,0.0,Unparseable or missing timestamp
+single_issue,f_financial_invalid,,quarantine_candidate,171,0.0503,Invalid GMV / discount / delivery_fee
+single_issue,f_duration_invalid,,review_candidate,0,0.0,Missing or <=0 duration on DELIVERED order
+single_issue,f_missing_fk,,quarantine_candidate,917,0.2695,Missing customer/store/rider foreign key
+issue_multiplicity,0_flags,,multiplicity,153206,45.0276,Rows carrying exactly 0 issue/lifecycle flags
+issue_multiplicity,1_flags,,multiplicity,144465,42.4586,Rows carrying exactly 1 issue/lifecycle flags
+issue_multiplicity,2_flags,,multiplicity,39518,11.6144,Rows carrying exactly 2 issue/lifecycle flags
+issue_multiplicity,3_flags,,multiplicity,2853,0.8385,Rows carrying exactly 3 issue/lifecycle flags
+issue_multiplicity,4_flags,,multiplicity,183,0.0538,Rows carrying exactly 4 issue/lifecycle flags
+issue_multiplicity,5_flags,,multiplicity,23,0.0068,Rows carrying exactly 5 issue/lifecycle flags
+issue_multiplicity,6_flags,,multiplicity,1,0.0003,Rows carrying exactly 6 issue/lifecycle flags
+pairwise_overlap,f_utc_timestamp,f_city_variant,overlap,30520,8.9699,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_utc_timestamp,f_exact_dup_excess,overlap,180,0.0529,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_utc_timestamp,f_other_same_oid_status,overlap,1987,0.584,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_utc_timestamp,f_test_order,overlap,254,0.0747,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_utc_timestamp,f_refund_row,overlap,2996,0.8805,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_utc_timestamp,f_other_status,overlap,2644,0.7771,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_utc_timestamp,f_financial_invalid,overlap,36,0.0106,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_utc_timestamp,f_missing_fk,overlap,254,0.0747,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_city_variant,f_exact_dup_excess,overlap,78,0.0229,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_city_variant,f_other_same_oid_status,overlap,2223,0.6533,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_city_variant,f_test_order,overlap,275,0.0808,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_city_variant,f_refund_row,overlap,3111,0.9143,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_city_variant,f_other_status,overlap,2687,0.7897,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_city_variant,f_financial_invalid,overlap,47,0.0138,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_city_variant,f_missing_fk,overlap,275,0.0808,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_exact_dup_excess,f_test_order,overlap,6,0.0018,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_exact_dup_excess,f_refund_row,overlap,42,0.0123,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_exact_dup_excess,f_other_status,overlap,38,0.0112,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_exact_dup_excess,f_missing_fk,overlap,6,0.0018,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_other_same_oid_status,f_test_order,overlap,28,0.0082,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_other_same_oid_status,f_refund_row,overlap,204,0.06,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_other_same_oid_status,f_other_status,overlap,166,0.0488,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_other_same_oid_status,f_financial_invalid,overlap,6,0.0018,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_other_same_oid_status,f_missing_fk,overlap,28,0.0082,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_test_order,f_other_status,overlap,31,0.0091,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_test_order,f_financial_invalid,overlap,171,0.0503,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_test_order,f_missing_fk,overlap,917,0.2695,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_other_status,f_financial_invalid,overlap,8,0.0024,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_other_status,f_missing_fk,overlap,31,0.0091,Rows affected by both flags simultaneously (non-additive)
+pairwise_overlap,f_financial_invalid,f_missing_fk,overlap,171,0.0503,Rows affected by both flags simultaneously (non-additive)

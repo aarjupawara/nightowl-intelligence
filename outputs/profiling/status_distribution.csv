@@ -1,0 +1,6 @@
+status,is_test,raw_rows,distinct_order_ids,negative_gmv_rows,zero_gmv_rows,positive_gmv_rows,null_delivered_min_rows,pct_of_raw_rows
+DELIVERED,False,320442,316981,0.0,0.0,320442.0,0.0,94.1787
+REFUNDED,False,10128,10005,10128.0,0.0,0.0,10128.0,2.9766
+CANCELLED,False,8762,8661,0.0,0.0,8762.0,8762.0,2.5752
+DELIVERED,True,886,870,0.0,0.0,886.0,0.0,0.2604
+CANCELLED,True,31,30,0.0,0.0,31.0,31.0,0.0091

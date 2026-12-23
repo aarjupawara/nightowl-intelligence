@@ -1,0 +1,24 @@
+pattern_id,description,duplicate_groups,rows_in_duplicate_groups,excess_duplicate_rows,notes
+EXACT_RAW_ALL_COLS,Exact duplicate rows across all 15 raw columns,1133,2266,1133,
+EXACT_RAW_STATUS_DELIVERED,Exact raw duplicate rows with status=DELIVERED,1053,2106,1053,
+EXACT_RAW_STATUS_REFUNDED,Exact raw duplicate rows with status=REFUNDED,42,84,42,
+EXACT_RAW_STATUS_CANCELLED,Exact raw duplicate rows with status=CANCELLED,38,76,38,
+DUP_ORDER_ID_ANY,"Any repeated exact order_id (note: refunds carry -R suffix, so separate)",3702,7404,3702,
+DUP_ORDER_ID_STATUS_RAW,"Repeated (order_id, status) in raw orders",3702,7404,3702,
+SEMANTIC_DUP_DELIVERED,Repeated DELIVERED order_id (candidate Q10 scope depends on incl. test/refund/cancelled),3477,6954,3477,
+SEMANTIC_DUP_ALL_NORM_COLS,"Exact duplicate rows after normalizing city, IST timestamp, numeric & test flag (incl. source_system)",2155,4310,2155,
+SEMANTIC_DUP_BIZ_COLS_ONLY,"Exact duplicate rows on all business attributes (ignoring city casing, ts format & source_system)",3702,7404,3702,Matches total DUP_ORDER_ID_STATUS_RAW if zero real conflicts
+DUP_DELIVERED_NON_TEST,Repeated non-test DELIVERED order_id rows,3461,6922,3461,Q10 candidate (delivered non-test scope)
+MAX_GROUP_MULTIPLICITY,"Maximum occurrences of any single (order_id, status) pair",2,0,0,2 means pairs only (no triples+)
+REPEATED_WITHIN_DELIVERED,Repeated order_id within DELIVERED,3477,6954,3477,
+CONFLICT_DELIVERED_CITY_RAW,Repeated DELIVERED order_id differing in city_raw,1694,0,0,"Field-level conflict within same (order_id, status)"
+CONFLICT_DELIVERED_CREATED_AT_RAW,Repeated DELIVERED order_id differing in created_at_raw,1459,0,0,"Field-level conflict within same (order_id, status)"
+CONFLICT_DELIVERED_SOURCE_SYSTEM,Repeated DELIVERED order_id differing in source_system,1459,0,0,"Field-level conflict within same (order_id, status)"
+REPEATED_WITHIN_REFUNDED,Repeated order_id within REFUNDED,123,246,123,
+CONFLICT_REFUNDED_CITY_RAW,Repeated REFUNDED order_id differing in city_raw,55,0,0,"Field-level conflict within same (order_id, status)"
+CONFLICT_REFUNDED_CREATED_AT_RAW,Repeated REFUNDED order_id differing in created_at_raw,50,0,0,"Field-level conflict within same (order_id, status)"
+CONFLICT_REFUNDED_SOURCE_SYSTEM,Repeated REFUNDED order_id differing in source_system,50,0,0,"Field-level conflict within same (order_id, status)"
+REPEATED_WITHIN_NON_DELIVERED_NON_REFUND,Repeated order_id within NON_DELIVERED_NON_REFUND,102,204,102,
+CONFLICT_NON_DELIVERED_NON_REFUND_CITY_RAW,Repeated NON_DELIVERED_NON_REFUND order_id differing in city_raw,45,0,0,"Field-level conflict within same (order_id, status)"
+CONFLICT_NON_DELIVERED_NON_REFUND_CREATED_AT_RAW,Repeated NON_DELIVERED_NON_REFUND order_id differing in created_at_raw,38,0,0,"Field-level conflict within same (order_id, status)"
+CONFLICT_NON_DELIVERED_NON_REFUND_SOURCE_SYSTEM,Repeated NON_DELIVERED_NON_REFUND order_id differing in source_system,38,0,0,"Field-level conflict within same (order_id, status)"
