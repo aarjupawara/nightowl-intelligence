@@ -1,0 +1,3 @@
+source_system,ts_format,raw_rows,converted_utc_to_ist_rows,date_shifted_rows,hour_shifted_rows,night_day_flipped_rows,launch_flipped_rows
+app,NAIVE_SPACE_YMD_HMS,238025,0,0,0,0,0
+legacy_pos,ISO_UTC_Z,102224,102224,10423,102224,17710,201

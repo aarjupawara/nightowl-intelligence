@@ -12,18 +12,17 @@ NightOwl Intelligence will evaluate unit economics, operational reliability, cus
 
 ## Current Implementation Status
 
-**Phase 0 — Project Foundation (Completed / Pending Review)**
+**Phase 2 — Production Data Trust Engine & M1 Complete (Pending Approval for Phase 3)**
 
-- [x] Public GitHub repository initialized (`main`)
-- [x] Modular project directory structure and `.gitignore`
-- [x] Local Python 3.12 virtual environment and verified core dependencies
-- [x] Official Zippto Night Owl v1.1 dataset downloaded, checksummed, and safely extracted (ignored from Git)
-- [x] Lightweight source verification complete (no cleaning/analysis run yet)
-- [x] Centralized YAML configuration foundation
-- [x] Initial documentation, AI judgment log, requirement traceability, and limitations
-- [x] Foundation pytest suite and GitHub Actions CI workflow
-- [x] Minimal Streamlit application skeleton (branding, navigation, status — no analytical KPIs yet)
-- [ ] Phase 1+: Data Trust Engine, DuckDB warehouse, cleaning, business questions, experiment lab, forecasting, decision studio, AI copilot, CFO memo
+- [x] Public GitHub repository initialized (`main`) & green GitHub Actions CI
+- [x] Official Zippto Night Owl v1.1 dataset verified & safely extracted (git-ignored)
+- [x] Phase 1 forensic profiling, data contracts, city mapping & cleaning registry
+- [x] **Phase 2 Data Trust Engine (`src/cleaning/*`):** 16-stage atomic pipeline, 12 curated Parquet datasets, exact `DECIMAL(18,2)` math, independent SQL reconciliation (13/13 PASS), idempotency verified
+- [x] **M1 Data Quality Audit & Answers:** `Q01 = 316,981`, `Q10 = 3,702`, `Q11 = 102,224` (`sql/business_questions/`)
+- [x] **Data Trust Center Dashboard LIVE:** interactive reconciliation waterfall, duplicate/city/timestamp/refund charts, audit download (zero PII)
+- [ ] Phase 3+: Full DuckDB analytical warehouse, M2 unit economics, remaining 9 SQL questions, Experiment Lab, forecasting, AI copilot, CFO memo
+
+> **Deployment Data-Access Strategy:** Raw/processed customer-level data redistribution permissions remain unverified. For public cloud deployment, deploy **only** safe aggregate CSV/JSON artifacts (as the Data Trust Center already does) or mount the dataset via private credentials/runtime download from the official source URL — never commit raw CSVs or `.parquet` files to GitHub.
 
 ## Planned Capabilities
 

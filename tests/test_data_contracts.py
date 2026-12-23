@@ -52,7 +52,7 @@ def test_cleaning_policies_registry_valid() -> None:
     expected_ids = {f"CLN-00{i}" for i in range(1, 9)}
     assert expected_ids.issubset(set(policies.keys()))
     for pid, spec in policies.items():
-        assert spec["status"] in {"confirmed", "provisional_pending_phase2_approval", "deferred_ambiguous"}
+        assert spec["status"] in {"confirmed", "approved_phase2", "provisional_pending_phase2_approval", "deferred_ambiguous"}
         assert spec["evidence"], f"Missing evidence for {pid}"
 
 

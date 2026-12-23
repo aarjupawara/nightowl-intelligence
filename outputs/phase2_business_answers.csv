@@ -1,0 +1,4 @@
+question_id,question,answer_value,query_path,status
+Q01,Total cleaned delivered orders across all 16 weeks,316981,sql/business_questions/Q01.sql,verified
+Q10,"Total verified excess duplicate rows removed (across delivered, cancelled & refunded)",3702,sql/business_questions/Q10.sql,verified
+Q11,Total raw rows with timestamps stamped in UTC,102224,sql/business_questions/Q11.sql,verified

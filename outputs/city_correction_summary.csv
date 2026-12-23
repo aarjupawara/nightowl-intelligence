@@ -1,0 +1,14 @@
+raw_city,canonical_city,was_city_normalized,raw_rows
+Bengaluru,Bengaluru,False,80300
+bengaluru ,Bengaluru,True,11624
+Bangalore,Bengaluru,True,11578
+BLR,Bengaluru,True,11501
+Gurugram,Gurugram,False,42640
+Gurgaon,Gurugram,True,9228
+gurugram,Gurugram,True,9088
+Hyderabad,Hyderabad,False,42111
+hyderabad ,Hyderabad,True,9041
+Hyd,Hyderabad,True,9035
+Mumbai,Mumbai,False,72839
+Bombay,Mumbai,True,15687
+mumbai,Mumbai,True,15577

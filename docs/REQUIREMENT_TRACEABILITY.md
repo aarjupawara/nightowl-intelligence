@@ -4,9 +4,9 @@
 
 | ID | Requirement | Points | Planned Implementation | Evidence Location | Status |
 |---|---|---:|---|---|---|
-| M1 | Data cleaning and quality audit | 12 | Phase 1 forensic profiling & contracts complete; production cleaner/quarantine in Phase 2 | `outputs/profiling/`, `config/cleaning_policies.yaml`, `docs/DATA_PROFILING_REPORT.md` | Profiling Done (Phase 1) |
-| M2 | Unit economics by city and hour band | 18 | Semantic metric layer + DuckDB marts with eligible zero-order store-nights | Phase 2 SQL/marts & Financial Intelligence page | Not Started (Phase 2) |
-| M3 | Twelve business questions with reproducible SQL | 20 | `sql/business_questions/q01_*.sql` .. `q12_*.sql`, reconciliation tests | Verified Business Answers page & `outputs/` | Not Started (Phase 2) |
+| M1 | Data cleaning and quality audit | 12 | Production Data Trust Engine (`src/cleaning/*`, `src/validation/reconciliation.py`), 12 curated Parquet datasets, row-level lineage, M1 audit | `outputs/data_quality_audit.csv`, `outputs/cleaning_reconciliation.json`, Data Trust Center | **Completed (Phase 2)** |
+| M2 | Unit economics by city and hour band | 18 | Semantic metric layer + DuckDB marts with eligible zero-order store-nights | Phase 3 SQL/marts & Financial Intelligence page | Ready (Phase 3) |
+| M3 | Twelve business questions with reproducible SQL | 20 | `sql/business_questions/Q01.sql`, `Q10.sql`, `Q11.sql` completed (3/12); remaining 9 in Phase 3 | `sql/business_questions/`, `outputs/phase2_business_answers.csv` | **3/12 Done (Phase 2)** |
 | M4 | Experiment analysis (significance, CIs, weekly novelty) | 20 | ITT analysis, Welch/bootstrap CIs, p-values, weekly novelty trends | Phase 3 analytics & Experiment Lab page | Not Started (Phase 3) |
 | M5 | Interactive dashboard | 12 | 9-page Streamlit + Plotly enterprise app | `dashboard/` (skeleton completed in Phase 0) | Skeleton Only (Phase 0) |
 | M6 | One-page CFO memo | 10 | ReportLab PDF + web memo grounded in verified metrics | Phase 6 `outputs/` | Not Started (Phase 6) |

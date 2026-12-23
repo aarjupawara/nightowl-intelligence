@@ -1,0 +1,91 @@
+{
+  "pipeline_version": "2.0.0",
+  "run_id": "run_20261223T080606Z",
+  "generated_at_utc": "2026-12-23T08:06:29.216254+00:00",
+  "config_fingerprint_sha256": "e3856a18c6c61fc23ac63cce606e30aff666bfe67fe432162a2329f59c7b4f60",
+  "input_files_sha256": {
+    "orders.csv": "edc4f4fe34450a0651fdc2e34a60a2aca5d440c7de36e5461391f58b191b643a",
+    "customers.csv": "27f8a912c85715843d158ba13d9fd1bff4f69c5de262e88b216a5da3da02323a",
+    "stores.csv": "1cb786716e2d85a68eefa7f1b2af90df827f821b33f6dbe6423703759534adfc",
+    "riders.csv": "08f1467ad0ae74ebe0b993a83b5646badde1343a4dbf73bbf1af531f36f2bfa9",
+    "experiment_assignment.csv": "93f293de82d980d78f0d2a9793a25604db3c3939819ba5575467c3433e50a721",
+    "cost_sheet.json": "fc6edd8559a59e517c8d1db386a632f9e3e6b2519b9c3c671a541ebe90a920e7",
+    "cost_rider_by_hour.csv": "4f8ba6517b8b0ee5b9c973fd2251528237cc6de68f49ccd79a35f2b010ec9340",
+    "questions.md": "182127572eda790da460d73f006decd3d777f2bfa7633bf92853fa56c13bb916",
+    "README.md": "a26302af0458a483b89f3dcfd8d970adb097de0d5f43f3168236ec2bae2c2107"
+  },
+  "curated_datasets": [
+    {
+      "dataset": "normalized_order_records",
+      "path": "data/processed/normalized_order_records.parquet",
+      "row_count": 340249,
+      "size_bytes": 22010544
+    },
+    {
+      "dataset": "clean_delivered_orders",
+      "path": "data/processed/clean_delivered_orders.parquet",
+      "row_count": 316981,
+      "size_bytes": 19676553
+    },
+    {
+      "dataset": "clean_order_outcomes",
+      "path": "data/processed/clean_order_outcomes.parquet",
+      "row_count": 325642,
+      "size_bytes": 4889948
+    },
+    {
+      "dataset": "clean_refund_events",
+      "path": "data/processed/clean_refund_events.parquet",
+      "row_count": 10005,
+      "size_bytes": 856933
+    },
+    {
+      "dataset": "refund_totals_by_order",
+      "path": "data/processed/refund_totals_by_order.parquet",
+      "row_count": 10005,
+      "size_bytes": 229732
+    },
+    {
+      "dataset": "clean_customers",
+      "path": "data/processed/clean_customers.parquet",
+      "row_count": 42000,
+      "size_bytes": 76038
+    },
+    {
+      "dataset": "clean_stores",
+      "path": "data/processed/clean_stores.parquet",
+      "row_count": 28,
+      "size_bytes": 700
+    },
+    {
+      "dataset": "clean_riders",
+      "path": "data/processed/clean_riders.parquet",
+      "row_count": 240,
+      "size_bytes": 737
+    },
+    {
+      "dataset": "clean_experiment_assignments",
+      "path": "data/processed/clean_experiment_assignments.parquet",
+      "row_count": 42000,
+      "size_bytes": 21958
+    },
+    {
+      "dataset": "experiment_user_spine",
+      "path": "data/processed/experiment_user_spine.parquet",
+      "row_count": 42000,
+      "size_bytes": 82049
+    },
+    {
+      "dataset": "eligible_store_nights",
+      "path": "data/processed/eligible_store_nights.parquet",
+      "row_count": 896,
+      "size_bytes": 3029
+    },
+    {
+      "dataset": "rider_cost_dimension",
+      "path": "data/processed/rider_cost_dimension.parquet",
+      "row_count": 24,
+      "size_bytes": 544
+    }
+  ]
+}

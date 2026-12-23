@@ -1,0 +1,16 @@
+{
+  "dedup_refund_events": 10005,
+  "distinct_parent_orders": 10005,
+  "total_refund_gmv_abs_inr": "3374553.45",
+  "linked_to_delivered": 10005,
+  "orphan_refunds": 0,
+  "linkage_success_pct": 100.0,
+  "partial_refund_events": 9939,
+  "full_refund_events": 66,
+  "over_refund_events": 0,
+  "aggregate_over_refund_orders": 0,
+  "trailing_after_order_window": 36,
+  "diff_night_day_vs_parent": 4303,
+  "diff_date_vs_parent": 3845,
+  "crosses_launch_vs_parent": 33
+}

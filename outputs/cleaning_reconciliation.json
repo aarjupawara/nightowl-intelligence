@@ -1,0 +1,109 @@
+{
+  "all_assertions_passed": true,
+  "assertions": [
+    {
+      "check_id": "RAW_EQ_NORM",
+      "passed": true,
+      "detail": "raw=340249, norm=340249"
+    },
+    {
+      "check_id": "RAW_EQ_LINEAGE",
+      "passed": true,
+      "detail": "raw=340249, lineage=340249, uniq=340249"
+    },
+    {
+      "check_id": "MUTUALLY_EXCLUSIVE_SUM",
+      "passed": true,
+      "detail": "raw=340249, sum_dispositions=340249"
+    },
+    {
+      "check_id": "RETAINED_DELIV_MATCH",
+      "passed": true,
+      "detail": "parquet=316981, uniq=316981, disp=316981"
+    },
+    {
+      "check_id": "RETAINED_CANCEL_MATCH",
+      "passed": true,
+      "detail": "parquet=8661, disp=8661"
+    },
+    {
+      "check_id": "OUTCOMES_EQ_DELIV_PLUS_CANCEL",
+      "passed": true,
+      "detail": "outcomes=325642, deliv+cancel=325642"
+    },
+    {
+      "check_id": "RETAINED_REFUND_MATCH",
+      "passed": true,
+      "detail": "parquet=10005, uniq=10005, linked=10005"
+    },
+    {
+      "check_id": "REFUND_JOIN_NO_FANOUT",
+      "passed": true,
+      "detail": "joined=316981, deliv=316981"
+    },
+    {
+      "check_id": "REFUND_SUM_MATCHES_AGG",
+      "passed": true,
+      "detail": "events=3374553.45, agg=3374553.45"
+    },
+    {
+      "check_id": "NET_GMV_EXACT_MATCH",
+      "passed": true,
+      "detail": "diff_calc=176256652.75, joined=176256652.75"
+    },
+    {
+      "check_id": "EXP_SPINE_MATCH",
+      "passed": true,
+      "detail": "spine=42000, ea=42000, cust=42000"
+    },
+    {
+      "check_id": "STORE_NIGHTS_EXACT",
+      "passed": true,
+      "detail": "sn=896, night_stores*56=896"
+    },
+    {
+      "check_id": "RIDER_COST_24H",
+      "passed": true,
+      "detail": "rows=24"
+    }
+  ],
+  "row_reconciliation": {
+    "raw_orders": 340249,
+    "removed_duplicate_exact": 1133,
+    "removed_duplicate_semantic": 2569,
+    "total_duplicates_removed": 3702,
+    "removed_test_orders_after_dedup": 900,
+    "quarantined_conflict": 0,
+    "quarantined_invalid": 0,
+    "quarantined_total": 0,
+    "retained_delivered": 316981,
+    "retained_cancelled": 8661,
+    "retained_refund_events": 10005,
+    "retained_total": 335647,
+    "raw_utc_rows_q11": 102224
+  },
+  "financial_reconciliation_inr": {
+    "gross_gmv_all_16w": "179631206.20",
+    "refunded_gmv_all_16w": "3374553.45",
+    "net_gmv_all_16w": "176256652.75",
+    "post_launch_gross_gmv": "97003805.44",
+    "post_launch_refunded_gmv_parent_cohort": "1882781.03",
+    "post_launch_net_gmv_parent_cohort": "95121024.41"
+  },
+  "dimensions_and_ledgers": {
+    "customers": 42000,
+    "stores": 28,
+    "night_enabled_stores": 16,
+    "riders": 240,
+    "experiment_assignments": 42000,
+    "experiment_user_spine": 42000,
+    "free_delivery_users": 21098,
+    "control_users": 20902,
+    "eligible_store_nights": 896,
+    "store_night_min_date": "2026-09-28",
+    "store_night_max_date": "2026-11-22",
+    "store_night_fixed_cost_total_inr": "2060800.00",
+    "rider_cost_hours": 24,
+    "refund_orders_with_events": 10005
+  }
+}

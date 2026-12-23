@@ -5,8 +5,9 @@
 | Phase | Scope | Status | Verification Evidence |
 |---|---|---|---|
 | **Phase 0** | Foundation, GitHub, venv, dataset download & verification, config, docs, CI, skeleton | **Completed** (`dfab09c`) | See `docs/PHASE0_IMPLEMENTATION_REPORT.md` |
-| **Phase 1** | Forensic dataset investigation, anomaly analysis, data contracts & cleaning registry | **Completed (pending user approval to start Phase 2)** | See `docs/PHASE1_IMPLEMENTATION_REPORT.md` |
-| Phase 2 | Production cleaning, DuckDB warehouse (M1), Semantic metrics, Unit economics (M2), 12 SQL questions (M3) | Not Started | — |
+| **Phase 1** | Forensic dataset investigation, anomaly analysis, data contracts & cleaning registry | **Completed** (`2a8da88`, CI Green) | See `docs/PHASE1_IMPLEMENTATION_REPORT.md` |
+| **Phase 2** | Production Data Trust Engine, cleaning, reconciliation, M1 audit, Q01/Q10/Q11, Data Trust Center | **Completed (pending user approval to start Phase 3)** | See `docs/PHASE2_IMPLEMENTATION_REPORT.md` |
+| Phase 3 | Analytical DuckDB warehouse, Semantic metrics, Unit economics (M2), remaining 9 SQL questions (M3) | Not Started | — |
 | Phase 3 | Experiment Lab (M4), Customer & Daytime spillover (Bonus 1) | Not Started | — |
 | Phase 4 | Operations, Promos, 4-week forecast (Bonus 2), Decision Engine | Not Started | — |
 | Phase 5 | Full 9-page Streamlit Dashboard (M5) | Not Started | — |

@@ -1,0 +1,81 @@
+{
+  "pipeline_version": "2.0.0",
+  "run_id": "run_20261223T080606Z",
+  "status": "SUCCESS",
+  "generated_at_utc": "2026-12-23T08:06:29.216254+00:00",
+  "config_fingerprint_sha256": "e3856a18c6c61fc23ac63cce606e30aff666bfe67fe432162a2329f59c7b4f60",
+  "duckdb_settings": {
+    "memory_limit": "400MB",
+    "threads": 2
+  },
+  "resources": {
+    "runtime_seconds": 23.02,
+    "system_total_ram_gb": 7.65,
+    "system_available_ram_start_gb": 0.8,
+    "system_available_ram_end_gb": 1.12,
+    "process_rss_peak_mb": 363.18
+  },
+  "reconciliation_passed": true,
+  "row_reconciliation": {
+    "raw_orders": 340249,
+    "removed_duplicate_exact": 1133,
+    "removed_duplicate_semantic": 2569,
+    "total_duplicates_removed": 3702,
+    "removed_test_orders_after_dedup": 900,
+    "quarantined_conflict": 0,
+    "quarantined_invalid": 0,
+    "quarantined_total": 0,
+    "retained_delivered": 316981,
+    "retained_cancelled": 8661,
+    "retained_refund_events": 10005,
+    "retained_total": 335647,
+    "raw_utc_rows_q11": 102224
+  },
+  "financial_reconciliation_inr": {
+    "gross_gmv_all_16w": "179631206.20",
+    "refunded_gmv_all_16w": "3374553.45",
+    "net_gmv_all_16w": "176256652.75",
+    "post_launch_gross_gmv": "97003805.44",
+    "post_launch_refunded_gmv_parent_cohort": "1882781.03",
+    "post_launch_net_gmv_parent_cohort": "95121024.41"
+  },
+  "refund_reconciliation": {
+    "dedup_refund_events": 10005,
+    "distinct_parent_orders": 10005,
+    "total_refund_gmv_abs_inr": "3374553.45",
+    "linked_to_delivered": 10005,
+    "orphan_refunds": 0,
+    "linkage_success_pct": 100.0,
+    "partial_refund_events": 9939,
+    "full_refund_events": 66,
+    "over_refund_events": 0,
+    "aggregate_over_refund_orders": 0,
+    "trailing_after_order_window": 36,
+    "diff_night_day_vs_parent": 4303,
+    "diff_date_vs_parent": 3845,
+    "crosses_launch_vs_parent": 33
+  },
+  "m1_business_answers": [
+    {
+      "question_id": "Q01",
+      "question": "Total cleaned delivered orders across all 16 weeks",
+      "answer_value": 316981,
+      "query_path": "sql/business_questions/Q01.sql",
+      "status": "verified"
+    },
+    {
+      "question_id": "Q10",
+      "question": "Total verified excess duplicate rows removed (across delivered, cancelled & refunded)",
+      "answer_value": 3702,
+      "query_path": "sql/business_questions/Q10.sql",
+      "status": "verified"
+    },
+    {
+      "question_id": "Q11",
+      "question": "Total raw rows with timestamps stamped in UTC",
+      "answer_value": 102224,
+      "query_path": "sql/business_questions/Q11.sql",
+      "status": "verified"
+    }
+  ]
+}

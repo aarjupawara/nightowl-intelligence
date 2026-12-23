@@ -45,8 +45,8 @@ policies:
     alternative_considered: "Exact 15-col dedup (rejected: leaves 2,569 duplicate business orders!) and order_id-only dedup (rejected: unsafe if statuses share ID)."
     downstream_impact: "Directly governs Q01 and Q10. Note: Q10 wording ambiguity (3,702 total excess vs 3,477 delivered excess vs 3,461 non-test delivered excess vs 1,133 exact raw) MUST be confirmed explicitly in Phase 2 reporting."
     regression_tests: ["Unique order_id in clean_delivered_orders", "Zero business-field conflicts in duplicate pairs"]
-    confidence: "high_rule_medium_q10_scope"
-    status: "provisional_pending_phase2_approval"
+    confidence: "high"
+    status: "approved_phase2"
 
   CLN-005:
     issue: "REFUNDED order_id carries '-R' suffix (O######-R vs parent O######)"
@@ -86,5 +86,6 @@ policies:
     affected_raw_rows: 0
     action: "dual_reporting_policy"
     rule: "Preserve official contribution margin formula unchanged. Report refund-adjusted contribution margin separately with explicit formula in Phase 2."
+    downstream_impact: "Preserve official contribution margin formula unchanged; implement refund-adjusted sensitivity separately in Phase 3+."
     confidence: "high"
-    status: "provisional_pending_phase2_approval"
+    status: "approved_phase2"
