@@ -1,0 +1,6 @@
+scope,orders,net_revenue_per_order_inr,var_contrib_per_order_inr,operating_contribution_inr,fixed_cost_inr,break_even_orders,additional_orders_needed,required_volume_increase_pct,required_var_contrib_per_order_at_current_vol,contrib_gap_per_order_inr,required_aov_increase_inr,required_fee_or_cost_improvement_inr,status
+COMPANY,29343.0,113.7096,48.7096,-631513.43,2060800.0,42308,12965.0,44.18,70.23,21.52,97.83,21.52,ACHIEVABLE_WITH_VOLUME
+Bengaluru,10070.0,114.3927,49.3927,-17815.72,515200.0,10431,361.0,3.58,51.16,1.77,8.04,1.77,ACHIEVABLE_WITH_VOLUME
+Gurugram,5239.0,112.6847,47.6847,-265379.95,515200.0,10805,5566.0,106.24,98.34,50.65,230.25,50.65,ACHIEVABLE_WITH_VOLUME
+Hyderabad,5061.0,114.655,49.655,-263896.17,515200.0,10376,5315.0,105.02,101.8,52.14,237.01,52.14,ACHIEVABLE_WITH_VOLUME
+Mumbai,8973.0,113.0083,48.0083,-84421.58,515200.0,10732,1759.0,19.6,57.42,9.41,42.77,9.41,ACHIEVABLE_WITH_VOLUME

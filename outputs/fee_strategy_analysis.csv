@@ -1,0 +1,6 @@
+policy,evidence_type,avg_fee_inr,assumed_vol_vs_base_pct,modeled_operating_contrib_inr
+Current Mixed (54% Free / 46% ₹25),observed_actual,11.58,0.0,-631513.43
+Blanket Free Delivery (₹0 All Users),experiment_arm_free_delivery_hypothetical,0.0,6.8,-897148.24
+"No Blanket Waiver (₹25 All Users, -6% vol)",experiment_arm_control_hypothetical,25.0,-6.0,-347051.62
+"Partial Fee Subsidy (₹12 Avg, -2% vol)",illustrative_assumption_not_causal,12.0,-2.0,-647955.98
+"Min-Basket Waiver (₹25 fee, +₹60 AOV, -3% vol)",illustrative_assumption_not_causal,25.0,-3.0,83350.25

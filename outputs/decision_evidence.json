@@ -1,0 +1,23 @@
+{
+  "generated_at_utc": "2026-12-23T13:08:32.571490+00:00",
+  "historical_56n_operating_contrib_inr": -631513.43,
+  "forecast_28d_base_orders": 14151.76,
+  "forecast_28d_base_operating_contrib_inr": -341174.01,
+  "forecast_28d_fixed_cost_inr": 1030400.0,
+  "selected_city_models": {
+    "Bengaluru": "moving_avg_7",
+    "Gurugram": "moving_avg_7",
+    "Hyderabad": "moving_avg_7",
+    "Mumbai": "moving_avg_7"
+  },
+  "headline_experiment": "Free delivery lifted orders +14.86% (p=1.66e-10) but reduced var contrib -\u20b912.48/user (p=1.10e-47); lift decayed from +36.6% (W9) to -0.03% (W16).",
+  "top_recommendation_ids": [
+    "REC-001",
+    "REC-CITY-BEN",
+    "REC-CITY-GUR",
+    "REC-CITY-HYD",
+    "REC-CITY-MUM",
+    "REC-OPS-001"
+  ],
+  "status": "Evidence package ready for Phase 6 CFO PDF memo & Hybrid AI Copilot."
+}

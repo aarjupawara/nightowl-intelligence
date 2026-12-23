@@ -1,0 +1,7 @@
+city,stores_closed_hypothetical,scenario,avoided_fixed_cost_inr,transferred_orders,lost_orders,lost_var_contrib_inr,incremental_transfer_cost_inr,net_modeled_improvement_inr,coverage_feasibility
+Hyderabad,1,"Conservative (50% avoidable, 30% transfer)",64400.0,379.57,885.67,43978.17,3036.6,17385.23,"UNVERIFIED — requires customer lat/long, travel-time & capacity telemetry"
+Hyderabad,1,"Moderate (80% avoidable, 50% transfer)",103040.0,632.62,632.62,31412.98,5061.0,66566.02,"UNVERIFIED — requires customer lat/long, travel-time & capacity telemetry"
+Hyderabad,1,"Optimistic (100% avoidable, 70% transfer)",128800.0,885.67,379.58,18847.79,7085.4,102866.81,"UNVERIFIED — requires customer lat/long, travel-time & capacity telemetry"
+Gurugram,1,"Conservative (50% avoidable, 30% transfer)",64400.0,392.93,916.83,43718.51,3143.4,17538.09,"UNVERIFIED — requires customer lat/long, travel-time & capacity telemetry"
+Gurugram,1,"Moderate (80% avoidable, 50% transfer)",103040.0,654.88,654.88,31227.51,5239.0,66573.49,"UNVERIFIED — requires customer lat/long, travel-time & capacity telemetry"
+Gurugram,1,"Optimistic (100% avoidable, 70% transfer)",128800.0,916.82,392.93,18736.5,7334.6,102728.9,"UNVERIFIED — requires customer lat/long, travel-time & capacity telemetry"

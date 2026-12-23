@@ -1,0 +1,24 @@
+{
+  "forecast_target": "daily_delivered_night_orders",
+  "observation_start": "2026-09-28",
+  "observation_cutoff": "2026-11-22",
+  "history_days": 56,
+  "forecast_origin": "2026-11-22",
+  "forecast_start": "2026-11-23",
+  "forecast_end": "2026-12-20",
+  "horizon_days": 28,
+  "selected_city_models": {
+    "Bengaluru": "moving_avg_7",
+    "Gurugram": "moving_avg_7",
+    "Hyderabad": "moving_avg_7",
+    "Mumbai": "moving_avg_7"
+  },
+  "company_aggregation": "bottom_up_sum_of_city_base_forecasts",
+  "company_band_source_model": "moving_avg_7",
+  "uncertainty_method": "Empirical P10/P90 rolling-origin relative error sensitivity bands (NOT calibrated 95% PIs)",
+  "limitations": [
+    "Only 8 post-launch weeks (56 daily observations) \u2014 annual/festival seasonality cannot be learned.",
+    "Forecast represents delivered night orders under observed conditions, NOT latent demand.",
+    "28-day backtest has limited folds (2 non-overlapping weekly origins with min_train_days=21)."
+  ]
+}

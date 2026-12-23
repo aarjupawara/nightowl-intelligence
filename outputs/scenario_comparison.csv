@@ -1,0 +1,7 @@
+scenario_name,orders,gmv_inr,variable_contribution_inr,fixed_cost_inr,operating_contribution_inr,contrib_per_order_inr,delta_vs_baseline_inr,status
+Baseline (Current Mixed),29343.0,13940154.26,1429285.79,2060800.0,-631513.43,-21.52,0.0,ACHIEVABLE_WITH_VOLUME
+"End Blanket Free Delivery (Avg ₹25, -5% vol)",27875.85,13243146.55,1731979.52,2060800.0,-328820.26,-11.8,302693.17,ACHIEVABLE_WITH_VOLUME
+End Blanket Free Delivery + Cut NIGHT15 (-₹5 disc),27288.99,12964343.46,1725534.69,2060800.0,-335265.1,-12.29,296248.33,ACHIEVABLE_WITH_VOLUME
+Raise Basket AOV +₹75 (Min-Basket Focus),29343.0,16140879.26,1913445.29,2060800.0,-147353.93,-5.02,484159.5,ACHIEVABLE_WITH_VOLUME
+Rider Efficiency (-₹6/order) + ₹25 Fee,27875.85,13243146.55,1899234.62,2060800.0,-161565.16,-5.8,469948.27,ACHIEVABLE_WITH_VOLUME
+"Store Consolidation (16→12 stores, 100% avoidable assumed)",26408.7,12546138.83,1286357.21,1545600.0,-259242.09,-9.82,372271.34,ACHIEVABLE_WITH_VOLUME

@@ -1,0 +1,16 @@
+series_name,scenario_band,forecast_orders_28d,assumed_aov_inr,assumed_var_contrib_per_order_inr,projected_gmv_inr,projected_var_contrib_inr,fixed_store_night_cost_28d_inr,projected_operating_contrib_inr,projected_contrib_per_order_inr,note
+Bengaluru,low,4160.52,477.32,49.39,1985905.13,205499.23,257600.0,-52100.77,-12.52,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Bengaluru,base,4891.88,477.32,49.39,2334998.89,241623.06,257600.0,-15976.94,-3.27,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Bengaluru,high,5233.76,477.32,49.39,2498185.52,258509.43,257600.0,909.43,0.17,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Gurugram,low,2123.8,471.39,47.68,1001140.66,101272.73,257600.0,-156327.27,-73.61,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Gurugram,base,2476.04,471.39,47.68,1167183.5,118069.18,257600.0,-139530.82,-56.35,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Gurugram,high,2676.52,471.39,47.68,1261688.01,127629.0,257600.0,-129971.0,-48.56,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Hyderabad,low,1962.8,478.21,49.65,938633.69,97462.78,257600.0,-160137.22,-81.59,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Hyderabad,base,2339.96,478.21,49.65,1118995.97,116190.65,257600.0,-141409.35,-60.43,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Hyderabad,high,2627.24,478.21,49.65,1256376.59,130455.54,257600.0,-127144.46,-48.39,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Mumbai,low,3891.72,472.94,48.01,1840545.73,186834.84,257600.0,-70765.16,-18.18,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Mumbai,base,4443.88,472.94,48.01,2101683.67,213343.1,257600.0,-44256.9,-9.96,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+Mumbai,high,4964.96,472.94,48.01,2348122.67,238359.26,257600.0,-19240.74,-3.88,Constant observed unit economics applied to forecast orders; NOT an independently trained financial forecast.
+COMPANY,low,12138.84,475.02,48.69,5766225.21,591069.58,1030400.0,-439330.42,-36.19,"Bottom-up sum of city constant-economics projections (16 stores x 28 nights x INR 2,300 = INR 1,030,400)."
+COMPANY,base,14151.76,475.05,48.7,6722862.03,689225.99,1030400.0,-341174.01,-24.11,"Bottom-up sum of city constant-economics projections (16 stores x 28 nights x INR 2,300 = INR 1,030,400)."
+COMPANY,high,15502.48,475.04,48.7,7364372.79,754953.23,1030400.0,-275446.77,-17.77,"Bottom-up sum of city constant-economics projections (16 stores x 28 nights x INR 2,300 = INR 1,030,400)."

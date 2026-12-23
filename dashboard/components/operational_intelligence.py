@@ -50,9 +50,10 @@ def render_operational_intelligence() -> None:
     c4.metric("Night Delivered ≤ 10 min", f"{all_n['within_10m_pct']:.1f}%", f"Day: {all_d['within_10m_pct']:.1f}%", delta_color="off")
 
     st.info(
-        "**SLA Confounder Explained:** Night on-time % (80.31%) appears higher than daytime (66.58%), "
+        "**SLA Confounder (Observational):** Night on-time % (80.31%) exceeds daytime (66.58%), "
         "yet night median delivery time (**13.0 min**) is **4 minutes slower** than daytime (**9.0 min**). "
-        "Comparing on common thresholds (`≤10m`, `≤15m`, `≤20m`) reveals the difference is driven by a looser 15-minute night promise vs. 10-minute day promise."
+        "Comparing on common thresholds (`≤10m`, `≤15m`, `≤20m`) shows daytime is faster on every absolute threshold — "
+        "a pattern consistent with (though not sole proof of) the 15-minute night promise vs. 10-minute day promise."
     )
 
     col_l, col_r = st.columns(2)
