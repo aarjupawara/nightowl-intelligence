@@ -43,16 +43,16 @@ flowchart LR
     EXP --> PDF["ReportLab Vector PDFs<br/>CFO_MEMO + ANALYSIS_REPORT"]
 ```
 
-## Nine Live Dashboard Pages (Zero Raw Data Required)
-1. **Executive Command Center** — `RESTRUCTURE` decision headline, KPIs, waterfall, city chart, experiment & novelty, forecast, action cards.
-2. **Decision Intelligence Studio** — 7 tabs: 28d forecast, profitability simulator, break-even, fee strategy, store network, capacity, recommendations.
-3. **Financial Intelligence** — Combined **City × 5 Active Hour Bands × Weeks 9–16 × Experiment Group** filters (`14/14` DuckDB parity), waterfalls, heatmaps, promos.
-4. **Experiment Intelligence Lab** — ITT outcomes, SRM, balance SMDs, `B=3,000` bootstrap CIs, Holm adj., weekly decay, break-even lift.
-5. **Customer Intelligence** — Repeat rates, 7/14/28d complete-window cohorts, segments, daytime spillover.
-6. **Operational Intelligence** — Cancellations, SLA promise confounder (`15m` vs `10m`), observed rider workload, refund-delay association.
-7. **Verified Business Answers** — All 12 locked official SQL questions (`0.0` abs_diff vs independent Pandas).
-8. **Data Trust Center** — M1 cleaning audit, mutually exclusive reconciliation (`13/13` PASS), duplicate/city/UTC/refund evidence.
-9. **Ask NightOwl** — Hybrid AI copilot in transparent **API-independent deterministic mode** (`26` tools + `36` BM25 chunks + security guardrails).
+## Redesigned Pastel Interface (Phase 8.5 — 7 Top-Nav Destinations)
+1. **Overview** — 1-minute briefing (`RESTRUCTURE` banner, 6 core KPIs, 5 question-oriented story sections, native Plotly city click drill-down).
+2. **Business Answers** — All 12 locked SQL questions grouped by business category with search, Prev/Next, visible direct answers, custom pastel charts & expandable SQL.
+3. **Analytics** — *Financial Intelligence* (5-filter cube toolbar, `46/46` DuckDB parity), *Experiment Intelligence*, *Customer Intelligence*, and *Operational Intelligence*.
+4. **Decision Studio** — Two-column scenario workspace with 5 quick strategy presets, live sliders, sensitivity tornado, break-even & store-closure helpers.
+5. **Bonus Insights (*Beyond the Questions*)** — Dedicated showcase for Bonus 1 (Daytime Behaviour), Bonus 2 (4-Week Forecast), and Bonus 3 (Ask the Data AI).
+6. **Ask AI** — Calm pastel `Ask NightOwl` workspace (`26` tools, `36` BM25 chunks, zero API key required).
+7. **Reports** — *CFO Memo & Downloads* (`CFO_MEMO.pdf`, `ANALYSIS_REPORT.pdf`), *Data Trust Center*, *AI Judgment & Evaluation* (`AJ-001`–`AJ-022`), and *Limitations & Methodology*.
+
+*(Design system: [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) · Info Architecture: [docs/DASHBOARD_INFORMATION_ARCHITECTURE.md](docs/DASHBOARD_INFORMATION_ARCHITECTURE.md) · UI Verification: [docs/UI_UX_VERIFICATION_REPORT.md](docs/UI_UX_VERIFICATION_REPORT.md))*
 
 ## AI Evaluation Summary (Honest Separation)
 - **Dev regression benchmark (49 cases):** `49/49` (`100.0%`), `15/15` adversarial PASS, `13/13` official answers PASS, mean latency `2.26 ms`.

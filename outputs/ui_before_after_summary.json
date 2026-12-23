@@ -1,0 +1,17 @@
+{
+  "phase": "Phase 8.5 UI/UX Redesign",
+  "theme_before": "Dark (#0B1120 navy, #111827 cards)",
+  "theme_after": "Light Pastel SaaS (#F7F8FC canvas, #FFFFFF cards, #A99BE8/#A8DCC9/#A7C7ED/#F2B8B5/#F5D6A0, accessible dark text)",
+  "navigation_before": "Flat 9-item sidebar radio ('Navigation (Planned Modules)')",
+  "navigation_after": "7-item horizontal top bar (Overview, Business Answers, Analytics, Decision Studio, Bonus Insights, Ask AI, Reports) + collapsed Quick Jump",
+  "always_visible_tables_before": 20,
+  "always_visible_tables_after": 0,
+  "progressive_disclosure_levels": 3,
+  "dedicated_bonus_page": true,
+  "dedicated_reports_hub": true,
+  "native_plotly_click_drilldown": true,
+  "analytical_definitions_changed": false,
+  "public_aggregate_mode_preserved": true,
+  "api_key_required": false,
+  "browser_visual_qa_note": "Verified programmatically via AppTest; participant should visually preview at localhost:8501 & public Streamlit URL."
+}

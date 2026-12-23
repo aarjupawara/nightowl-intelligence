@@ -68,3 +68,8 @@
 - **Status:** Accepted (Phase 8)
 - **Decision:** Add `ai/query_normalizer.py` (unicode, currency, abbreviations, controlled `difflib` domain vocab with protected tokens & apostrophe preservation) executed *after* `ai/security.py` raw attack inspection.
 - **Rationale:** Improved held-out regression from `23/32` to `32/32` and achieved `35/40 (87.5%)` first-pass on a brand-new frozen challenge set with zero heavy ML dependencies and zero security bypass risk.
+
+### D008 — Light Pastel SaaS UI/UX Redesign with Horizontal Top Nav & Collapsed Legacy Jump
+- **Status:** Accepted (Phase 8.5)
+- **Decision:** Replace dark `#0B1120` layout and flat 9-item sidebar with a clean light pastel design system (`#F7F8FC`, `#FFFFFF`, `#A99BE8`/`#A8DCC9`/`#A7C7ED`/`#F2B8B5`/`#F5D6A0`), 7-item horizontal top nav (`Overview`, `Business Answers`, `Analytics`, `Decision Studio`, `Bonus Insights`, `Ask AI`, `Reports`), and 3-level progressive disclosure (`20 → 0` always-visible clutter tables). Retain a collapsed sidebar Quick Jump radio synced via pending session state to preserve 100% compatibility with existing `AppTest` checks.
+- **Rationale:** Elevates executive clarity and first-minute judge comprehension without modifying a single analytical definition or breaking regression tests.

@@ -1,0 +1,357 @@
+/* NightOwl Intelligence — Clean Light Pastel Enterprise SaaS Theme (Phase 8.5) */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+
+:root {
+  --no-bg: #F7F8FC;
+  --no-card: #FFFFFF;
+  --no-subtle: #F0F2F9;
+  --no-text: #263247;
+  --no-muted: #64748B;
+  --no-border: #DCE2EB;
+  --no-lavender: #A99BE8;
+  --no-accent: #6250A5;
+  --no-accent-bg: #EFEBF9;
+  --no-mint: #A8DCC9;
+  --no-pos: #287653;
+  --no-pos-bg: #E6F4EE;
+  --no-rose: #F2B8B5;
+  --no-neg: #A63E45;
+  --no-neg-bg: #FBEBEC;
+  --no-amber: #F5D6A0;
+  --no-warn: #8F6018;
+  --no-warn-bg: #FDF3E2;
+  --no-sky: #A7C7ED;
+  --no-info-bg: #EAF2FB;
+}
+
+html, body, .stApp {
+  background-color: var(--no-bg) !important;
+  color: var(--no-text) !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+/* Hide default Streamlit chrome slightly while preserving controls */
+header[data-testid="stHeader"] {
+  background-color: rgba(247, 248, 252, 0.92) !important;
+  border-bottom: 1px solid var(--no-border);
+}
+
+.block-container {
+  max-width: 1280px !important;
+  padding-top: 1.4rem !important;
+  padding-bottom: 3rem !important;
+  padding-left: 1.8rem !important;
+  padding-right: 1.8rem !important;
+}
+
+/* Collapse sidebar visually on desktop since we use top horizontal nav */
+[data-testid="stSidebar"] {
+  background-color: #FFFFFF !important;
+  border-right: 1px solid var(--no-border) !important;
+}
+
+/* Typography hierarchy */
+h1, h2, h3, h4 {
+  color: var(--no-text) !important;
+  font-family: 'Manrope', 'Inter', sans-serif !important;
+  letter-spacing: -0.02em !important;
+}
+p, span, label, li, div {
+  color: inherit;
+}
+
+/* Brand topbar */
+.no-brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.3rem 0 0.7rem 0;
+}
+.no-brand-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.no-logo-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--no-accent-bg);
+  border: 1px solid var(--no-lavender);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--no-accent);
+}
+.no-brand-title {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--no-text);
+  line-height: 1.1;
+}
+.no-brand-sub {
+  font-size: 0.74rem;
+  color: var(--no-muted);
+}
+
+/* Cards */
+.no-card {
+  background: var(--no-card);
+  border: 1px solid var(--no-border);
+  border-radius: 14px;
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 0.9rem;
+  box-shadow: 0 1px 3px rgba(38, 50, 71, 0.04);
+}
+.no-card-tight {
+  background: var(--no-card);
+  border: 1px solid var(--no-border);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.65rem;
+  box-shadow: 0 1px 2px rgba(38, 50, 71, 0.03);
+}
+.no-hero {
+  background: #FFFFFF;
+  border: 1px solid var(--no-border);
+  border-radius: 16px;
+  padding: 1.45rem 1.65rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 8px rgba(38, 50, 71, 0.04);
+}
+.no-decision-banner {
+  background: var(--no-warn-bg);
+  border: 1px solid var(--no-amber);
+  border-left: 5px solid var(--no-warn);
+  border-radius: 14px;
+  padding: 1.05rem 1.3rem;
+  margin-bottom: 1rem;
+}
+.no-insight-box {
+  background: var(--no-subtle);
+  border: 1px solid var(--no-border);
+  border-left: 4px solid var(--no-accent);
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+  margin: 0.35rem 0 0.85rem 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--no-text);
+}
+.no-insight-pos {
+  background: var(--no-pos-bg);
+  border-color: var(--no-mint);
+  border-left-color: var(--no-pos);
+}
+.no-insight-neg {
+  background: var(--no-neg-bg);
+  border-color: var(--no-rose);
+  border-left-color: var(--no-neg);
+}
+.no-insight-warn {
+  background: var(--no-warn-bg);
+  border-color: var(--no-amber);
+  border-left-color: var(--no-warn);
+}
+.no-insight-info {
+  background: var(--no-info-bg);
+  border-color: var(--no-sky);
+  border-left-color: #3B6FA6;
+}
+
+/* KPI cards */
+.no-kpi {
+  background: #FFFFFF;
+  border: 1px solid var(--no-border);
+  border-radius: 13px;
+  padding: 0.95rem 1.05rem;
+  box-shadow: 0 1px 2px rgba(38, 50, 71, 0.03);
+  height: 100%;
+}
+.no-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--no-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.25rem;
+}
+.no-kpi-val {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--no-text);
+  line-height: 1.15;
+}
+.no-kpi-val.pos { color: var(--no-pos); }
+.no-kpi-val.neg { color: var(--no-neg); }
+.no-kpi-val.acc { color: var(--no-accent); }
+.no-kpi-sub {
+  font-size: 0.76rem;
+  color: var(--no-muted);
+  margin-top: 0.28rem;
+}
+
+/* Pills & Badges */
+.no-badge {
+  display: inline-block;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--no-accent-bg);
+  color: var(--no-accent);
+  border: 1px solid rgba(169, 155, 232, 0.65);
+  margin-right: 0.3rem;
+  margin-bottom: 0.2rem;
+}
+.no-badge-ok {
+  background: var(--no-pos-bg);
+  color: var(--no-pos);
+  border-color: var(--no-mint);
+}
+.no-badge-warn {
+  background: var(--no-warn-bg);
+  color: var(--no-warn);
+  border-color: var(--no-amber);
+}
+.no-badge-neg {
+  background: var(--no-neg-bg);
+  color: var(--no-neg);
+  border-color: var(--no-rose);
+}
+.no-badge-info {
+  background: var(--no-info-bg);
+  color: #345C8A;
+  border-color: var(--no-sky);
+}
+
+/* Section Story Header */
+.no-q-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--no-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 0.6rem;
+}
+.no-q-title {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--no-text);
+  margin: 0.12rem 0 0.18rem 0;
+}
+.no-q-sub {
+  font-size: 0.84rem;
+  color: var(--no-muted);
+  margin-bottom: 0.5rem;
+}
+
+/* Answer Hero Card (Business Answers Page) */
+.no-answer-hero {
+  background: #FFFFFF;
+  border: 1px solid var(--no-border);
+  border-top: 4px solid var(--no-lavender);
+  border-radius: 14px;
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 0.9rem;
+}
+.no-answer-big {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--no-accent);
+  margin: 0.35rem 0;
+}
+
+/* Clean Streamlit Buttons, Radio Pills & Inputs */
+div.stButton > button {
+  background-color: #FFFFFF !important;
+  color: var(--no-text) !important;
+  border: 1px solid var(--no-border) !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  font-size: 0.84rem !important;
+  padding: 0.42rem 0.85rem !important;
+  transition: all 0.15s ease !important;
+}
+div.stButton > button:hover {
+  border-color: var(--no-lavender) !important;
+  background-color: var(--no-accent-bg) !important;
+  color: var(--no-accent) !important;
+}
+div.stButton > button[kind="primary"] {
+  background-color: var(--no-accent-bg) !important;
+  border-color: var(--no-lavender) !important;
+  color: var(--no-accent) !important;
+}
+
+/* Horizontal radio nav styling */
+div[data-testid="stRadio"] > div[role="radiogroup"] {
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+div[data-testid="stRadio"] label {
+  background: #FFFFFF;
+  border: 1px solid var(--no-border);
+  border-radius: 999px;
+  padding: 0.32rem 0.82rem;
+  font-size: 0.83rem !important;
+  font-weight: 600 !important;
+  color: var(--no-text) !important;
+}
+div[data-testid="stRadio"] label:has(input:checked) {
+  background: var(--no-accent-bg) !important;
+  border-color: var(--no-lavender) !important;
+  color: var(--no-accent) !important;
+}
+div[data-testid="stRadio"] label > div:first-child {
+  display: none !important;
+}
+
+/* Native Streamlit metrics harmonize with custom cards */
+[data-testid="stMetric"] {
+  background: #FFFFFF !important;
+  border: 1px solid var(--no-border) !important;
+  border-radius: 12px !important;
+  padding: 0.85rem 1rem !important;
+  box-shadow: 0 1px 2px rgba(38, 50, 71, 0.03);
+}
+[data-testid="stMetricLabel"] {
+  color: var(--no-muted) !important;
+  font-weight: 600 !important;
+}
+[data-testid="stMetricValue"] {
+  color: var(--no-text) !important;
+  font-family: 'Manrope', 'Inter', sans-serif !important;
+}
+
+/* Expanders */
+details[data-testid="stExpander"] {
+  background: #FFFFFF !important;
+  border: 1px solid var(--no-border) !important;
+  border-radius: 12px !important;
+}
+summary {
+  color: var(--no-text) !important;
+  font-weight: 600 !important;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .block-container {
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+    padding-top: 0.9rem !important;
+  }
+  .no-kpi-val {
+    font-size: 1.25rem;
+  }
+}

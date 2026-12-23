@@ -1,0 +1,13 @@
+page,component,interaction_type,verified_by,status,notes
+Overview,Primary Top Nav (7 tabs),st.radio horizontal + pending rerun,AppTest,PASS,Clean SaaS header
+Overview,City Operating Contrib Bar,Native Plotly on_select="rerun",AppTest + Code,PASS,Displays selected city KPIs
+Overview,Explore Details buttons (6),st.button -> _pending_nav_top,AppTest + Code,PASS,No StreamlitAPIException
+Business Answers,Category + Search + Jump + Prev/Next,st.selectbox/text_input/radio/button,AppTest,PASS,Direct answer visible
+Financial Intelligence,Global 5-filter toolbar,City x Band x HourBand x Week x Group,46/46 DuckDB Parity,PASS,Exact repeat scopes only
+Experiment Intelligence,Level-3 expanders,st.expander + Download CSV,AppTest,PASS,0 raw tables cluttering
+Customer Intelligence,Cohort heatmap + expanders,px.imshow + hover + expanders,AppTest,PASS,Incomplete windows blank
+Operational Intelligence,SLA confounder + heatmap,px.bar/imshow + hover,AppTest,PASS,15m vs 10m explicit
+Decision Studio,5 preset buttons + 8 sliders,on_click callbacks + live calc,AppTest,PASS,Hypothetical clearly labeled
+Bonus Insights,3 bonus tabs + series switch + Open AI,st.tabs/radio/button,AppTest,PASS,All 3 bonuses discoverable
+Ask AI,Chat form + suggestion + follow-up pills,st.form/button + SessionContext,AppTest,PASS,API-independent mode
+Reports Hub,PDF/CSV downloads + 4 sub-tabs,st.download_button + st.radio,AppTest,PASS,CFO Memo 1p + Report 9p
