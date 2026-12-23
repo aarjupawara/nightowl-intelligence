@@ -1,0 +1,5 @@
+day_night_label,promo_code,delivered_orders,gross_gmv_inr,total_discount_inr,avg_discount_inr,discount_pct_of_gmv,aov_inr,delivery_fee_inr,net_revenue_inr,variable_contribution_inr,var_contrib_per_order_inr,refund_rate_pct,on_time_pct
+Day,NO_PROMO,118551,68221370.5,0.0,0.0,0.0,575.46,1778265.0,16786966.51,11830015.51,99.79,1.7807,66.5385
+Day,SAVE15,25832,14842280.68,1693106.82,65.54,11.4073,574.57,387480.0,3280298.25,2200298.25,85.18,1.947,66.7931
+Night,NO_PROMO,24026,11428775.06,0.0,0.0,0.0,475.68,277725.0,2792055.51,1230365.51,51.21,2.7761,80.2214
+Night,NIGHT15,5317,2511379.2,318078.94,59.82,12.6655,472.33,62000.0,544526.06,198921.06,37.41,2.4576,80.7222

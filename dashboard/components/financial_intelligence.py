@@ -1,0 +1,188 @@
+"""Financial Intelligence page — M2 unit economics, waterfalls, heatmaps, break-even & promos."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+
+from dashboard.components.filters import render_city_band_filters
+from src.analytics.profitability import compute_refund_adjusted_contribution
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+OUT = REPO_ROOT / "outputs"
+
+LAYOUT = dict(
+    template="plotly_dark",
+    paper_bgcolor="#0B1120",
+    plot_bgcolor="#111827",
+    font=dict(color="#F8FAFC", family="sans-serif"),
+    margin=dict(l=45, r=25, t=48, b=45),
+)
+
+
+@st.cache_data(show_spinner=False)
+def _load_fin_data() -> dict[str, pd.DataFrame] | None:
+    files = [
+        "unit_economics_night_day.csv",
+        "unit_economics_by_city.csv",
+        "unit_economics_by_hour.csv",
+        "unit_economics_city_hour.csv",
+        "store_break_even.csv",
+        "promotion_performance.csv",
+        "financial_waterfall.csv",
+        "weekly_business_trends.csv",
+    ]
+    if not all((OUT / f).exists() for f in files):
+        return None
+    return {f.replace(".csv", ""): pd.read_csv(OUT / f) for f in files}
+
+
+def render_financial_intelligence() -> None:
+    data = _load_fin_data()
+    if data is None:
+        st.warning("Phase 3 financial outputs missing. Run warehouse & business-answer scripts first.")
+        return
+
+    cities, band = render_city_band_filters("fin")
+    if not cities:
+        st.info("Select at least one city to display Financial Intelligence metrics.")
+        return
+
+    city_df = data["unit_economics_by_city"]
+    filt = city_df[city_df["city"].isin(cities)].copy()
+    if band != "Both":
+        filt = filt[filt["day_night_label"] == band]
+
+    if filt.empty:
+        st.warning("No records match the selected filters.")
+        return
+
+    orders = int(filt["delivered_orders"].sum())
+    gross_gmv = float(filt["gross_gmv_inr"].sum())
+    refund_gmv = float(filt["refund_gmv_abs_inr"].sum())
+    net_gmv = float(filt["net_gmv_inr"].sum())
+    net_rev = float(filt["net_revenue_inr"].sum())
+    var_c = float(filt["variable_contribution_inr"].sum())
+    fixed_c = float(filt["fixed_store_night_cost_inr"].sum())
+    op_c = float(filt["operating_contribution_inr"].sum())
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Gross GMV", f"₹{gross_gmv:,.0f}")
+    c2.metric("Net GMV", f"₹{net_gmv:,.0f}", f"-₹{refund_gmv:,.0f} refunds", delta_color="off")
+    c3.metric("Weighted AOV", f"₹{gross_gmv/orders:,.2f}" if orders else "N/A")
+    c4.metric("Official Net Revenue", f"₹{net_rev:,.0f}")
+
+    c5, c6, c7, c8 = st.columns(4)
+    c5.metric("Variable Contribution", f"₹{var_c:,.0f}", f"₹{var_c/orders:,.2f}/ord" if orders else "N/A", delta_color="off")
+    c6.metric("Fixed Night-Store Cost", f"₹{fixed_c:,.0f}", "Direct ledger", delta_color="off")
+    c7.metric("Operating Contribution", f"₹{op_c:,.0f}", f"₹{op_c/orders:,.2f}/ord" if orders else "N/A", delta_color="normal" if op_c >= 0 else "inverse")
+    c8.metric("Refund Rate", f"{100*refund_gmv/gross_gmv:.2f}%" if gross_gmv else "N/A")
+
+    # Separate refund-adjusted sensitivity control (does NOT alter official Q06/Q07)
+    with st.expander("Refund-Adjusted Economic Sensitivity (Separate from Official Formula CLN-008)"):
+        loss_frac = st.slider(
+            "Assumed economic loss fraction of refunded GMV",
+            min_value=0.0,
+            max_value=1.0,
+            value=0.22,
+            step=0.05,
+            help="Source data omits refund recovery/funding split. 0.22 approximates goods-margin loss only.",
+        )
+        sens_op = compute_refund_adjusted_contribution(op_c, refund_gmv, loss_frac)
+        st.write(
+            f"- **Official operating contribution (unchanged):** `₹{op_c:,.2f}`  \n"
+            f"- **Sensitivity operating contribution ({loss_frac*100:.0f}% loss on ₹{refund_gmv:,.2f} refunds):** `₹{sens_op:,.2f}`"
+        )
+
+    st.divider()
+    col_l, col_r = st.columns(2)
+    with col_l:
+        wf_src = data["financial_waterfall"]
+        wf_label = "Night" if band == "Night" else ("Day" if band == "Day" else "Night")
+        wf = wf_src[wf_src["day_night_label"] == wf_label].sort_values("step_order")
+        fig_wf = go.Figure(
+            go.Waterfall(
+                orientation="v",
+                measure=wf["measure"].tolist(),
+                x=wf["line_item"].tolist(),
+                y=wf["amount_inr"].tolist(),
+                connector={"line": {"color": "#334155"}},
+                increasing={"marker": {"color": "#10B981"}},
+                decreasing={"marker": {"color": "#EF4444"}},
+                totals={"marker": {"color": "#6366F1"}},
+            )
+        )
+        fig_wf.update_layout(**LAYOUT, title=f"Official Financial Waterfall — All Cities ({wf_label}, Post-Launch)", yaxis_title="INR")
+        st.plotly_chart(fig_wf, use_container_width=True)
+
+    with col_r:
+        ch = data["unit_economics_city_hour"]
+        ch = ch[ch["city"].isin(cities)]
+        if band != "Both":
+            ch = ch[ch["day_night_label"] == band]
+        piv = ch.pivot(index="city", columns="ist_hour", values="contribution_per_order_inr")
+        fig_hm = px.imshow(
+            piv,
+            aspect="auto",
+            color_continuous_scale=["#EF4444", "#111827", "#10B981"],
+            color_continuous_midpoint=0,
+            title="City × IST Hour Contribution per Order (INR, Descriptive Allocation)",
+            labels=dict(x="IST Placement Hour", y="City", color="₹/order"),
+        )
+        fig_hm.update_layout(**LAYOUT)
+        st.plotly_chart(fig_hm, use_container_width=True)
+
+    col_l2, col_r2 = st.columns(2)
+    with col_l2:
+        hr = data["unit_economics_by_hour"].sort_values("ist_hour")
+        fig_hr = go.Figure()
+        fig_hr.add_trace(go.Bar(x=hr["ist_hour"], y=hr["delivered_orders"], name="Delivered Orders", marker_color="#6366F1", yaxis="y"))
+        fig_hr.add_trace(go.Scatter(x=hr["ist_hour"], y=hr["contribution_per_order_inr"], name="Contrib / Order (₹)", mode="lines+markers", line=dict(color="#06B6D4", width=3), yaxis="y2"))
+        fig_hr.update_layout(
+            **LAYOUT,
+            title="Hourly Orders vs. Contribution / Order (All Cities)",
+            xaxis_title="IST Placement Hour",
+            yaxis=dict(title="Orders"),
+            yaxis2=dict(title="₹ / Order", overlaying="y", side="right"),
+            legend=dict(orientation="h", y=-0.22),
+        )
+        st.plotly_chart(fig_hr, use_container_width=True)
+
+    with col_r2:
+        be = data["store_break_even"]
+        be_f = be[be["city"].isin(cities)].sort_values("total_operating_contrib_inr")
+        fig_be = px.bar(
+            be_f,
+            x="store_id",
+            y="orders_gap_per_night_to_be",
+            color="city",
+            title="Night Store Break-Even Gap (Orders / Night Needed; <0 = Profitable)",
+            text="orders_gap_per_night_to_be",
+        )
+        fig_be.update_traces(texttemplate="%{text:.1f}", textposition="outside")
+        fig_be.update_layout(**LAYOUT, xaxis_title="Night-Enabled Store", yaxis_title="Orders/Night Gap to Break-Even")
+        st.plotly_chart(fig_be, use_container_width=True)
+
+    st.markdown("#### Store Profitability & Break-Even Table (Night, 56 Operating Nights)")
+    st.dataframe(be_f, use_container_width=True, hide_index=True)
+
+    st.markdown("#### Promotion Performance (Post-Launch Descriptive Comparison)")
+    promo_df = data["promotion_performance"]
+    if band != "Both":
+        promo_df = promo_df[promo_df["day_night_label"] == band]
+    st.dataframe(promo_df, use_container_width=True, hide_index=True)
+    st.caption(
+        "Under the official formula, +₹100 discount reduces net revenue by ₹22; waiving a ₹25 delivery fee reduces net revenue by ₹25. "
+        "Promo comparisons are descriptive (non-causal) and do not assume full discount funding by Zippto."
+    )
+
+    st.download_button(
+        "Download Filtered City Unit Economics (CSV)",
+        data=filt.to_csv(index=False).encode("utf-8"),
+        file_name="nightowl_unit_economics_filtered.csv",
+        mime="text/csv",
+    )

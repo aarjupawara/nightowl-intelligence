@@ -1,0 +1,9 @@
+city,day_night_label,observed_attempts,delivered_orders,cancelled_orders,cancellation_rate_pct
+Bengaluru,Day,49882,48679,1203,2.4117
+Bengaluru,Night,10518,10070,448,4.2594
+Gurugram,Day,26416,25770,646,2.4455
+Gurugram,Night,5469,5239,230,4.2055
+Hyderabad,Day,26315,25581,734,2.7893
+Hyderabad,Night,5257,5061,196,3.7284
+Mumbai,Day,45454,44353,1101,2.4222
+Mumbai,Night,9352,8973,379,4.0526

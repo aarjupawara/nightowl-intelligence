@@ -18,7 +18,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from dashboard.components.business_answers import render_business_answers  # noqa: E402
 from dashboard.components.data_trust_center import render_data_trust_center  # noqa: E402
+from dashboard.components.executive_overview import render_executive_overview  # noqa: E402
+from dashboard.components.financial_intelligence import render_financial_intelligence  # noqa: E402
 from src.config_loader import (  # noqa: E402
     get_cost_policies_config,
     get_data_sources_config,
@@ -26,15 +29,15 @@ from src.config_loader import (  # noqa: E402
 )
 
 PAGES = [
+    ("Executive Command Center", "Phase 3 (LIVE)", "Cross-functional executive summary and evidence-backed business alerts."),
+    ("Financial Intelligence", "Phase 3 (LIVE)", "Unit economics by city and hour band, waterfalls, break-even, promos & sensitivity."),
+    ("Verified Business Answers", "Phase 3 (LIVE)", "All 12 official business questions with reproducible SQL & independent verification."),
     ("Data Trust Center", "Phase 2 (LIVE)", "Production cleaning audit, reconciliation, lineage metrics, and M1 answers."),
-    ("Executive Command Center", "Phase 5", "Cross-functional executive summary and CFO decision brief."),
-    ("Financial Intelligence", "Phase 3 / 5", "Unit economics by city and hour band, including zero-order store-nights."),
-    ("Experiment Intelligence Lab", "Phase 4 / 5", "Free-delivery vs. control lift, CIs, significance, and weekly novelty."),
-    ("Customer Intelligence", "Phase 4 / 5", "Night repeat rates, cohort retention, and daytime spillover behavior."),
-    ("Operational Intelligence", "Phase 4 / 5", "On-time SLA performance, delivery times, and store/rider load."),
-    ("Decision Intelligence Studio", "Phase 4 / 5", "Break-even levers, scenario simulator, and 4-week demand forecast."),
-    ("Ask NightOwl", "Phase 6", "Grounded hybrid AI copilot with SQL tools and BM25 retrieval."),
-    ("Verified Business Answers", "Phase 3 / 5", "All 12 official business questions with reproducible SQL."),
+    ("Experiment Intelligence Lab", "Phase 4", "Free-delivery vs. control statistical significance, CIs, and weekly novelty."),
+    ("Customer Intelligence", "Phase 4", "Night repeat rates, cohort retention, and daytime spillover behavior."),
+    ("Operational Intelligence", "Phase 4", "On-time SLA performance, delivery times, and observed rider workload."),
+    ("Decision Intelligence Studio", "Phase 4", "Break-even levers, scenario simulator, and 4-week demand forecast."),
+    ("Ask NightOwl", "Phase 5+", "Grounded hybrid AI copilot with SQL tools and BM25 retrieval."),
 ]
 
 
@@ -136,12 +139,21 @@ def main() -> None:
     st.markdown('<div class="no-hero-title">NightOwl Intelligence V7.0</div>', unsafe_allow_html=True)
     st.markdown(f"*{cfg['project']['tagline']}*")
     st.markdown(
-        '<span class="no-badge no-badge-ok">PHASE 2 — DATA TRUST ENGINE LIVE</span> '
-        '<span class="no-badge">M1 AUDITED &amp; RECONCILED</span>',
+        '<span class="no-badge no-badge-ok">PHASE 3 — WAREHOUSE, M2 &amp; M3 LIVE</span> '
+        '<span class="no-badge">12/12 OFFICIAL ANSWERS VERIFIED</span>',
         unsafe_allow_html=True,
     )
     st.write("")
 
+    if selected_page == "Executive Command Center":
+        render_executive_overview()
+        return
+    if selected_page == "Financial Intelligence":
+        render_financial_intelligence()
+        return
+    if selected_page == "Verified Business Answers":
+        render_business_answers()
+        return
     if selected_page == "Data Trust Center":
         render_data_trust_center()
         return

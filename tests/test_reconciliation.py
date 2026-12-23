@@ -76,6 +76,7 @@ def test_dashboard_data_trust_center_bundle_and_apptest() -> None:
     from streamlit.testing.v1 import AppTest
 
     at = AppTest.from_file(str(PROJECT_ROOT / "dashboard" / "app.py")).run(timeout=20)
+    at.sidebar.radio[0].set_value("Data Trust Center").run(timeout=20)
     assert len(at.exception) == 0
     assert any("Raw Order Rows" == m.label for m in at.metric)
 

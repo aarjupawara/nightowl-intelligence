@@ -1,0 +1,21 @@
+day_night_label,step_order,line_item,amount_inr,measure
+Day,1,Gross GMV,83063651.18,absolute
+Day,2,Less: Discounts,-1693106.82,relative
+Day,3,Goods Margin (22%),17901519.76,absolute
+Day,4,Plus: Delivery Fees,2165745.0,relative
+Day,5,Official Net Revenue,20067264.76,total
+Day,6,Less: Rider Cost,-5026270.0,relative
+Day,7,Less: Packaging (₹7),-1010681.0,relative
+Day,8,Variable Contribution,14030313.76,total
+Day,9,Less: Store-Night Fixed,0.0,relative
+Day,10,Operating Contribution,14030313.76,total
+Night,1,Gross GMV,13940154.26,absolute
+Night,2,Less: Discounts,-318078.94,relative
+Night,3,Goods Margin (22%),2996856.57,absolute
+Night,4,Plus: Delivery Fees,339725.0,relative
+Night,5,Official Net Revenue,3336581.57,total
+Night,6,Less: Rider Cost,-1701894.0,relative
+Night,7,Less: Packaging (₹7),-205401.0,relative
+Night,8,Variable Contribution,1429286.57,total
+Night,9,Less: Store-Night Fixed,-2060800.0,relative
+Night,10,Operating Contribution,-631513.43,total

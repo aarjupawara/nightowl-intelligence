@@ -1,0 +1,124 @@
+{
+  "all_12_verified": true,
+  "fact_delivered_orders": 316981,
+  "fact_order_outcomes": 325642,
+  "fact_refund_events": 10005,
+  "fact_store_night_costs": 896,
+  "mart_experiment_user_activity": 42000,
+  "mart_experiment_user_week": 336000,
+  "fixed_cost_ledger_inr": "2060800.00",
+  "allocated_fixed_sum_inr": "2060800.00",
+  "gross_gmv_all_16w": "179631206.20",
+  "refunded_gmv_all_16w": "3374553.45",
+  "net_gmv_all_16w": "176256652.75",
+  "answer_checks": [
+    {
+      "question_id": "Q01",
+      "sql_numeric": 316981,
+      "pandas_independent_numeric": 316981,
+      "abs_diff": 0.0,
+      "tolerance": 0,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q01.sql"
+    },
+    {
+      "question_id": "Q02",
+      "sql_numeric": 32123771.74,
+      "pandas_independent_numeric": 32123771.74,
+      "abs_diff": 0.0,
+      "tolerance": 0.01,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q02.sql"
+    },
+    {
+      "question_id": "Q03",
+      "sql_numeric": 16.8904,
+      "pandas_independent_numeric": 16.8904,
+      "abs_diff": 0.0,
+      "tolerance": 0.001,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q03.sql"
+    },
+    {
+      "question_id": "Q04",
+      "sql_numeric": 475.08,
+      "pandas_independent_numeric": 475.08,
+      "abs_diff": 0.0,
+      "tolerance": 0.01,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q04.sql"
+    },
+    {
+      "question_id": "Q05",
+      "sql_numeric": 80.3122,
+      "pandas_independent_numeric": 80.3122,
+      "abs_diff": 0.0,
+      "tolerance": 0.001,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q05.sql"
+    },
+    {
+      "question_id": "Q06",
+      "sql_numeric": -21.52,
+      "pandas_independent_numeric": -21.52,
+      "abs_diff": 0.0,
+      "tolerance": 0.01,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q06.sql"
+    },
+    {
+      "question_id": "Q07",
+      "sql_numeric": -52.14,
+      "pandas_independent_numeric": -52.14,
+      "abs_diff": 0.0,
+      "tolerance": 0.01,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q07.sql"
+    },
+    {
+      "question_id": "Q08",
+      "sql_numeric": 85.7159,
+      "pandas_independent_numeric": 85.7159,
+      "abs_diff": 0.0,
+      "tolerance": 0.001,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q08.sql"
+    },
+    {
+      "question_id": "Q09",
+      "sql_numeric": 2.7188,
+      "pandas_independent_numeric": 2.7188,
+      "abs_diff": 0.0,
+      "tolerance": 0.001,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q09.sql"
+    },
+    {
+      "question_id": "Q10",
+      "sql_numeric": 3702,
+      "pandas_independent_numeric": 3702,
+      "abs_diff": 0.0,
+      "tolerance": 0,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q10.sql"
+    },
+    {
+      "question_id": "Q11",
+      "sql_numeric": 102224,
+      "pandas_independent_numeric": 102224,
+      "abs_diff": 0.0,
+      "tolerance": 0,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q11.sql"
+    },
+    {
+      "question_id": "Q12",
+      "sql_numeric": 14.855,
+      "pandas_independent_numeric": 14.855,
+      "abs_diff": 0.0,
+      "tolerance": 0.005,
+      "status": "PASS",
+      "sql_file": "sql/business_questions/Q12.sql"
+    }
+  ]
+}

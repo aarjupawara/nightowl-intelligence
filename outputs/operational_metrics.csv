@@ -1,0 +1,9 @@
+city,day_night_label,delivered_orders,on_time_orders,on_time_pct,median_delivered_min,p90_delivered_min,avg_lateness_min,refund_rate_pct,observed_distinct_rider_ids,orders_per_observed_rider_period
+Bengaluru,Day,48679,32350,66.4558,9.0,14.0,0.95,1.8287,60,811.32
+Bengaluru,Night,10070,8082,80.2582,13.0,17.0,0.49,2.7838,60,167.83
+Gurugram,Day,25770,17061,66.2049,9.0,14.0,0.97,1.793,60,429.5
+Gurugram,Night,5239,4187,79.9198,13.0,17.0,0.49,2.7317,60,87.32
+Hyderabad,Day,25581,17091,66.8113,9.0,13.0,0.94,1.7601,60,426.35
+Hyderabad,Night,5061,4053,80.083,13.0,17.0,0.48,2.4048,60,84.35
+Mumbai,Day,44353,29634,66.814,9.0,13.0,0.94,1.8295,60,739.22
+Mumbai,Night,8973,7244,80.7311,13.0,17.0,0.49,2.8166,60,149.55

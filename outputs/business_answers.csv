@@ -1,0 +1,13 @@
+question_id,official_question,answer,unit,scope,sql_file,verification_status
+Q01,How many delivered orders are there after cleaning (all 16 weeks)?,"316,981",orders,All 16 weeks (2026-08-03..2026-11-22 IST),sql/business_questions/Q01.sql,PASS
+Q02,Net GMV (GMV minus refunds) by city since launch (ranked)?,"#1 Bengaluru: INR 32,123,771.74 | #2 Mumbai: INR 29,164,027.49 | #3 Gurugram: INR 17,017,372.66 | #4 Hyderabad: INR 16,815,852.52",INR,Post-launch parent cohort,sql/business_questions/Q02.sql,PASS
+Q03,Share of orders since launch that are night orders (%)?,16.8904%,%,Since launch (00:00-04:00 IST),sql/business_questions/Q03.sql,PASS
+Q04,Average order value (gross GMV) of night and day orders since launch?,Night: INR 475.08 | Day: INR 575.30,INR,Since launch (gross GMV),sql/business_questions/Q04.sql,PASS
+Q05,On-time % (delivered <= promised mins) for night and day since launch?,Night: 80.3122% | Day: 66.5840%,%,Since launch (100% duration coverage),sql/business_questions/Q05.sql,PASS
+Q06,Official contribution margin per order for night and day since launch (incl. zero-order store-nights)?,Night: INR -21.52 | Day: INR 97.17,INR/order,"Since launch (incl. 896 store-nights = INR 2,060,800)",sql/business_questions/Q06.sql,PASS
+Q07,Which city has the most negative contribution margin per night order?,Hyderabad (INR -52.14/order),City / INR,Since launch (Night),sql/business_questions/Q07.sql,PASS
+Q08,Night repeat rate (% of night customers with >= 2 night orders since launch)?,85.7159%,%,Since launch (Night customers),sql/business_questions/Q08.sql,PASS
+Q09,Refund rate (refunded GMV as % of GMV) for night and day since launch?,Night: 2.7188% | Day: 1.8104%,%,Since launch (parent cohort attribution),sql/business_questions/Q09.sql,PASS
+Q10,How many duplicate order rows were removed?,"3,702 (1,133 exact + 2,569 semantic)",rows,All statuses prior to test exclusion,sql/business_questions/Q10.sql,PASS
+Q11,How many raw rows have timestamps stamped in UTC?,"102,224",rows,Raw orders.csv before exclusions,sql/business_questions/Q11.sql,PASS
+Q12,Experiment: night orders/assigned user (free_delivery vs control) & % lift?,free_delivery: 0.746706 | control: 0.650129 | Lift: +14.86%,"orders/user, %","ITT (42,000 assigned users incl. zero-order)",sql/business_questions/Q12.sql,PASS
