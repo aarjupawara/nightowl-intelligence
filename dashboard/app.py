@@ -150,47 +150,59 @@ def main() -> None:
         render_story_mode()
         return
 
-    # --- Clean SaaS Top Brand & Horizontal Navigation Bar ---
-    br_l, br_r = st.columns([4.2, 1.0])
-    with br_l:
-        st.markdown(
-            """
-            <div class="no-brand-bar">
-                <div class="no-brand-left">
-                    <div class="no-logo-mark">NO</div>
-                    <div>
-                        <div class="no-brand-title">NightOwl Intelligence</div>
-                        <div class="no-brand-sub">Turning Late-Night Orders into Sustainable Business Decisions</div>
+    # --- 3-Row SaaS Header Hierarchy ---
+    # Row 1: Application Branding + Operating Mode Badges + Quick Jump
+    with st.container(key="no_row_brand"):
+        br_l, br_m, br_r = st.columns([3.0, 2.0, 1.05], vertical_alignment="center")
+        with br_l:
+            st.markdown(
+                """
+                <div class="no-brand-bar">
+                    <div class="no-brand-left">
+                        <div class="no-logo-mark">NO</div>
+                        <div>
+                            <div class="no-brand-title">NightOwl Intelligence</div>
+                            <div class="no-brand-sub">Turning Late-Night Orders into Sustainable Business Decisions</div>
+                        </div>
                     </div>
                 </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+                """,
+                unsafe_allow_html=True,
+            )
+        with br_m:
+            st.markdown(
+                f"""
+                <div class="no-brand-meta">
+                    <span class="no-badge no-badge-ok">Public Aggregate Mode · Zero API Key</span>
+                    <span class="no-badge no-badge-info">Zippto {dataset_version} · IST</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with br_r:
+            with st.popover("⌕ Quick Jump", width="stretch"):
+                qs = st.text_input("Find topic, city, or Q#", placeholder="e.g. Q06, forecast, city...", key="qj_in").strip().lower()
+                matches = [t for t in QUICK_SEARCH_TARGETS if not qs or qs in t[0].lower() or qs in t[1].lower()]
+                for lbl, top_t, sub_t, _ in matches[:8]:
+                    if st.button(lbl, key=f"qj_{lbl}", width="stretch"):
+                        st.session_state["_pending_nav_top"] = top_t
+                        if top_t == "Analytics" and sub_t:
+                            st.session_state["_pending_nav_sub_analytics"] = sub_t
+                        elif top_t == "Reports" and sub_t:
+                            st.session_state["_pending_nav_sub_reports"] = sub_t
+                        st.rerun()
+
+    # Row 2: Clean SaaS Primary Navigation Bar
+    with st.container(key="no_row_primary_nav"):
+        active_top = st.radio(
+            "Primary Navigation",
+            TOP_NAV,
+            horizontal=True,
+            key="no_nav_top",
+            label_visibility="collapsed",
         )
-    with br_r:
-        with st.popover("⌕ Quick Jump", use_container_width=True):
-            qs = st.text_input("Find topic, city, or Q#", placeholder="e.g. Q06, forecast, city...", key="qj_in").strip().lower()
-            matches = [t for t in QUICK_SEARCH_TARGETS if not qs or qs in t[0].lower() or qs in t[1].lower()]
-            for lbl, top_t, sub_t, _ in matches[:8]:
-                if st.button(lbl, key=f"qj_{lbl}", use_container_width=True):
-                    st.session_state["_pending_nav_top"] = top_t
-                    if top_t == "Analytics" and sub_t:
-                        st.session_state["_pending_nav_sub_analytics"] = sub_t
-                    elif top_t == "Reports" and sub_t:
-                        st.session_state["_pending_nav_sub_reports"] = sub_t
-                    st.rerun()
 
-    active_top = st.radio(
-        "Primary Navigation",
-        TOP_NAV,
-        horizontal=True,
-        key="no_nav_top",
-        label_visibility="collapsed",
-    )
-
-    st.markdown("<hr style='margin:0.45rem 0 0.9rem 0;border:none;border-top:1px solid #DCE2EB;'/>", unsafe_allow_html=True)
-
-    # --- Route cleanly to redesigned modules ---
+    # --- Route cleanly to redesigned modules (Row 3 renders contextual sub-nav where relevant) ---
     if active_top == "Overview":
         render_executive_overview()
         return
@@ -198,14 +210,14 @@ def main() -> None:
         render_business_answers()
         return
     if active_top == "Analytics":
-        sub = st.radio(
-            "Analytics Section",
-            ANALYTICS_SUB,
-            horizontal=True,
-            key="no_nav_sub_analytics",
-            label_visibility="collapsed",
-        )
-        st.write("")
+        with st.container(key="no_row_sub_nav"):
+            sub = st.radio(
+                "Analytics Section",
+                ANALYTICS_SUB,
+                horizontal=True,
+                key="no_nav_sub_analytics",
+                label_visibility="collapsed",
+            )
         if sub == "Financial Intelligence":
             render_financial_intelligence()
         elif sub == "City Intelligence":
@@ -229,14 +241,14 @@ def main() -> None:
         render_ask_nightowl()
         return
     if active_top == "Reports":
-        sub_r = st.radio(
-            "Reports Section",
-            REPORTS_SUB,
-            horizontal=True,
-            key="no_nav_sub_reports",
-            label_visibility="collapsed",
-        )
-        st.write("")
+        with st.container(key="no_row_sub_nav"):
+            sub_r = st.radio(
+                "Reports Section",
+                REPORTS_SUB,
+                horizontal=True,
+                key="no_nav_sub_reports",
+                label_visibility="collapsed",
+            )
         render_reports_hub(sub_r)
 
 

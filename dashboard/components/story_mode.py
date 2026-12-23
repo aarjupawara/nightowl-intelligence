@@ -65,10 +65,13 @@ def render_story_mode() -> None:
         st.markdown(f"<div class='no-answer-big'>−₹6.32 L operating loss (−₹{abs(nd.loc['Night','contribution_per_order_inr']):.2f}/order)</div>", unsafe_allow_html=True)
         wn = wf_df[wf_df["day_night_label"] == "Night"].sort_values("step_order").reset_index(drop=True)
         nr_idx = int(wn[wn["line_item"].str.contains("Net Revenue", case=False, na=False)].index[0])
-        wn = wn.iloc[nr_idx:]
-        fig = go.Figure(go.Waterfall(orientation="v", measure=wn["measure"].tolist(), x=wn["line_item"].str.replace("Official Net Revenue", "Net Revenue").tolist(), y=wn["amount_inr"].tolist(), increasing={"marker": {"color": MINT}}, decreasing={"marker": {"color": ROSE}}, totals={"marker": {"color": LAVENDER}}))
-        style_figure(fig, yaxis_title="INR", height=320, showlegend=False)
-        st.plotly_chart(fig, use_container_width=True)
+        wn = wn.iloc[nr_idx:].copy()
+        wf_measures = wn["measure"].tolist()
+        wf_measures[0] = "absolute"
+        fig = go.Figure(go.Waterfall(orientation="v", measure=wf_measures, x=wn["line_item"].str.replace("Official Net Revenue", "Net Revenue").tolist(), y=wn["amount_inr"].tolist(), text=[f"₹{v/1e5:+.2f}L" for v in wn["amount_inr"]], textposition="outside", cliponaxis=False, increasing={"marker": {"color": MINT}}, decreasing={"marker": {"color": ROSE}}, totals={"marker": {"color": LAVENDER}}))
+        style_figure(fig, yaxis_title="INR", height=340, showlegend=False)
+        fig.update_yaxes(range=[-1200000, 4100000])
+        st.plotly_chart(fig, width="stretch")
         render_insight_box("Variable contribution is POSITIVE (+₹14.29 L; +₹48.71/ord), but ₹20.61 L fixed store-night costs push it negative.", "It's a fixed-cost density problem — not a negative unit-margin problem.", tone="warn")
     elif idx == 3:
         st.markdown("## 4. Whether Free Delivery Is Effective (ITT · 42k Users)")
@@ -93,10 +96,11 @@ def render_story_mode() -> None:
         st.markdown("<div class='no-answer-big'>GUR & HYD drive 83.8% of net losses</div>", unsafe_allow_html=True)
         cn = city_df[city_df["day_night_label"] == "Night"].sort_values("operating_contribution_inr")
         fig = px.bar(cn, x="operating_contribution_inr", y="city", orientation="h", color="city", color_discrete_map=CITY_COLORS, text="contribution_per_order_inr")
-        fig.update_traces(texttemplate="₹%{text:.2f}/ord", textposition="outside")
+        fig.update_traces(texttemplate="₹%{text:.2f}/ord", textposition="outside", cliponaxis=False)
         fig.add_vline(x=0, line_dash="dash", line_color="#64748B")
-        style_figure(fig, xaxis_title="Operating Contrib (INR)", height=310, showlegend=False)
-        st.plotly_chart(fig, use_container_width=True)
+        style_figure(fig, xaxis_title="Operating Contrib (INR)", height=320, showlegend=False)
+        fig.update_xaxes(range=[-390000, 35000])
+        st.plotly_chart(fig, width="stretch")
         render_insight_box("Bengaluru needs +361 orders (+1.61/sn) & Mumbai +1,759 (+7.85/sn); Gurugram (+5,566) & Hyderabad (+5,315) need avoidable-cost review.", tone="warn")
     elif idx == 6:
         st.markdown("## 7. What the 4-Week Forecast Suggests")

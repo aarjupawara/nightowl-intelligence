@@ -169,23 +169,30 @@ def render_financial_intelligence() -> None:
         wf_label = "Day" if band == "Day" else "Night"
         wf = wf_src[wf_src["day_night_label"] == wf_label].sort_values("step_order").reset_index(drop=True)
         nr_idx = int(wf[wf["line_item"].str.contains("Net Revenue", case=False, na=False)].index[0])
-        wf = wf.iloc[nr_idx:]
+        wf = wf.iloc[nr_idx:].copy()
+        wf_measures = wf["measure"].tolist()
+        wf_measures[0] = "absolute"
         fig_wf = go.Figure(
             go.Waterfall(
                 orientation="v",
-                measure=wf["measure"].tolist(),
+                measure=wf_measures,
                 x=wf["line_item"].str.replace("Official Net Revenue", "Net Revenue").tolist(),
                 y=wf["amount_inr"].tolist(),
                 text=[f"₹{v/1e5:+.2f}L" for v in wf["amount_inr"]],
                 textposition="outside",
+                cliponaxis=False,
                 connector={"line": {"color": "#CBD5E1"}},
                 increasing={"marker": {"color": MINT}},
                 decreasing={"marker": {"color": ROSE}},
                 totals={"marker": {"color": LAVENDER}},
             )
         )
-        style_figure(fig_wf, title=f"Official {wf_label} Bridge: Net Revenue → Operating Contrib", yaxis_title="INR", height=320, showlegend=False)
-        st.plotly_chart(fig_wf, use_container_width=True)
+        style_figure(fig_wf, title=f"Official {wf_label} Bridge: Net Revenue → Operating Contrib", yaxis_title="INR", height=345, showlegend=False)
+        if wf_label == "Night":
+            fig_wf.update_yaxes(range=[-1200000, 4100000])
+        else:
+            fig_wf.update_yaxes(range=[0, 23500000])
+        st.plotly_chart(fig_wf, width="stretch")
 
     with col_r:
         ch = data["unit_economics_city_hour"]
@@ -230,9 +237,11 @@ def render_financial_intelligence() -> None:
             text="orders_gap_per_night_to_be",
         )
         fig_be.add_hline(y=0, line_dash="dash", line_color="#64748B")
-        fig_be.update_traces(texttemplate="%{text:.1f}", textposition="outside")
-        style_figure(fig_be, title="Orders / Night Gap to Break-Even (< 0 = Profitable)", xaxis_title="Night-Enabled Store", yaxis_title="Orders / Night Gap", height=330)
-        st.plotly_chart(fig_be, use_container_width=True)
+        fig_be.update_traces(texttemplate="%{text:.1f}", textposition="outside", cliponaxis=False)
+        style_figure(fig_be, title="Orders / Night Gap to Break-Even (< 0 = Profitable)", xaxis_title="Night-Enabled Store", yaxis_title="Orders / Night Gap", height=360)
+        fig_be.update_xaxes(tickangle=-40)
+        fig_be.update_yaxes(range=[-4, float(be_f["orders_gap_per_night_to_be"].max()) * 1.18 if not be_f.empty else 32])
+        st.plotly_chart(fig_be, width="stretch")
 
     render_insight_box(
         "SBEN01 in Bengaluru is already profitable (+₹637 across 56 nights). Gurugram and Hyderabad stores sit ~23–25 orders/store-night below break-even.",

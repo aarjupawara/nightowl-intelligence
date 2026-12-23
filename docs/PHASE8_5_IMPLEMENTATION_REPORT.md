@@ -26,8 +26,14 @@
 
 ## N–V. Table Reduction, Verification & Limitations
 - **Visible clutter tables reduced:** **`20 → 0`** (all exact numerical tables preserved behind expandable *View underlying data* + CSV downloads!).
-- **Analytical correctness untouched:** Zero changes to official SQL, warehouse, cleaning, experiment math, forecast math, or AI backend (`46/46` M5 filter parity, `49/49` dev, `32/32` held-out, `35/40` challenge first-pass, `8/8` green CI baseline).
-- **Honest UI inspection note:** Verified via `AppTest` (all 7 top-nav tabs + 4 Analytics + 4 Reports sub-tabs + all legacy routes). Pixel-level desktop/mobile browser inspection should be completed locally by the participant (commands below) and on the live Streamlit Cloud URL.
+- **Analytical correctness untouched:** Zero changes to official SQL, warehouse, cleaning, experiment math, forecast math, or AI backend (`46/46` M5 filter parity, `49/49` dev, `32/32` held-out, `35/40` challenge first-pass).
+- **Live Browser Header, Navigation & Layout Correction (Completed):** Audited actual rendered DOM & screenshots in Chromium across `1920×1080`, `1440×900`, `1366×768`, `768×1024`, and `390×844` (details in [UI_UX_VERIFICATION_REPORT.md](UI_UX_VERIFICATION_REPORT.md) and `AJ-023` in [AI_JUDGMENT.md](AI_JUDGMENT.md)):
+  - Eliminated the `21.6px` `stHeader` overlap (`+38.6px` positive clearance below slim `44px` white utility bar).
+  - Removed all React Aria circular radio indicators across Row 2 SaaS underline tabs, Row 3 segmented sub-navs, and filter radios (also fixed `Time Window` widget label pill bleed).
+  - Restored Row 1 badges (`Public Aggregate Mode · Zero API Key`, `Zippto v1.1 · IST`) alongside `NO` logo, title, subtitle & `Quick Jump`.
+  - Fixed real Waterfall rendering bug (`measure="absolute"` on sliced `Official Net Revenue` across Overview, Financial Intelligence & Story Mode).
+  - Moved horizontal Plotly legends above plot areas globally in `chart_theme.py` (eliminated legend vs. x-axis title/tick collision on Store Break-Even chart), fixed left-clipped city bar labels, and made multiselect chips legible/wrapping.
+- **Remaining:** Manual browser zoom spot-check (`80% / 100% / 125%`) and public Streamlit Community Cloud URL connection (`https://share.streamlit.io`).
 
 ## Z. Local Preview Instructions for Participant
 ```powershell

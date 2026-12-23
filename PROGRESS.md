@@ -13,7 +13,7 @@
 | **Phase 6** | Hybrid AI Copilot `Ask NightOwl` (Bonus 3), 26 tools, BM25 RAG, Security, 49-case Eval, M5 combined filters, 9/9 live pages | **Completed (`694176e`, CI Green)** | See `docs/PHASE6_IMPLEMENTATION_REPORT.md` |
 | **Phase 7** | Final Submission Engineering: M5 hour-band cube (`14/14` parity), 32-q unseen AI eval, Exec UI polish, `CFO_MEMO.pdf` (1p), `ANALYSIS_REPORT.pdf` (9p), Walkthrough | **Completed (`54c9060`, CI Green)** | See `docs/PHASE7_IMPLEMENTATION_REPORT.md` |
 | **Phase 8** | Independent 6-expert red-team review, `46/46` expanded M5 filter parity, `Decimal` Q06 & `7/7` simulator edges, `query_normalizer.py` (`32/32` held-out, `35/40` NEW challenge set), Judge Q&A Bank & Code Map | **Completed (`1e2af74`, CI Green)** | See `docs/PHASE8_IMPLEMENTATION_REPORT.md` |
-| **Phase 8.5** | Complete Light Pastel SaaS UI/UX Redesign: horizontal top nav, Bonus Insights page, Reports Hub, 3-level disclosure (`20 → 0` clutter tables), native Plotly drill-down | **Completed (participant visual preview & public URL pending)** | See `docs/PHASE8_5_IMPLEMENTATION_REPORT.md` |
+| **Phase 8.5** | Complete Light Pastel SaaS UI/UX Redesign + Extension (City Intelligence, Comparison Workspace, Story Mode, Metric Dictionary) + **Live Browser-Verified 3-Row SaaS Header, Radio-Free Nav & Waterfall/Chart Fixes** (`20 → 0` clutter tables) | **Completed (`dfd693e` CI Green + Header/Nav fix; public URL pending)** | See `docs/PHASE8_5_IMPLEMENTATION_REPORT.md` & `docs/UI_UX_VERIFICATION_REPORT.md` | |
 
 ## Phase 0 Task Checklist
 

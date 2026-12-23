@@ -25,7 +25,8 @@ def base_layout(
     margin: dict[str, int] | None = None,
     showlegend: bool = True,
 ) -> dict[str, Any]:
-    """Return clean light pastel Plotly layout dict."""
+    """Return clean light pastel Plotly layout dict with non-overlapping top legends."""
+    top_margin = 68 if (title and showlegend) else (48 if (title or showlegend) else 24)
     return {
         "template": "plotly_white",
         "paper_bgcolor": BG_CARD,
@@ -33,12 +34,15 @@ def base_layout(
         "font": {"color": TEXT_PRIMARY, "family": FONT_FAMILY, "size": 12},
         "colorway": PASTEL_SEQUENCE,
         "height": height,
-        "margin": margin or {"l": 46, "r": 24, "t": 46 if title else 24, "b": 44},
+        "margin": margin or {"l": 48, "r": 24, "t": top_margin, "b": 48},
         "title": {
             "text": title or "",
-            "font": {"size": 14, "color": TEXT_PRIMARY, "family": FONT_FAMILY},
-            "x": 0.01,
+            "font": {"size": 13.5, "color": TEXT_PRIMARY, "family": FONT_FAMILY},
+            "x": 0.0,
             "xanchor": "left",
+            "y": 0.96,
+            "yanchor": "top",
+            "yref": "container",
         } if title else None,
         "xaxis": {
             "title": xaxis_title,
@@ -47,6 +51,7 @@ def base_layout(
             "tickfont": {"color": TEXT_SECONDARY, "size": 11},
             "title_font": {"color": TEXT_SECONDARY, "size": 11},
             "zeroline": False,
+            "automargin": True,
         },
         "yaxis": {
             "title": yaxis_title,
@@ -56,6 +61,7 @@ def base_layout(
             "title_font": {"color": TEXT_SECONDARY, "size": 11},
             "zerolinecolor": "#94A3B8",
             "zerolinewidth": 1,
+            "automargin": True,
         },
         "hoverlabel": {
             "bgcolor": "#263247",
@@ -64,9 +70,13 @@ def base_layout(
         },
         "legend": {
             "orientation": "h",
-            "y": -0.22,
+            "title_text": "",
+            "y": 1.02,
+            "yanchor": "bottom",
             "x": 0.0,
+            "xanchor": "left",
             "font": {"size": 11, "color": TEXT_SECONDARY},
+            "bgcolor": "rgba(255,255,255,0)",
         },
         "showlegend": showlegend,
     }

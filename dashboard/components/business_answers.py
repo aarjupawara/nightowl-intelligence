@@ -49,9 +49,10 @@ def _render_question_chart(qid: str) -> None:
         df = pd.read_csv(OUT / "unit_economics_by_city.csv")
         g = df.groupby("city", as_index=False)["net_gmv_inr"].sum().sort_values("net_gmv_inr")
         fig = px.bar(g, x="net_gmv_inr", y="city", orientation="h", color="city", color_discrete_map=CITY_COLORS, text="net_gmv_inr")
-        fig.update_traces(texttemplate="₹%{text:,.0f}", textposition="outside")
-        style_figure(fig, title="Post-Launch Net GMV by City (INR)", height=250, showlegend=False)
-        st.plotly_chart(fig, use_container_width=True)
+        fig.update_traces(texttemplate="₹%{text:,.0f}", textposition="outside", cliponaxis=False)
+        style_figure(fig, title="Post-Launch Net GMV by City (INR)", height=260, showlegend=False)
+        fig.update_xaxes(range=[0, float(g["net_gmv_inr"].max()) * 1.24])
+        st.plotly_chart(fig, width="stretch")
     elif qid == "Q03":
         wk = pd.read_csv(OUT / "weekly_business_trends.csv")
         wn = wk[(wk["is_post_launch_ist"] == True) & (wk["day_night_label"] == "Night")].sort_values("week_num")  # noqa: E712
@@ -88,10 +89,11 @@ def _render_question_chart(qid: str) -> None:
         cn = pd.read_csv(OUT / "unit_economics_by_city.csv")
         cn = cn[cn["day_night_label"] == "Night"].sort_values("contribution_per_order_inr")
         fig = px.bar(cn, x="contribution_per_order_inr", y="city", orientation="h", color="city", color_discrete_map=CITY_COLORS, text="contribution_per_order_inr")
-        fig.update_traces(texttemplate="₹%{text:,.2f}/ord", textposition="outside")
+        fig.update_traces(texttemplate="₹%{text:,.2f}/ord", textposition="outside", cliponaxis=False)
         fig.add_vline(x=0, line_dash="dash", line_color="#64748B")
-        style_figure(fig, title="Night Contribution per Order by City (INR)", height=250, showlegend=False)
-        st.plotly_chart(fig, use_container_width=True)
+        style_figure(fig, title="Night Contribution per Order by City (INR)", height=260, showlegend=False)
+        fig.update_xaxes(range=[-76, 10])
+        st.plotly_chart(fig, width="stretch")
     elif qid == "Q08":
         ret = pd.read_csv(OUT / "customer_retention.csv")
         a = ret[ret["slice_type"] == "ALL"].iloc[0]

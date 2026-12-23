@@ -14,18 +14,18 @@ HOUR_BANDS = [
     "late_evening_22_23",
 ]
 HOUR_BAND_LABELS = {
-    "night_00_03": "00–03 Night (₹58)",
-    "early_morning_04_05": "04–05 Early (₹42)",
-    "morning_06_11": "06–11 Morning (₹34)",
-    "afternoon_12_17": "12–17 Afternoon (₹34)",
-    "evening_18_21": "18–21 Evening (₹34)",
-    "late_evening_22_23": "22–23 Late Eve (₹42)",
+    "night_00_03": "00–03 Night",
+    "early_morning_04_05": "04–05 Early",
+    "morning_06_11": "06–11 Morn.",
+    "afternoon_12_17": "12–17 Aftn.",
+    "evening_18_21": "18–21 Eve.",
+    "late_evening_22_23": "22–23 Late",
 }
 
 
 def render_city_band_filters(key_prefix: str) -> tuple[list[str], str]:
     """Render compact City & Day/Night filter bar with Reset button."""
-    c1, c2, c3 = st.columns([3, 2, 1])
+    c1, c2, c3 = st.columns([3, 2, 1], vertical_alignment="bottom")
     with c1:
         sel_cities = st.multiselect(
             "Cities",
@@ -43,8 +43,7 @@ def render_city_band_filters(key_prefix: str) -> tuple[list[str], str]:
             help="Night = 00:00–04:00 IST. Day = 04:00–24:00 IST.",
         )
     with c3:
-        st.write("")
-        if st.button("Reset", key=f"{key_prefix}_reset", use_container_width=True):
+        if st.button("Reset", key=f"{key_prefix}_reset", width="stretch"):
             st.session_state[f"{key_prefix}_cities"] = CITIES
             st.session_state[f"{key_prefix}_band"] = "Both"
             st.rerun()
@@ -53,7 +52,7 @@ def render_city_band_filters(key_prefix: str) -> tuple[list[str], str]:
 
 def render_full_m5_filters(key_prefix: str) -> tuple[list[str], str, list[str], tuple[int, int], list[str]]:
     """Render combined M5 filters (City, Time Window, Hour Band, Week 9–16, Experiment Group) with Reset."""
-    c1, c2, c3, c4 = st.columns([2.5, 1.8, 2.2, 0.8])
+    c1, c2, c3, c4 = st.columns([3.25, 1.55, 1.85, 0.75], vertical_alignment="bottom")
     with c1:
         sel_cities = st.multiselect(
             "Cities",
@@ -77,8 +76,7 @@ def render_full_m5_filters(key_prefix: str) -> tuple[list[str], str, list[str], 
             help="When filtered to a single arm, shared fixed store-night costs are excluded (use variable contribution for causal comparisons).",
         )
     with c4:
-        st.write("")
-        if st.button("Reset", key=f"{key_prefix}_reset", use_container_width=True):
+        if st.button("Reset", key=f"{key_prefix}_reset", width="stretch"):
             st.session_state[f"{key_prefix}_cities"] = CITIES
             st.session_state[f"{key_prefix}_band"] = "Both"
             st.session_state[f"{key_prefix}_hbands"] = HOUR_BANDS
@@ -86,7 +84,7 @@ def render_full_m5_filters(key_prefix: str) -> tuple[list[str], str, list[str], 
             st.session_state[f"{key_prefix}_groups"] = ["free_delivery", "control"]
             st.rerun()
 
-    d1, d2 = st.columns([3.5, 2.5])
+    d1, d2 = st.columns([3.7, 2.3], vertical_alignment="bottom")
     with d1:
         sel_hbands = st.multiselect(
             "Hour Bands (IST placement hour)",
@@ -94,7 +92,7 @@ def render_full_m5_filters(key_prefix: str) -> tuple[list[str], str, list[str], 
             default=st.session_state.get(f"{key_prefix}_hbands", HOUR_BANDS),
             format_func=lambda x: HOUR_BAND_LABELS.get(x, x),
             key=f"{key_prefix}_hbands",
-            help="Full 6-band IST placement hour filter (Night = night_00_03).",
+            help="Full 6-band IST placement hour filter (Night = night_00_03; ₹58/₹42/₹34 rider cost bands).",
         )
     with d2:
         sel_weeks = st.slider(

@@ -170,15 +170,18 @@ def render_executive_overview() -> None:
         )
         wn = wf_df[wf_df["day_night_label"] == "Night"].sort_values("step_order").reset_index(drop=True)
         nr_idx = int(wn[wn["line_item"].str.contains("Net Revenue", case=False, na=False)].index[0])
-        wn = wn.iloc[nr_idx:]
+        wn = wn.iloc[nr_idx:].copy()
+        wf_measures = wn["measure"].tolist()
+        wf_measures[0] = "absolute"
         fig_wf = go.Figure(
             go.Waterfall(
                 orientation="v",
-                measure=wn["measure"].tolist(),
+                measure=wf_measures,
                 x=wn["line_item"].str.replace("Official Net Revenue", "Net Revenue").tolist(),
                 y=wn["amount_inr"].tolist(),
                 text=[f"₹{v/1e5:+.2f}L" for v in wn["amount_inr"]],
                 textposition="outside",
+                cliponaxis=False,
                 connector={"line": {"color": "#CBD5E1", "width": 1}},
                 increasing={"marker": {"color": MINT}},
                 decreasing={"marker": {"color": ROSE}},
@@ -186,8 +189,9 @@ def render_executive_overview() -> None:
                 hovertemplate="<b>%{x}</b><br>INR %{y:,.2f}<extra></extra>",
             )
         )
-        style_figure(fig_wf, xaxis_title="", yaxis_title="INR", height=320, showlegend=False)
-        st.plotly_chart(fig_wf, use_container_width=True)
+        style_figure(fig_wf, xaxis_title="", yaxis_title="INR", height=340, showlegend=False)
+        fig_wf.update_yaxes(range=[-1200000, 4100000])
+        st.plotly_chart(fig_wf, width="stretch")
         render_insight_box(
             f"Night generates +₹{night_vc/1e5:.2f} L variable contribution (+₹48.71/ord), but ₹{night_fc/1e5:.2f} L fixed store-night costs push it to −₹{abs(night_op)/1e5:.2f} L.",
             "Night delivery is a fixed-cost density problem — not a negative unit-margin business.",
@@ -213,13 +217,14 @@ def render_executive_overview() -> None:
                 marker_color=[ROSE if v < -150000 else (PEACH if v < -50000 else MINT) for v in cn["operating_contribution_inr"]],
                 text=[f"₹{v/1e5:.2f}L  (₹{cpo:,.2f}/ord)" for v, cpo in zip(cn["operating_contribution_inr"], cn["contribution_per_order_inr"])],
                 textposition="outside",
+                cliponaxis=False,
                 hovertemplate="<b>%{y} (Night)</b><br>Operating Contrib: ₹%{x:,.2f}<extra></extra>",
             )
         )
         fig_city.add_vline(x=0, line_dash="dash", line_color="#64748B")
-        style_figure(fig_city, xaxis_title="Operating Contribution (INR, incl. ₹5.15L fixed/city)", yaxis_title="", height=320, showlegend=False)
-        fig_city.update_xaxes(range=[-360000, 35000])
-        ev = st.plotly_chart(fig_city, use_container_width=True, on_select="rerun", selection_mode="points", key="ov_city_chart")
+        style_figure(fig_city, xaxis_title="Operating Contribution (INR, incl. ₹5.15L fixed/city)", yaxis_title="", height=340, showlegend=False)
+        fig_city.update_xaxes(range=[-465000, 40000])
+        ev = st.plotly_chart(fig_city, width="stretch", on_select="rerun", selection_mode="points", key="ov_city_chart")
         sel_city = None
         if ev and ev.get("selection", {}).get("points"):
             sel_city = ev["selection"]["points"][0].get("y")
