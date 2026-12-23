@@ -1,0 +1,11 @@
+requirement_id,max_pts,internal_mock_est,deduction_reason,confidence,recommended_correction
+M1_DATA_QUALITY,12,11.5,-0.5: Refund duplicate ambiguity (no event ID) properly documented but unprovable from source.,High,None (correctly disclosed)
+M2_UNIT_ECONOMICS,18,17.5,-0.5: Corporate overhead/refund recovery absent from source; handled cleanly via separate sensitivity.,High,None (official formula locked)
+M3_12_SQL_ANSWERS,20,20.0,0.0: All 12 reproducible SQL files pass independent Pandas (0.0 diff) & DuckDB re-execution.,High,None
+M4_EXPERIMENT_ANALYSIS,20,19.0,-1.0: Shared-rider SUTVA unmeasurable without dispatch/queue logs; Holm p=0.0814 properly disclosed.,High,Instrument telemetry in pilot
+M5_DASHBOARD,12,10.0,-2.0: Public Streamlit Community Cloud URL not yet connected by user (local AppTest & 46/46 parity PASS).,High,Connect repo at share.streamlit.io (P0!)
+M6_CFO_MEMO,10,9.5,-0.5: Clean 1-page A4 vector PDF; INR text used instead of glyph due to Helvetica font limit.,High,None (zero tofu boxes)
+M7_AI_JUDGMENT,8,8.0,0.0: 22 genuine chronological catches & fixes logged (no fabricated errors).,High,Keep concise in 20-min demo
+BONUS_DAYTIME_B1,N/A,VERIFIED,Honest ITT non-significance framing; observational vs causal clearly split.,High,None
+BONUS_FORECAST_B2,N/A,VERIFIED,Honest 56-day history caveat; empirical P10/P90 bands not overclaimed as 95% PIs.,High,None
+BONUS_COPILOT_B3,N/A,STRONG,Deterministic mode only (no LLM key); unseen 40-q challenge first-pass 87.5% (5 lexical misses).,High,Optional LLM router if key approved

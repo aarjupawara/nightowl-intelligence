@@ -1,9 +1,15 @@
 {
   "product": "NightOwl Intelligence V7.0",
-  "phase": "Phase 7 Release Candidate",
+  "phase": "Phase 8 Release Candidate",
   "repo_url": "https://github.com/aarjupawara/nightowl-intelligence",
   "branch": "main",
   "public_dashboard_url": "PENDING_USER_CONNECTION_AT_SHARE_STREAMLIT_IO",
+  "judge_question_bank": "docs/JUDGE_QUESTION_BANK.md",
+  "code_walkthrough_map": "docs/CODE_WALKTHROUGH_MAP.md",
+  "submission_checklist": "docs/FINAL_SUBMISSION_CHECKLIST.md",
+  "ai_challenge_first_pass": "outputs/ai_challenge_evaluation_summary.json",
+  "expanded_filter_verification": "outputs/expanded_filter_verification.csv",
+  "final_release_validation": "outputs/final_release_validation.json",
   "cfo_memo_pdf": {
     "path": "docs/CFO_MEMO.pdf",
     "pages": 1,

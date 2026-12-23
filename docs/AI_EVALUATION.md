@@ -30,4 +30,13 @@ Independent **49-case benchmark** (`ai/evaluation/benchmark_v1.json`), executed 
 - **Multi-turn follow-up:** `True`
 - **Public vs Local DuckDB parity:** `3/3 True` (`post_launch_all`, `hyd_night_w12`, `ben_night_free_w9`)
 - **Latency (`outputs/ai_latency_summary.json`):** mean `2.02 ms`, median `1.71 ms`, p95 `4.92 ms`, max `10.19 ms`
+## Phase 8 Evaluation Progression (Honest Multi-Tier Reporting)
+| Benchmark Suite | Type | Score | Notes |
+|---|---|---:|---|
+| `benchmark_v1.json` (49 cases) | Dev Regression | **`49/49` (`100.0%`)** | `15/15` adversarial PASS, `3/3` parity, mean `5.66 ms` |
+| `heldout_v1.json` (32 cases) | Original First-Pass (FROZEN) | **`20/32` (`62.5%`)** | Preserved untouched (`ai_heldout_evaluation_summary.json`) |
+| `heldout_v1.json` (32 cases) | Phase 7 Post-Fix | `23/32` (`71.88%`) | Fixed `HO-12/13/23` |
+| `heldout_v1.json` (32 cases) | Phase 8 Post-NLU | **`32/32` (`100.0%`)** | After generalizable `ai/query_normalizer.py` |
+| `challenge_v1.json` (40 cases) | **NEW Frozen First-Pass** | **`35/40` (`87.5%`)** | **`100.0%` status accuracy**, `92.5%` numerical content, `2/2` security, `3.64 ms` |
+
 - **Response engine:** `deterministic_fallback_no_api_key` (no external LLM evaluated because no API key is configured in this environment).

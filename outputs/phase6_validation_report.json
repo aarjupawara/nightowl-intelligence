@@ -1,7 +1,7 @@
 {
-  "runtime_seconds": 0.55,
-  "peak_rss_mb": 110.25,
-  "ram_avail_gb": 0.76,
+  "runtime_seconds": 0.73,
+  "peak_rss_mb": 110.02,
+  "ram_avail_gb": 0.75,
   "all_official_12_passed": true,
   "all_adversarial_15_passed": true,
   "followup_passed": true,

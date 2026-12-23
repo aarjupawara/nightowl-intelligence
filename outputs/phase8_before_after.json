@@ -1,0 +1,20 @@
+{
+  "comparison": "Phase 7 Baseline vs Phase 8 Final",
+  "note": "Internal mock scores are critical self-estimates (NOT official competition awards). Held-out first-pass and challenge first-pass remain frozen honestly.",
+  "metrics": {
+    "internal_mock_mandatory_estimate_100": {
+      "phase7": 93.5,
+      "phase8": 95.5,
+      "delta": 2.0,
+      "note": "No full 100 claimed: -2.0 pending public URL, -1.0 SUTVA, -0.5 refund event ID, -0.5 overhead, -0.5 Helvetica INR."
+    },
+    "ai_dev_49_benchmark_pct": {"phase7": 100.0, "phase8": 100.0, "delta": 0.0},
+    "ai_heldout_32_first_pass_pct": {"phase7": 62.5, "phase8": 62.5, "delta": 0.0, "note": "Frozen original first-pass"},
+    "ai_heldout_32_regression_pct": {"phase7": 71.88, "phase8": 100.0, "delta": 28.12},
+    "ai_new_challenge_40_first_pass_pct": {"phase7": null, "phase8": 87.5, "status_accuracy_pct": 100.0, "numerical_content_accuracy_pct": 92.5},
+    "expanded_m5_filter_parity": {"phase7": "14/14", "phase8": "46/46"},
+    "simulator_edge_tests": {"phase7": "untested_combined", "phase8": "7/7 PASS"},
+    "independent_decimal_night_q06": {"phase7": "PASS", "phase8": "EXACT_PASS"},
+    "public_deployment_status": {"phase7": "PENDING_USER_CONNECTION", "phase8": "PENDING_USER_CONNECTION"}
+  }
+}

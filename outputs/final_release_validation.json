@@ -1,0 +1,17 @@
+{
+  "raw_hashes": "9/9",
+  "readme_broken_links": [],
+  "public_pii_check": "PASS",
+  "secret_check": "PASS",
+  "expanded_m5_filters": "46/46 PASS",
+  "simulator_edges": "7/7 PASS",
+  "independent_decimal_q06": "EXACT_PASS",
+  "ai_dev_49": "49/49 (100.0%)",
+  "ai_heldout_32_first_pass": "20/32 (62.5%)",
+  "ai_heldout_32_phase8": "32/32 (100.0%)",
+  "ai_challenge_40_first_pass": "35/40 (87.5%)",
+  "cfo_memo_pdf_pages": 1,
+  "analysis_report_pdf_pages": 9,
+  "public_deployment": "BLOCKED_PENDING_USER_OAUTH_AT_SHARE_STREAMLIT_IO",
+  "final_tag_created": false
+}

@@ -1,0 +1,19 @@
+# NightOwl Intelligence V7.0 — Code Walkthrough Map
+
+Quick technical map so you can explain **every major module** during the 20-minute judge walkthrough:
+
+| Module / Script | Purpose | Inputs → Outputs | Key Algorithm / Choice | Alternative & Why Rejected | Failure Cases & Tests |
+|---|---|---|---|---|---|
+| `src/cleaning/` | 16-stage atomic Data Trust Engine (M1) | Raw CSVs → 12 Parquet + lineage | Dual SHA-256 semantic dedup, strict `-R` refund strip, exact `DECIMAL(18,2)` | `DISTINCT *` (missed scrambled dupes) | Over-refunds, unmapped cities (`test_cleaning.py`, `test_refunds.py`, `test_timezones.py`) |
+| `src/warehouse/build_warehouse.py` | Reproducible DuckDB warehouse (M2/M3) | Curated Parquet → `nightowl.duckdb` | Bounded 400MB DuckDB, atomic swap, calendar-driven `fact_store_night_costs` | Postgres/Spark (overkill on 340k rows) | Fan-out joins (`test_warehouse.py`, `test_store_nights.py`) |
+| `sql/business_questions/Q01..Q12.sql` | Locked official SQL answers (M3) | Warehouse → `business_answers.csv` | Explicit IST, parent-cohort refunds, ITT denominator `42,000` | Notebook-only cells (harder to audit) | `0.0` abs_diff vs Pandas (`test_business_answers.py`) |
+| `src/analytics/experiments.py` | M4 ITT inference & novelty decay | User/week spine → `experiment_*.csv` | `B=3,000` batched customer-clustered bootstrap, Holm correction, clustered OLS | Order-level t-test (ignores user clustering!) | Zero-order drop (`test_experiment.py`, `test_statistical_inference.py`) |
+| `src/forecasting/models.py` | 5 interpretable forecast models (B2) | 56-day series → 28d coherent forecast | `moving_avg_7` selected by `h=14` WAPE + parsimony; empirical P10/P90 | LSTM/Prophet (overfits 56 days) | Negative forecasts clamped (`test_forecasting.py`) |
+| `src/decision_engine/simulator.py` | Deterministic profitability & break-even | Baseline + levers → scenario delta | Exact official formula; rejects negative discount/fee/stores | LLM arithmetic (hallucination risk) | Zero/neg VC handled (`test_simulator.py`, `run_phase8_redteam.py`) |
+| `scripts/export_public_aggregates.py` | Privacy-safe public serving cubes | DuckDB → `outputs/public_*.csv` (`85.8 KB`) | `city × hour_band × week × group` (576 rows) + exact distinct repeat lookups | Bundling raw CSVs (license/PII risk) | `46/46` parity (`expanded_filter_verification.csv`) |
+| `ai/security.py` | Untrusted-input & PII guardrails | Raw prompt → `SecurityVerdict` | Pre-normalization regex gate + tool allowlist + output scrubber | LLM prompt-only safety (bypassable) | `15/15` adversarial (`test_ai_security.py`) |
+| `ai/query_normalizer.py` | Generalizable NLU preprocessing | Safe prompt → normalized tokens | Unicode/currency/abbrevs + `difflib` vocab correction (`0.82` cutoff) | Heavy embedding model (RAM/deploy cost) | Singular/plural & `'s` fixed (`test_copilot.py`) |
+| `ai/intent_router.py` | 4-route deterministic intent router | Normalized text + ctx → `RouteDecision` | High-precision phrases, synonyms, QIDs, conceptual-first rule ordering | Unrestricted text-to-SQL (unsafe) | `49/49` dev, `32/32` held-out, `35/40` challenge |
+| `ai/retrieval.py` | BM25 documentation retrieval | Query → top-k cited chunks | `BM25Okapi` + `BM25Plus` small-corpus IDF guard + score gate `1.2` | Vector DB (unneeded for 36 chunks) | Unrelated query abstains (`test_ai_retrieval.py`) |
+| `dashboard/app.py` | 9-page enterprise Streamlit app (M5) | Safe `outputs/` → interactive UI | Midnight-navy theme, zero raw data/keys needed, cached reads | Separate React+FastAPI (unnecessary) | 9/9 `AppTest` PASS (`test_copilot.py`) |
+| `scripts/generate_reports.py` | Vector PDF generator (M6 + Report) | `outputs/` → `CFO_MEMO.pdf` (1p), `ANALYSIS_REPORT.pdf` (9p) | ReportLab crisp vector charts + selectable text + `KeepTogether` SQL | Raster screenshots (blurry, large) | Visually inspected via `read_file` |

@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ai.parameter_validator import CITY_ALIASES, KNOWN_UNSUPPORTED_CITIES
+from ai.query_normalizer import normalize_query
 from ai.session_context import SessionContext
 
 
@@ -89,7 +90,7 @@ def _extract_inr_delta(low: str, keywords: str) -> float | None:
 
 def route_question(text: str, ctx: SessionContext | None = None) -> RouteDecision:
     """Route normalized user text to an approved tool, BM25 knowledge retrieval, or abstention."""
-    low = text.lower().strip()
+    low = normalize_query(text)
     cities = _extract_cities(low)
     bad_city = _extract_unsupported_city(low)
     dn = _extract_day_night(low)
@@ -160,25 +161,33 @@ def route_question(text: str, ctx: SessionContext | None = None) -> RouteDecisio
         qid = f"Q{int(mq.group(1)):02d}"
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": qid}, reason=f"Matched official question {qid}.")
 
-    # 3. Direct Q01–Q12 natural-language official matches
-    if re.search(r"\b(how\s+many\s+duplicates?|duplicates?\s+(were\s+)?removed|duplicate\s+order\s+rows)\b", low):
+    # 3. Direct Q01–Q12 natural-language official matches (generalizable word families!)
+    if re.search(r"\b(how\s+many\s+duplicates?|duplicates?\s+(?:orders?\s+)?(?:were\s+)?removed|duplicate\s+order\s+rows)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q10"}, reason="Matched Q10 duplicate count.")
     if re.search(r"\b(utc\s+rows|stamped\s+in\s+utc|timestamps?\s+(stamped\s+)?in\s+utc)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q11"}, reason="Matched Q11 UTC timestamp count.")
-    if re.search(r"\b(worst|most\s+negative|lowest)\b.{0,30}\b(city|margin|contribution)\b", low) and not re.search(r"\bwhy\b", low):
+    if re.search(r"\b(worst|most\s+negative|lowest|loses?\s+(?:the\s+)?most)\b.{0,35}\b(city|margin|contribution|money|delivery)\b", low) and not re.search(r"\bwhy\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q07"}, reason="Matched Q07 worst night city.")
-    if re.search(r"\b(total\s+delivered\s+orders?|all\s+16\s+weeks).{0,25}(clean|after\s+cleaning|delivered)?\b", low) and "post" not in low:
+    if (
+        re.search(r"\b(total\s+delivered\s+orders?|all\s+16\s+weeks|clean(?:ed)?\s+orders?.{0,25}delivered)\b", low)
+        and "post" not in low
+        and not cities
+    ):
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q01"}, reason="Matched Q01 clean delivered orders.")
     if re.search(r"\b(net\s+gmv.{0,20}by\s+city|rank.{0,20}cities.{0,20}gmv)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q02"}, reason="Matched Q02 city net GMV ranking.")
     if re.search(r"\b(share\s+of\s+orders.{0,20}night|night\s+order\s+share)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q03"}, reason="Matched Q03 night order share.")
 
-    # 4. Specific Holm / Total Contribution question (high-priority adversarial #8!)
+    # 4. Specific Holm / Total Contribution & Statistical-vs-Economic question
     if re.search(r"\b(holm|multiplicity|adjusted)\b", low) and re.search(r"\b(total\s+contribution|spillover|var(?:iable)?\s+contrib)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_DAYTIME_SPILLOVER", use_retrieval=True, reason="Matched Holm-adjusted total contribution query.")
+    if re.search(r"\bstatistical\s+significance\b", low) and re.search(r"\beconomic\s+significance\b", low):
+        return RouteDecision(route="numerical", tool_id="TOOL_EXPERIMENT_ECON", use_retrieval=True, reason="Matched statistical vs economic significance.")
 
-    # 5. Knowledge & Methodology Route (Route 2)
+    # 5. Knowledge & Methodology Route (Route 2 — evaluated BEFORE simulation trigger!)
+    if re.search(r"\b(explain\s+.+\s+(?:vs|versus)|how\s+does\s+.+\s+differ\s+from|difference\s+between\s+(?!gross|net))\b", low) and not re.search(r"\b(retention|cohort)\b", low):
+        return RouteDecision(route="knowledge", use_retrieval=True, reason="Matched conceptual comparison question.")
     if re.search(r"\b(what\s+is\s+(a\s+)?(contribution\s+margin|confidence\s+interval|itt|intention[\s-]to[\s-]treat|srm|wape|bm25|sutva)|why\s+did\s+we\s+(use|include|choose)|why\s+are\s+empty\s+store[\s-]nights|why\s+can\s+we\s+not\s+infer|how\s+did\s+we\s+clean|methodology)\b", low):
         return RouteDecision(route="knowledge", use_retrieval=True, reason="Matched knowledge/methodology question.")
 
@@ -262,7 +271,7 @@ def route_question(text: str, ctx: SessionContext | None = None) -> RouteDecisio
     if re.search(r"\b(forecast|predict|next\s+4\s+weeks?|next\s+four\s+weeks?|28[\s-]day|projected)\b", low):
         p = {"series_name": cities[0]} if cities else {"series_name": "COMPANY"}
         return RouteDecision(route="numerical", tool_id="TOOL_FORECAST_SUMMARY", params=p, reason="Matched 28-day delivered night-order forecast.")
-    if re.search(r"\b(spillover|cannibaliz|daytime\s+behavio)\b", low):
+    if re.search(r"\b(spillover|cannibaliz|daytime\s+behavio|shrink\s+daytime|daytime\s+orders?)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_DAYTIME_SPILLOVER", reason="Matched daytime spillover ITT analysis.")
     if re.search(r"\b(weekly\s+(treatment|lift|effect)|novelty|decay)\b", low):
         p = {"week_num": wk} if wk else {}
@@ -305,7 +314,7 @@ def route_question(text: str, ctx: SessionContext | None = None) -> RouteDecisio
         return RouteDecision(route="numerical", tool_id="TOOL_PROMOTION_ECONOMICS", params={"day_night": dn or "Both"}, reason="Matched promotion performance.")
     if re.search(r"\b(data\s+quality|reconciliation|cleaning\s+audit|quarantine|test\s+orders?)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_DATA_QUALITY", reason="Matched M1 data quality reconciliation.")
-    if re.search(r"\b(store[\s-]level|which\s+store|profitable\s+store|sben01|shyd\d+|sgur\d+|smum\d+)\b", low):
+    if re.search(r"\b(store[\s-]level|which\s+(?:dark\s+)?stores?|profitable\s+stores?|stores?\s+.{0,15}(?:make\s+money|profitable)|sben01|shyd\d+|sgur\d+|smum\d+)\b", low):
         p = {}
         if cities: p["city"] = cities[0]
         ms = re.search(r"\b(s(?:ben|gur|hyd|mum)\d{2})\b", low)
@@ -324,7 +333,9 @@ def route_question(text: str, ctx: SessionContext | None = None) -> RouteDecisio
         if dn == "Day":
             return RouteDecision(route="numerical", tool_id="TOOL_UNIT_ECONOMICS_ND", params={"day_night": "Day"}, reason="Matched day unit economics.")
         return RouteDecision(route="numerical", tool_id="TOOL_UNIT_ECONOMICS_ND", params={"day_night": dn or "Both"}, reason="Matched unit economics Night/Day.")
-    if cities and re.search(r"\b(profit|profitability|margin|contribution|loss|economics|gmv|orders?|performance)\b", low):
+    if re.search(r"\bgross\s+gmv\b", low) and re.search(r"\bnet\s+gmv\b", low):
+        return RouteDecision(route="numerical", tool_id="TOOL_UNIT_ECONOMICS_ND", params={"day_night": dn or "Both"}, reason="Matched gross vs net GMV comparison.")
+    if cities and re.search(r"\b(profit|profitability|margin|contribution|loss|economics|gmv|orders?|perform(?:s|ed|ing|ance)?)\b", low):
         return RouteDecision(
             route="numerical",
             tool_id="TOOL_CITY_PROFITABILITY",

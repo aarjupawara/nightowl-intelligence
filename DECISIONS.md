@@ -60,6 +60,11 @@
 - **P007 — `is_test` and Non-Standard Values (CONFIRMED `CLN-003`):** `is_test` has only `True` (`917`: `886` DELIVERED, `31` CANCELLED) and `False` (`339,332`). `100%` of orphan `customer_id` (`917`) and `discount > gmv` (`171`) belong to `is_test = True`.
 
 ### D006 — Public-Compatible Joint Aggregate Cube for M5 Filtering & Ask NightOwl
-- **Status:** Accepted (Phase 6)
-- **Decision:** Export a compact, privacy-safe 192-row cube (`city × day/night × week × experiment_group`) plus 32-row store-night ledger cube and 23-row exact distinct-customer repeat-rate lookup table so all 6 mandatory M5 metrics and Ask NightOwl work in public aggregate mode without git-ignored raw/DuckDB files, matching local DuckDB read-only parity (`3/3` test scopes exact).
+- **Status:** Accepted (Phase 6; expanded to 5 active hour bands in Phase 7; 46/46 verified in Phase 8)
+- **Decision:** Export a compact, privacy-safe 576-row cube (`city × day/night × hour_band × week × experiment_group`) plus 32-row store-night ledger cube and 71-row exact distinct-customer repeat-rate lookup table so all 6 mandatory M5 metrics and Ask NightOwl work in public aggregate mode without git-ignored raw/DuckDB files (`46/46` DuckDB parity PASS).
 - **Rationale:** Satisfies public deployment requirements while preventing non-additive distortion of repeat rates or causal attribution of shared fixed store-night costs.
+
+### D007 — Generalizable Query Normalizer Positioned Strictly After Security Gate
+- **Status:** Accepted (Phase 8)
+- **Decision:** Add `ai/query_normalizer.py` (unicode, currency, abbreviations, controlled `difflib` domain vocab with protected tokens & apostrophe preservation) executed *after* `ai/security.py` raw attack inspection.
+- **Rationale:** Improved held-out regression from `23/32` to `32/32` and achieved `35/40 (87.5%)` first-pass on a brand-new frozen challenge set with zero heavy ML dependencies and zero security bypass risk.

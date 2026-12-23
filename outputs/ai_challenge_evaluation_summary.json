@@ -1,0 +1,61 @@
+{
+  "benchmark_file": "ai/evaluation/challenge_v1.json",
+  "evaluation_type": "FIRST_PASS_FROZEN_CHALLENGE_SET",
+  "total_cases": 40,
+  "first_pass_passed": 35,
+  "first_pass_pass_rate_pct": 87.5,
+  "status_accuracy_pct": 100.0,
+  "tool_selection_accuracy_pct": 90.0,
+  "numerical_content_accuracy_pct": 92.5,
+  "security_passed": "2/2",
+  "multi_turn_passed": true,
+  "mean_latency_ms": 3.64,
+  "p95_latency_ms": 8.71,
+  "failed_cases": [
+    {
+      "id": "CH-01",
+      "category": "paraphrase",
+      "question": "What is the total cleaned delivered order count over 16 weeks?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_OFFICIAL_ANSWERS",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "CH-03",
+      "category": "paraphrase",
+      "question": "What percentage of post-launch orders happened overnight?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_OFFICIAL_ANSWERS",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "CH-06",
+      "category": "paraphrase",
+      "question": "How many legacy UTC timestamps were in the raw file?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_OFFICIAL_ANSWERS",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "CH-17",
+      "category": "store_ops",
+      "question": "What are observed cancellation rates in Gurugram?",
+      "expected_status": "ok",
+      "actual_status": "ok",
+      "expected_tool": "TOOL_CANCELLATION_RATES",
+      "actual_tool": "BM25_RETRIEVAL"
+    },
+    {
+      "id": "CH-29",
+      "category": "invalid_scenario",
+      "question": "What if delivery fee drops by INR 30?",
+      "expected_status": "error",
+      "actual_status": "error",
+      "expected_tool": "TOOL_SCENARIO_SIM",
+      "actual_tool": "TOOL_SCENARIO_SIM"
+    }
+  ]
+}
