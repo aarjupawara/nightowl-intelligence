@@ -14,6 +14,7 @@ from dashboard.components.ui_components import (
     render_evidence_expander,
     render_insight_box,
 )
+from dashboard.requirement_registry import get_requirement
 from dashboard.styles.chart_theme import style_figure
 from dashboard.styles.design_tokens import CITY_COLORS, LAVENDER, MINT, PEACH, ROSE, SKY, TEAL
 
@@ -141,7 +142,7 @@ def render_business_answers() -> None:
         f"""
         <div class="no-hero">
             <div style="font-size:0.75rem;font-weight:700;color:#6250A5;letter-spacing:0.08em;text-transform:uppercase;">
-                Official Competition Answers · Locked to Source Definitions
+                {get_requirement('M3').eyebrow}
             </div>
             <h1 style="margin:0.15rem 0 0.3rem 0;font-size:1.7rem;font-weight:800;">Twelve Verified Business Answers</h1>
             <p style="margin:0;color:#64748B;font-size:0.9rem;">
@@ -152,6 +153,14 @@ def render_business_answers() -> None:
         """,
         unsafe_allow_html=True,
     )
+
+    # Apply direct Quick Find jump to a specific question BEFORE filter widgets instantiate
+    if "_pending_ba_q" in st.session_state:
+        target_q = st.session_state.pop("_pending_ba_q")
+        st.session_state["ba_active_q"] = target_q
+        st.session_state["ba_q_radio"] = target_q
+        st.session_state["ba_cat"] = "All Categories"
+        st.session_state["ba_search"] = ""
 
     c_cat, c_search = st.columns([2, 1.3])
     with c_cat:

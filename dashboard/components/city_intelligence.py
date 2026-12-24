@@ -17,6 +17,7 @@ from dashboard.components.ui_components import (
     render_kpi_card,
     render_story_header,
 )
+from dashboard.requirement_registry import get_requirement
 from dashboard.styles.chart_theme import style_figure
 from dashboard.styles.design_tokens import CITY_COLORS, LAVENDER, MINT, ROSE, SKY
 
@@ -36,9 +37,9 @@ def render_city_intelligence() -> None:
     recs = json.loads((OUT / "strategic_recommendations.json").read_text(encoding="utf-8"))
 
     render_story_header(
-        "Analytics · City Intelligence Workspace",
+        get_requirement("EXT-CITY").eyebrow,
         "Inspect each city's unit economics, store quadrant, forecast & action plan.",
-        "Drill down from Company → City → Store using verified safe aggregate outputs (no unpowered city-level experiment claims).",
+        "City KPIs support M2 & M5; break-even targets and store strategies are additional intelligence (no unpowered city-level experiment claims).",
     )
 
     sel_city = st.radio(

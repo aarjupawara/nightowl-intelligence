@@ -1,0 +1,141 @@
+"""Phase 8.6 tests: judge-first requirement registry, Quick Find routing, bonus evidence & Ask AI suggestions."""
+
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
+from ai.response_generator import NightOwlCopilot
+from ai.session_context import SessionContext
+from dashboard.app import ANALYTICS_SUB, REPORTS_SUB, TOP_NAV
+from dashboard.components.ask_nightowl import SUGGESTED_CARDS, SUGGESTED_GROUPS
+from dashboard.requirement_registry import (
+    GROUP_TITLES,
+    REQUIREMENT_ENTRIES,
+    get_requirement,
+    search_requirements,
+)
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+APP_PATH = str(REPO_ROOT / "dashboard" / "app.py")
+OVERVIEW_BASELINE_SHA256 = "0A59310B5D7E334FC615E5197B769146D468C210FA2995C2DFC11726439C329C"
+
+
+def test_registry_groups_and_official_points() -> None:
+    assert set(GROUP_TITLES.keys()) == {"A", "B", "C", "D"}
+
+    mandatory = [e for e in REQUIREMENT_ENTRIES if e.group == "A"]
+    assert [e.req_id for e in mandatory] == ["M1", "M2", "M3", "M4", "M5", "M6", "M7"]
+    assert sum(e.points or 0 for e in mandatory) == 100
+
+    questions = [e for e in REQUIREMENT_ENTRIES if e.group == "B"]
+    assert [e.req_id for e in questions] == [f"Q{i:02d}" for i in range(1, 13)]
+    assert all(e.question_id == e.req_id for e in questions)
+
+    bonuses = [e for e in REQUIREMENT_ENTRIES if e.group == "C"]
+    assert [e.req_id for e in bonuses] == ["B1", "B2", "B3"]
+    # Do not invent individual bonus point allocations
+    assert all(e.points is None for e in bonuses)
+
+    extras = [e for e in REQUIREMENT_ENTRIES if e.group == "D"]
+    assert len(extras) >= 10
+    assert all(e.classification == "Additional Intelligence" for e in extras)
+
+    # Unique IDs and valid destinations
+    ids = [e.req_id for e in REQUIREMENT_ENTRIES]
+    assert len(ids) == len(set(ids))
+    for e in REQUIREMENT_ENTRIES:
+        assert e.top_nav in TOP_NAV, f"{e.req_id} invalid top_nav {e.top_nav!r}"
+        if e.top_nav == "Analytics" and e.sub_nav is not None:
+            assert e.sub_nav in ANALYTICS_SUB, f"{e.req_id} invalid analytics sub_nav {e.sub_nav!r}"
+        if e.top_nav == "Reports" and e.sub_nav is not None:
+            assert e.sub_nav in REPORTS_SUB, f"{e.req_id} invalid reports sub_nav {e.sub_nav!r}"
+
+
+def test_quick_find_search_queries() -> None:
+    assert any(e.req_id == "M2" for e in search_requirements("M2")["A"])
+    assert any(e.req_id == "M1" for e in search_requirements("m1")["A"])
+    assert any(e.req_id == "M4" for e in search_requirements("M4")["A"])
+    assert any(e.req_id == "Q06" for e in search_requirements("Q6")["B"])
+    assert any(e.req_id == "Q12" for e in search_requirements("Q12")["B"])
+    assert any(e.req_id == "B2" for e in search_requirements("B2")["C"])
+    fc_res = search_requirements("forecast")
+    assert any(e.req_id == "B2" for e in fc_res["C"])
+    assert any(e.req_id == "EXT-FCBT" for e in fc_res["D"])
+    assert any(e.req_id == "M6" for e in search_requirements("CFO")["A"])
+    m7_res = search_requirements("AI judgment")["A"]
+    assert any(e.req_id == "M7" for e in m7_res)
+    assert get_requirement("M7").top_nav == "Reports"
+    assert get_requirement("M7").sub_nav == "AI Judgment & Evaluation"
+    assert get_requirement("M6").top_nav == "Reports"
+    assert get_requirement("M6").sub_nav == "CFO Memo & Downloads"
+
+
+def test_quick_find_navigation_in_apptest() -> None:
+    at = AppTest.from_file(APP_PATH, default_timeout=25).run()
+    assert not at.exception
+
+    # M7 opens actual AI Judgment evidence, NOT Ask AI
+    at.button(key="qj_M7").click().run(timeout=25)
+    assert not at.exception
+    assert at.session_state["no_nav_top"] == "Reports"
+    assert at.session_state["no_nav_sub_reports"] == "AI Judgment & Evaluation"
+
+    # M6 opens CFO Memo
+    at.button(key="qj_M6").click().run(timeout=25)
+    assert not at.exception
+    assert at.session_state["no_nav_top"] == "Reports"
+    assert at.session_state["no_nav_sub_reports"] == "CFO Memo & Downloads"
+
+    # Q06 jumps directly to Business Answers Q06
+    at.button(key="qj_Q06").click().run(timeout=25)
+    assert not at.exception
+    assert at.session_state["no_nav_top"] == "Business Answers"
+    assert at.session_state["ba_active_q"] == "Q06"
+
+    # Q12 jumps directly to Business Answers Q12 (even after Q06)
+    at.button(key="qj_Q12").click().run(timeout=25)
+    assert not at.exception
+    assert at.session_state["no_nav_top"] == "Business Answers"
+    assert at.session_state["ba_active_q"] == "Q12"
+
+    # B1 / B2 open Bonus Insights without errors
+    at.button(key="qj_B2").click().run(timeout=25)
+    assert not at.exception
+    assert at.session_state["no_nav_top"] == "Bonus Insights"
+
+    # B3 opens Ask AI
+    at.button(key="qj_B3").click().run(timeout=25)
+    assert not at.exception
+    assert at.session_state["no_nav_top"] == "Ask AI"
+
+    # M2 opens Financial Intelligence
+    at.button(key="qj_M2").click().run(timeout=25)
+    assert not at.exception
+    assert at.session_state["no_nav_top"] == "Analytics"
+    assert at.session_state["no_nav_sub_analytics"] == "Financial Intelligence"
+
+    # Additional Intelligence opens Comparison Workspace
+    at.button(key="qj_EXT-CMP").click().run(timeout=25)
+    assert not at.exception
+    assert at.session_state["no_nav_top"] == "Analytics"
+    assert at.session_state["no_nav_sub_analytics"] == "Comparison Workspace"
+
+
+def test_overview_page_strictly_unchanged() -> None:
+    ov_path = REPO_ROOT / "dashboard" / "components" / "executive_overview.py"
+    digest = hashlib.sha256(ov_path.read_bytes()).hexdigest().upper()
+    assert digest == OVERVIEW_BASELINE_SHA256
+
+
+def test_suggested_ai_questions_supported() -> None:
+    assert len(SUGGESTED_GROUPS) == 4
+    assert len(SUGGESTED_CARDS) == sum(len(v) for v in SUGGESTED_GROUPS.values())
+    cp = NightOwlCopilot(mode="public")
+    for q in SUGGESTED_CARDS:
+        resp = cp.answer(q, ctx=SessionContext())
+        assert resp.execution_status == "ok", f"Unsupported suggestion {q!r}: {resp.execution_status}"
+        assert resp.tool_id, f"Missing tool_id for {q!r}"
+        assert resp.answer_summary.strip(), f"Empty answer for {q!r}"

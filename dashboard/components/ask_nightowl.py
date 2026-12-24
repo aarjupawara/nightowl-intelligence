@@ -13,17 +13,37 @@ from ai.query_executor import is_local_warehouse_available
 from ai.response_generator import CopilotResponse, NightOwlCopilot
 from ai.session_context import SessionContext
 from dashboard.components.ui_components import render_badge, render_story_header
+from dashboard.requirement_registry import get_requirement
 from dashboard.styles.chart_theme import style_figure
 from dashboard.styles.design_tokens import LAVENDER, MINT, ROSE, SKY
 
-SUGGESTED_CARDS = [
-    "What is the night contribution per order?",
-    "Which city has the worst night margin?",
-    "What is the free-delivery frequency lift?",
-    "What happens if night orders increase by 20%?",
-    "What is the 28-day night-order forecast?",
-    "Why are empty store-nights included?",
-]
+# Verified suggested questions grouped by analytical purpose (each tested against NightOwlCopilot).
+SUGGESTED_GROUPS: dict[str, list[str]] = {
+    "Mandatory Business Questions": [
+        "What is the night contribution per order?",
+        "Which city has the worst night contribution margin?",
+        "What is the night repeat rate?",
+        "How does night AOV compare with day AOV?",
+    ],
+    "Experiment Analysis": [
+        "What is the free-delivery frequency lift?",
+        "What is the novelty effect?",
+    ],
+    "Decision Intelligence & Forecast": [
+        "Which city is closest to break-even?",
+        "How many additional orders are required to break even?",
+        "What happens if night orders increase by 20%?",
+        "What is the 28-day night-order forecast?",
+    ],
+    "Data Trust & Methodology": [
+        "How were refunds handled?",
+        "How were duplicate orders removed?",
+        "How were zero-order store-nights accounted for?",
+    ],
+}
+
+# Flat list retained for simple reuse / regression checks
+SUGGESTED_CARDS = [q for qs in SUGGESTED_GROUPS.values() for q in qs]
 
 
 def _render_chart(chart_spec: dict | None, rows: list | dict) -> None:
@@ -128,7 +148,7 @@ def render_ask_nightowl() -> None:
     wh_txt = "Local DuckDB Available" if is_local_warehouse_available() else "Public Aggregate Mode"
 
     render_story_header(
-        "Bonus 3 · Hybrid Business Copilot",
+        get_requirement("B3").eyebrow,
         "Ask NightOwl",
         "Ask plain-English questions about unit economics, experiments, forecasts, scenarios, or methodology — zero hallucinated financial numbers.",
     )
@@ -143,11 +163,16 @@ def render_ask_nightowl() -> None:
         user_q = c_in.text_input("Ask a question:", placeholder="e.g., Compare Bengaluru and Hyderabad night profitability...", label_visibility="collapsed")
         submitted = c_btn.form_submit_button("Ask →", use_container_width=True, type="primary")
 
-    st.caption("Quick suggestions:")
-    s_cols = st.columns(3)
-    for i, sq in enumerate(SUGGESTED_CARDS):
-        if s_cols[i % 3].button(sq, key=f"sug_card_{i}", use_container_width=True):
-            st.session_state["no_pending_q"] = sq
+    st.caption("Suggested verified questions by category:")
+    btn_idx = 0
+    for grp_name, qs in SUGGESTED_GROUPS.items():
+        st.markdown(f'<div class="no-qf-group">{grp_name}</div>', unsafe_allow_html=True)
+        n_cols = 2 if len(qs) <= 2 else (3 if len(qs) == 3 else 2)
+        s_cols = st.columns(n_cols)
+        for i, sq in enumerate(qs):
+            if s_cols[i % n_cols].button(sq, key=f"sug_card_{btn_idx}", use_container_width=True):
+                st.session_state["no_pending_q"] = sq
+            btn_idx += 1
 
     _, c_clr = st.columns([5, 1])
     if c_clr.button("Clear Chat", use_container_width=True, key="ask_clear"):

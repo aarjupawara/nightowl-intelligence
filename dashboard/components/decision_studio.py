@@ -69,9 +69,9 @@ def render_decision_studio() -> None:
 
     meta = d["fc_meta"]
     render_story_header(
-        "Decision Studio · Scenario & Strategy Workspace",
+        "Bonus · B2 Forecast Support & Additional Decision Intelligence · Recommendations Support M6",
         "Test profitability levers before committing operational changes.",
-        "Official historical results remain locked. All simulations below are hypothetical models — NOT predicted causal demand elasticities.",
+        "Official historical results remain locked. Break-even, scenarios, sensitivity & store-network models are additional hypothetical analyses — NOT causal elasticities.",
     )
     st.markdown(
         f"{render_badge('28d Forecast Ready', 'ok')}"

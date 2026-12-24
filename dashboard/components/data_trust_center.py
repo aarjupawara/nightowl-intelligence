@@ -18,6 +18,7 @@ from dashboard.components.ui_components import (
     render_kpi_card,
     render_story_header,
 )
+from dashboard.requirement_registry import get_requirement
 from dashboard.styles.chart_theme import style_figure
 from dashboard.styles.design_tokens import AMBER, LAVENDER, MINT, PEACH, ROSE, SKY
 
@@ -62,7 +63,7 @@ def render_data_trust_center() -> None:
     city_df = bundle["city_df"]
 
     render_story_header(
-        "Reports & Evidence · Data Trust Center (M1)",
+        f"{get_requirement('M1').eyebrow} · Data Trust Center",
         "Every raw row is accounted for — 13/13 reconciliation checks pass.",
         f"Mutually exclusive pipeline v{run_sum['pipeline_version']} audit with exact DECIMAL accounting and zero unresolved quarantines.",
     )

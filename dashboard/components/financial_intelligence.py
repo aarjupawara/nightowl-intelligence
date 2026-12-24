@@ -16,6 +16,7 @@ from dashboard.components.ui_components import (
     render_kpi_card,
     render_story_header,
 )
+from dashboard.requirement_registry import get_requirement
 from dashboard.styles.chart_theme import style_figure
 from dashboard.styles.design_tokens import CITY_COLORS, LAVENDER, MINT, PEACH, ROSE, SKY
 from src.analytics.profitability import compute_refund_adjusted_contribution
@@ -51,9 +52,9 @@ def render_financial_intelligence() -> None:
         return
 
     render_story_header(
-        "Analytics · Financial Intelligence (M2)",
+        f"{get_requirement('M2').eyebrow} · Financial Analytics",
         "Where is money earned, and where do fixed costs create losses?",
-        "Filter by City, Time Window, Hour Band, Post-Launch Week, and Experiment Group. All metrics aggregate exactly from the safe public cube.",
+        "Filter by City, Time Window, Hour Band, Post-Launch Week, and Experiment Group. Detailed store-level & promo diagnostics below extend M2.",
     )
 
     with st.container(border=True):

@@ -44,9 +44,9 @@ def render_customer_intelligence() -> None:
     promo_r = data["promotion_retention"]
 
     render_story_header(
-        "Analytics · Customer Intelligence",
+        "Mandatory · M5 & Q08 (Night Repeat Rate) · + Bonus B1 & Additional Segmentation",
         "Are night customers returning — and are they profitable?",
-        "Fixed-window retention includes ONLY customers whose full follow-up window ended on or before 22 Nov 2026.",
+        "Fixed-window retention includes ONLY customers whose full follow-up window ended on or before 22 Nov 2026. Segmentation & promo retention extend M5.",
     )
 
     c1, c2, c3, c4 = st.columns(4)

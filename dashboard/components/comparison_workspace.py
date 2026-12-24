@@ -14,6 +14,7 @@ from dashboard.components.ui_components import (
     render_kpi_card,
     render_story_header,
 )
+from dashboard.requirement_registry import get_requirement
 from dashboard.styles.chart_theme import style_figure
 from dashboard.styles.design_tokens import LAVENDER, MINT, SKY
 
@@ -34,7 +35,7 @@ def render_comparison_workspace() -> None:
     exp = pd.read_csv(OUT / "experiment_results.csv").set_index("outcome_id")
 
     render_story_header(
-        "Analytics · Comparison Workspace",
+        f"{get_requirement('EXT-CMP').eyebrow} · Comparison Workshop",
         "Compare segments side by side — with clear denominators & periods.",
         "Percentage change is automatically suppressed when the reference denominator is zero or negative.",
     )

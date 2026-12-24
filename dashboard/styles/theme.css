@@ -545,6 +545,33 @@ div[data-baseweb="tab-list"] {
   flex-wrap: wrap;
 }
 
+/* Compact Quick Find groups inside header popover */
+.no-qf-group {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--no-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0.55rem 0 0.25rem 0;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--no-border-soft);
+}
+.no-qf-group-first {
+  margin-top: 0.25rem;
+  padding-top: 0.1rem;
+  border-top: none;
+}
+.no-qf-sub {
+  font-size: 0.7rem;
+  color: var(--no-muted);
+  margin: -0.22rem 0 0.35rem 0.15rem;
+  line-height: 1.25;
+}
+div[data-testid="stPopoverBody"] {
+  max-height: 68vh !important;
+  overflow-y: auto !important;
+}
+
 /* Plotly containers never overflow horizontally */
 [data-testid="stPlotlyChart"] {
   max-width: 100% !important;

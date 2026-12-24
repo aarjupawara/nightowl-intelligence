@@ -44,9 +44,9 @@ def render_operational_intelligence() -> None:
     rdel = data["refund_delay_association"]
 
     render_story_header(
-        "Analytics · Operational Intelligence",
+        "Mandatory · M5 — Operational Dashboard · Supports Q05, Q09 & M2 Rider Cost",
         "Night beats Day on SLA % — but Day is 4 minutes faster.",
-        "Always compare actual absolute delivery speed alongside promised SLA compliance.",
+        "Always compare actual absolute delivery speed alongside promised SLA compliance. Delay-refund associations & workload diagnostics extend M5.",
     )
 
     c1, c2, c3, c4 = st.columns(4)

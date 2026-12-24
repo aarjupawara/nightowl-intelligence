@@ -11,6 +11,7 @@ import streamlit as st
 from dashboard.components.data_trust_center import render_data_trust_center
 from dashboard.components.metric_dictionary import render_metric_dictionary_panel
 from dashboard.components.ui_components import render_badge, render_kpi_card
+from dashboard.requirement_registry import get_requirement
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DOCS = REPO_ROOT / "docs"
@@ -51,7 +52,7 @@ def render_reports_hub(sub_section: str = "CFO Memo & Downloads") -> None:
         ev_ho = json.loads((OUT / "ai_heldout_evaluation_summary.json").read_text(encoding="utf-8"))
         ev_ch = json.loads((OUT / "ai_challenge_evaluation_summary.json").read_text(encoding="utf-8"))
 
-        st.markdown("### AI Judgment (M7) & Multi-Tier Evaluation")
+        st.markdown(f"### {get_requirement('M7').eyebrow}")
         c1, c2, c3, c4 = st.columns(4)
         with c1:
             render_kpi_card("Logged AI Catches", "22", "AJ-001..AJ-022 (genuine)", "acc")
@@ -91,7 +92,7 @@ def render_reports_hub(sub_section: str = "CFO Memo & Downloads") -> None:
         f"""
         <div class="no-hero">
             <div style="font-size:0.75rem;font-weight:700;color:#6250A5;letter-spacing:0.08em;text-transform:uppercase;">
-                Executive Deliverables &amp; Audit Artifacts
+                {get_requirement('M6').eyebrow}
             </div>
             <h1 style="margin:0.15rem 0 0.3rem 0;font-size:1.7rem;font-weight:800;">Reports &amp; Evidence Hub</h1>
             <p style="margin:0;color:#64748B;font-size:0.9rem;">

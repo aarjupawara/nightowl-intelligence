@@ -16,6 +16,7 @@ from dashboard.components.ui_components import (
     render_kpi_card,
     render_story_header,
 )
+from dashboard.requirement_registry import get_requirement
 from dashboard.styles.chart_theme import style_figure
 from dashboard.styles.design_tokens import AMBER, LAVENDER, ROSE, SKY, TEAL
 
@@ -56,7 +57,7 @@ def render_experiment_intelligence() -> None:
     conv_r = res.loc["EXP_NIGHT_CONVERSION"]
 
     render_story_header(
-        "Analytics · Experiment Intelligence (M4 · ITT Population = 42,000 Users)",
+        get_requirement("M4").eyebrow,
         "Free delivery increased orders, but destroyed unit margin.",
         "Randomized comparison of 21,098 free_delivery vs. 20,902 control users (including zero-order assigned users).",
     )
