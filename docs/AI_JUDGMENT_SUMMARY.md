@@ -1,13 +1,65 @@
-# M7 AI Judgment & Verification Summary (Judge Walkthrough Pack)
+# M7 — AI Judgment, Human Oversight & Verification Summary
 
-NightOwl Intelligence maintains a genuine, chronological log of **20 real AI-assisted judgments, catches, and fixes** (`AJ-001`–`AJ-020` in [AI_JUDGMENT.md](AI_JUDGMENT.md)). No mistakes were fabricated. Below are the **7 strongest competition examples**:
+> **Note:** This page summarizes how AI assistance was used and independently checked across the project. It is distinct from the **Ask NightOwl** AI copilot inside the application, whose evaluation is summarized in the last section below. The complete chronological audit log (`AJ-001`–`AJ-023`) remains preserved intact in [AI_JUDGMENT.md](AI_JUDGMENT.md).
+
+---
+
+### AI-Assisted Development
+
+AI tools were used to support website development, dashboard design, visual presentation, repository organization, and technical implementation. The development process involved iterative review and refinement to align the application with the business objectives and competition requirements.
+
+### Human Judgment & Verification
+
+The project emphasizes reviewing analytical definitions, validating numerical outputs, evaluating business interpretations, and assessing the suitability of recommendations rather than accepting AI-generated suggestions without verification. Across the project, human oversight guided:
+
+- Understanding the Zippto night-delivery business problem and framing the competition requirements.
+- Defining analytical objectives and checking alignment with source metric definitions and cost rules.
+- Reviewing analytical approaches, causal vs. observational boundaries, and model-selection trade-offs.
+- Evaluating dashboard usability, visual clarity, layout issues, and judge discoverability.
+- Reviewing recommendations, operational caveats, and data limitations before accepting outputs.
+- Requiring independent checks (SQL vs. Pandas, reconciliation assertions, automated tests, and rendered-UI review) before keeping changes.
+
+### Where AI Helped
+
+AI assistance supported practical build and engineering workflows across the repository, particularly:
+
+- **Website development & implementation support** — Streamlit application wiring, interactive controls, and Quick Find navigation.
+- **UI/UX design & layout refinement** — light theme styling, typography hierarchy, responsive spacing, and header/chart readability fixes.
+- **Dashboard presentation & visual organization** — Plotly visualizations, progressive-disclosure expanders, and requirement labeling.
+- **Folder structure & repository organization** — modular Python/SQL/docs layout, dependency separation, and CI workflow setup.
+- **Technical troubleshooting & implementation suggestions** — debugging environment, regex, serialization, and state-sync issues.
+
+AI tools also assisted with drafting analytical scripts, SQL queries, automated tests, copilot routing components, and documentation drafts. Every accepted analytical number, query, or recommendation was subjected to explicit verification rather than treated as self-validating.
+
+### Where AI Was Wrong
+
+Real mistakes, regressions, and misleading proposals caught during verification (no errors fabricated):
 
 | ID | Category | Original AI Proposal / Issue | Independent Verification | Real Correction & Impact |
 |---|---|---|---|---|
-| **AJ-006** | CI / Engineering | `pip freeze` pinned Windows-only `pywinpty==3.1.2` in `requirements.txt`. | Checked live GitHub Actions Ubuntu build log (`dfab09c`). | Split cross-platform `requirements.txt`, `requirements-dev.txt`, and `requirements-lock-win.txt` → 5 consecutive green CI runs. |
-| **AJ-007** | Forensic Data | Initial refund join matched exact `order_id` (`0 / 10,128` linked). | Inspected ID format masks by status in raw data. | Discovered terminal `-R` suffix; strict regex strip linked `10,005 / 10,005` (100%) deduped refunds (`0` over-refunds). |
-| **AJ-008** | Boundary Audit | Initial store-night grid used `MAX(ist_date)` across all rows (`2026-11-23`), inflating ledger to 912 nights. | Audited all `36` rows on `2026-11-23`. | Proved all 36 were trailing `REFUNDED` events (`0` delivered); true ledger = `896` store-nights (`INR 2,060,800`). |
-| **AJ-013** | Independent Math | Verified SQL `Q01`–`Q12` warehouse answers. | Separate Pandas/NumPy script reading curated Parquet directly + raw regex scan for `Q11`. | `12/12` PASS with `abs_diff = 0.0` on every official answer; fixed-cost allocation diff = `0.00`. |
-| **AJ-014** | Analytical Guardrail | Night on-time % (`80.31%`) looked higher than Day (`66.58%`). | Checked `promised_minutes` & absolute thresholds (`≤10m/≤15m/≤20m`). | Caught 15m vs 10m promise confounder: Day is faster at *every* absolute threshold (median `9m` vs `13m`). |
-| **AJ-017** | Statistical Nuance | Nominal 95% bootstrap CI `[-13.87, -1.20]` disagreed with Holm `p = 0.0814` on total contribution. | Recomputed raw Welch `p = 0.0204` vs 5-outcome Holm family correction. | Reported raw & adjusted results transparently without cherry-picking significance. |
-| **AJ-019** | AI Safety & Eval | Initial Ask NightOwl crashed on `-₹15` discount and missed `"described as profitable"` + plural `"phone numbers"` + `fact_\w*` SQL regex. | Ran 49-case benchmark & `pytest` adversarial suite. | Added `ValueError` handler in `query_executor.py` and tightened regexes in `security.py` → `49/49` eval & `15/15` security tests PASS. |
+| **AJ-006** | CI / Packaging | `pip freeze` pinned Windows-only `pywinpty==3.1.2` in `requirements.txt`. | Inspected live GitHub Actions Ubuntu build log. | Split cross-platform `requirements.txt`, `requirements-dev.txt`, and `requirements-lock-win.txt` → green Ubuntu CI. |
+| **AJ-007** | Data Linkage | Initial refund join matched exact `order_id` (`0 / 10,128` linked). | Inspected raw `order_id` format masks by status. | Discovered terminal `-R` suffix; strict regex strip linked `10,005 / 10,005` (100%) deduped refunds (`0` over-refunds). |
+| **AJ-008** | Boundary Audit | Initial store-night grid used `MAX(ist_date)` across all rows (`2026-11-23`), inflating ledger to `912` nights. | Audited all `36` rows on `2026-11-23`. | Proved all `36` were trailing `REFUNDED` events (`0` delivered); true ledger = `896` store-nights (`INR 2,060,800`). |
+| **AJ-014** | Analytical Guardrail | Night on-time % (`80.31%`) initially appeared to outperform Day (`66.58%`). | Checked `promised_minutes` and absolute thresholds (`≤10m/≤15m/≤20m`). | Caught `15m` vs `10m` SLA promise confounder: Day is faster at every common threshold (median `9.0m` vs `13.0m`). |
+| **AJ-017** | Statistical Nuance | Nominal 95% bootstrap CI `[-13.87, -1.20]` disagreed with Holm-adjusted `p = 0.0814` on total contribution. | Recomputed raw Welch `p = 0.0204` vs 5-outcome Holm correction. | Reported both raw and Holm-adjusted results transparently instead of cherry-picking significance. |
+| **AJ-019** | Copilot Safety | Initial copilot crashed on `-₹15` discount and missed `"described as profitable"`, plural `"phone numbers"`, and `fact_\w*` SQL regex. | Ran 49-case benchmark and adversarial `pytest` suite. | Added `ValueError` handling and tightened guardrails → `49/49` dev eval and `15/15` security tests PASS. |
+| **AJ-022** | NLU Regression | Query normalizer rewrote singular `"order"` → `"orders"` and split `"CEO's"`, breaking prior passing cases. | Re-ran dev regression and unseen challenge benchmarks. | Fixed singular vocabulary and apostrophe handling while keeping frozen baselines honest. |
+| **AJ-023** | Rendered UI & Chart | Automated `AppTest` missed header overlap, radio-circle styling, and a waterfall chart plotting `+INR 33.37L` downward. | Live rendered-browser DOM & screenshot audit across desktop/tablet/mobile viewports. | Fixed header clearance, scoped radio CSS, and forced `measures[0]="absolute"` on the financial bridge. |
+
+### Verification & Reliability
+
+- **Reconciliation & Data Trust (`M1`):** `13/13` SQL reconciliation assertions PASS, zero unresolved quarantined rows, `100%` refund parent linkage, exact `DECIMAL(18,2)` accounting, and idempotent pipeline runs.
+- **Independent Business-Answer Validation (`M3`):** All `12/12` official SQL answers (`Q01`–`Q12`) independently recomputed in Pandas/NumPy reading curated Parquet directly (`AJ-013`, `abs_diff = 0.0` on every answer).
+- **Statistical & Forecast Rigor (`M4` / `B2`):** Customer-clustered bootstrap, SRM and covariate-balance checks, Holm multiplicity adjustment, and expanding-window chronological backtesting (favoring parsimonious `moving_avg_7` over overfitting).
+- **Automated Testing & CI:** Cross-platform `pytest` suite covering cleaning, timezones, refunds, warehouse contracts, unit economics, experiment inference, forecasting, simulator, AI security, retrieval, and UI navigation (92 tests passing).
+
+### Ask NightOwl — AI Copilot Evaluation
+
+*(This section evaluates the **in-app AI assistant**, separate from AI tools used during project development above.)*
+
+- **Grounded Architecture:** Deterministic hybrid pipeline using **26 allowlisted analytical tools** (`outputs/ai_tool_catalog.json`), **36 BM25 lexical documentation chunks** (`ai/knowledge_base/chunks.json`), and strict security guardrails — zero arbitrary SQL execution and zero hallucinated financial numbers.
+- **Multi-Tier Evaluation (Metrics Shown Above):**
+  - **Dev regression (49 cases):** `49/49` (`100%`), including `15/15` adversarial security cases.
+  - **Held-out first-pass (32 cases):** `20/32` (`62.5%`), frozen honest baseline (`outputs/ai_heldout_evaluation_summary.json`).
+  - **Challenge first-pass (40 cases):** `35/40` (`87.5%`), with `100%` execution-status accuracy (`outputs/ai_challenge_evaluation_summary.json`).
+- **Limitations & Safeguards:** Operates deterministically without requiring an external API key; abstains on unsupported/out-of-scope questions; uses lexical BM25 (not dense vector embeddings); exposes exact `tool_id`, `sql_ref`, evidence sources, and limitations on every answer.
