@@ -187,6 +187,18 @@ def render_experiment_intelligence() -> None:
         "**Business conclusion:** Free delivery increased nighttime ordering by **14.86%**, but night variable contribution per assigned customer decreased by **30.96%** (Holm p = 1.10e-47, significant). "
         "Combined Day+Night contribution per assigned customer fell **−2.01%** (raw p = 0.0204), which does **not** meet the 5% significance threshold after Holm adjustment across 5 spillover tests (**p = 0.0814**)."
     )
+    w_first_lift = float(wk.iloc[0]["orders_rel_lift_pct"])
+    w_last_lift = float(wk.iloc[-1]["orders_rel_lift_pct"])
+    st.markdown(
+        f"""### Suggested Action
+
+- **Replace blanket free delivery:** Night orders per assigned customer increased by **{float(ord_r['rel_lift_pct']):.2f}%**, but night variable contribution per assigned customer decreased by **{abs(float(vc_r['rel_lift_pct'])):.2f}%**. Evaluate targeted delivery offers instead of providing free delivery to every eligible customer.
+- **Prioritize financial sustainability:** Evaluate promotions using contribution per customer alongside order growth, rather than measuring success through order volume alone.
+- **Review long-term effectiveness:** Weekly order lift declined from **{w_first_lift:.2f}%** to **{w_last_lift:.2f}%**, suggesting that the initial promotional benefit weakened over time.
+- **Test before expanding:** Evaluate alternative delivery fees, minimum basket requirements and targeted promotions through controlled experiments before implementing them across all cities.
+
+*Statistical caution:* The combined Day+Night contribution decline (**{float(tot_vc_r['rel_lift_pct']):.2f}%**, **₹{float(tot_vc_r['abs_diff']):.2f}/user**) should be interpreted cautiously because its Holm-adjusted p-value of **{float(tot_vc_r['p_value_holm_family']):.4f}** does not meet the 5% significance threshold (whereas the night-only variable contribution decline of **{float(vc_r['rel_lift_pct']):.2f}%** is statistically significant at Holm p = {float(vc_r['p_value_holm_family']):.2e}). Alternative promotional strategies have not yet been tested in this dataset."""
+    )
 
     with st.expander("View Calculation & Statistical Evidence"):
         comp_all = data["compliance"][data["compliance"]["slice_type"] == "overall"].set_index("experiment_group")
@@ -212,7 +224,6 @@ for fam, idxs in results_df.groupby("family").groups.items():
     results_df.loc[idxs, "p_value_holm_family"] = adj""",
             language="python",
         )
-        st.dataframe(data["results"], use_container_width=True, hide_index=True)
         st.download_button(
             "Download complete ITT statistical results (CSV)",
             data=data["results"].to_csv(index=False).encode("utf-8"),
@@ -274,7 +285,6 @@ req_lift_pure = fee_waiver_break_even_lift(vc_ord_c, pure_waiver_trt_vc)""",
             "- Metric: `AVG(pre_launch_orders)` and `AVG(post_day_orders)` per user in each cohort."
         )
         st.dataframe(econ, use_container_width=True, hide_index=True)
-        st.dataframe(data["obs_spill"], use_container_width=True, hide_index=True)
         st.download_button(
             "Download economic break-even table (CSV)",
             data=econ.to_csv(index=False).encode("utf-8"),
