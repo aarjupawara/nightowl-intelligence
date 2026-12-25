@@ -126,6 +126,12 @@ def _render_question_chart(qid: str) -> None:
         st.plotly_chart(fig, use_container_width=True)
 
 
+def _set_active_question(target_q: str) -> None:
+    """Callback-safe state update keeping Business Answers selection & radio synced."""
+    st.session_state["ba_active_q"] = target_q
+    st.session_state["ba_q_radio"] = target_q
+
+
 def render_business_answers() -> None:
     ba_path = OUT / "business_answers.csv"
     ver_path = OUT / "business_answer_verification.csv"
@@ -160,46 +166,47 @@ def render_business_answers() -> None:
         st.session_state["ba_active_q"] = target_q
         st.session_state["ba_q_radio"] = target_q
         st.session_state["ba_cat"] = "All Categories"
-        st.session_state["ba_search"] = ""
 
-    c_cat, c_search = st.columns([2, 1.3])
-    with c_cat:
-        sel_cat = st.selectbox("Category", ["All Categories"] + list(CATEGORIES.keys()), key="ba_cat")
-    with c_search:
-        q_search = st.text_input("Search questions", placeholder="e.g., refund, UTC, lift, city...", key="ba_search").strip().lower()
+    sel_cat = st.selectbox("Category", ["All Categories"] + list(CATEGORIES.keys()), key="ba_cat")
 
     if sel_cat == "All Categories":
         q_pool = [f"Q{i:02d}" for i in range(1, 13)]
     else:
         q_pool = CATEGORIES[sel_cat]
-    if q_search:
-        q_pool = [
-            qid for qid in q_pool
-            if q_search in str(by_id.loc[qid, "official_question"]).lower()
-            or q_search in str(by_id.loc[qid, "answer"]).lower()
-            or q_search in qid.lower()
-        ]
-    if not q_pool:
-        st.info("No official questions match your search. Clear search or choose All Categories.")
-        return
 
     if st.session_state.get("ba_active_q") not in q_pool:
         st.session_state["ba_active_q"] = q_pool[0]
+    if st.session_state.get("ba_q_radio") not in q_pool:
+        st.session_state["ba_q_radio"] = st.session_state["ba_active_q"]
 
-    sel_q = st.radio("Jump to question", q_pool, horizontal=True, index=q_pool.index(st.session_state["ba_active_q"]), key="ba_q_radio")
+    sel_q = st.radio("Jump to question", q_pool, horizontal=True, key="ba_q_radio")
     st.session_state["ba_active_q"] = sel_q
 
-    # Prev / Next navigation
+    # Callback-safe Prev / Next navigation with strict non-circular boundaries
     idx = q_pool.index(sel_q)
-    nav_l, _, nav_r = st.columns([1, 4, 1])
+    nav_l, _, nav_r = st.columns([1.2, 3.6, 1.2])
     with nav_l:
-        if idx > 0 and st.button(f"← {q_pool[idx-1]}", key="ba_prev"):
-            st.session_state["ba_active_q"] = q_pool[idx - 1]
-            st.rerun()
+        if idx > 0:
+            st.button(
+                f"← {q_pool[idx-1]}",
+                key="ba_prev",
+                on_click=_set_active_question,
+                args=(q_pool[idx - 1],),
+                use_container_width=True,
+            )
+        else:
+            st.button("← Previous", key="ba_prev", disabled=True, use_container_width=True)
     with nav_r:
-        if idx < len(q_pool) - 1 and st.button(f"{q_pool[idx+1]} →", key="ba_next"):
-            st.session_state["ba_active_q"] = q_pool[idx + 1]
-            st.rerun()
+        if idx < len(q_pool) - 1:
+            st.button(
+                f"{q_pool[idx+1]} →",
+                key="ba_next",
+                on_click=_set_active_question,
+                args=(q_pool[idx + 1],),
+                use_container_width=True,
+            )
+        else:
+            st.button("Next →", key="ba_next", disabled=True, use_container_width=True)
 
     row = by_id.loc[sel_q]
     what, why, action = QUESTION_INSIGHTS.get(sel_q, ("Verified directly from official SQL.", "", ""))
@@ -219,12 +226,8 @@ def render_business_answers() -> None:
     _render_question_chart(sel_q)
     render_insight_box(what, why, action, tone="neutral")
 
-    # Related-question & deep-dive links (Task 15)
+    # Related-question & deep-dive links (Q03–Q06 related buttons removed per user request)
     rel_map = {
-        "Q03": ("Compare night demand to profitability (Q06) →", "Q06"),
-        "Q04": ("See how basket size impacts contribution (Q06) →", "Q06"),
-        "Q05": ("Inspect refund rates alongside delivery (Q09) →", "Q09"),
-        "Q06": ("Which city has the worst night margin? (Q07) →", "Q07"),
         "Q07": ("Open City Intelligence Workspace →", "CITY"),
         "Q08": ("Explore Customer Retention Cohorts →", "CUST"),
         "Q12": ("Open Experiment Intelligence Lab →", "EXP"),

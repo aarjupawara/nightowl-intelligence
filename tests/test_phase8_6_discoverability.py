@@ -154,3 +154,101 @@ def test_suggested_ai_questions_supported() -> None:
         assert resp.execution_status == "ok", f"Unsupported suggestion {q!r}: {resp.execution_status}"
         assert resp.tool_id, f"Missing tool_id for {q!r}"
         assert resp.answer_summary.strip(), f"Empty answer for {q!r}"
+
+
+def test_financial_reset_dynamic_insights_and_expander_removed() -> None:
+    from dashboard.components.filters import CITIES, HOUR_BANDS
+
+    at = AppTest.from_file(APP_PATH, default_timeout=25).run()
+    assert not at.exception
+
+    # Open Financial Intelligence
+    at.button(key="qj_M2").click().run(timeout=25)
+    assert not at.exception
+    assert at.session_state["no_nav_top"] == "Analytics"
+    assert at.session_state["no_nav_sub_analytics"] == "Financial Intelligence"
+
+    # Removed expander must not appear; underlying artifacts still exist
+    assert all("View store break-even & promotion tables" not in ex.label for ex in at.expander)
+    assert (REPO_ROOT / "outputs" / "store_break_even.csv").exists()
+    assert (REPO_ROOT / "outputs" / "promotion_performance.csv").exists()
+
+    # Narrow all 5 filters
+    at.multiselect(key="fin_cities").set_value(["Bengaluru"]).run(timeout=25)
+    at.radio(key="fin_band").set_value("Night").run(timeout=25)
+    at.multiselect(key="fin_groups").set_value(["control"]).run(timeout=25)
+    at.multiselect(key="fin_hbands").set_value(["night_00_03"]).run(timeout=25)
+    at.slider(key="fin_weeks").set_value((10, 12)).run(timeout=25)
+    assert not at.exception
+    assert "What Changed?" in " ".join(m.value for m in at.markdown)
+
+    # Reset twice repeatedly with zero exceptions and full default restoration
+    for _ in range(2):
+        at.button(key="fin_reset").click().run(timeout=25)
+        assert not at.exception
+        assert sorted(at.session_state["fin_cities"]) == sorted(CITIES)
+        assert at.session_state["fin_band"] == "Both"
+        assert sorted(at.session_state["fin_groups"]) == ["control", "free_delivery"]
+        assert sorted(at.session_state["fin_hbands"]) == sorted(HOUR_BANDS)
+        assert tuple(at.session_state["fin_weeks"]) == (9, 16)
+
+    # Empty cities and zero-order hour band handled safely
+    at.multiselect(key="fin_cities").set_value([]).run(timeout=25)
+    assert not at.exception
+    assert any("No data is available for the selected filters" in w.value for w in at.warning)
+
+    at.button(key="fin_reset").click().run(timeout=25)
+    at.multiselect(key="fin_hbands").set_value(["early_morning_04_05"]).run(timeout=25)
+    assert not at.exception
+    assert any("No data is available for the selected filters" in w.value for w in at.warning)
+
+
+def test_business_answers_search_removed_rel_buttons_and_prev_next() -> None:
+    at = AppTest.from_file(APP_PATH, default_timeout=25).run()
+    assert not at.exception
+    at.radio(key="no_nav_top").set_value("Business Answers").run(timeout=25)
+    assert not at.exception
+
+    # Search input removed
+    assert all(ti.key != "ba_search" for ti in at.text_input)
+
+    # Q01 boundary: Previous disabled, Next -> Q02
+    assert at.session_state["ba_q_radio"] == "Q01"
+    assert at.button(key="ba_prev").disabled is True
+    at.button(key="ba_next").click().run(timeout=25)
+    assert not at.exception
+    assert at.session_state["ba_q_radio"] == "Q02"
+    assert at.session_state["ba_active_q"] == "Q02"
+
+    # Q03–Q06 related buttons removed; Prev/Next navigate reliably
+    for qid in ("Q03", "Q04", "Q05", "Q06"):
+        at.radio(key="ba_q_radio").set_value(qid).run(timeout=25)
+        assert not at.exception
+        assert all(b.key != f"ba_rel_{qid}" for b in at.button), f"ba_rel_{qid} should be removed"
+
+    # Verify Q03 Prev->Q02, Next->Q03, Next->Q04
+    at.button(key="qj_Q03").click().run(timeout=25)
+    assert at.session_state["ba_q_radio"] == "Q03"
+    at.button(key="ba_prev").click().run(timeout=25)
+    assert at.session_state["ba_q_radio"] == "Q02"
+    at.button(key="ba_next").click().run(timeout=25)
+    assert at.session_state["ba_q_radio"] == "Q03"
+    at.button(key="ba_next").click().run(timeout=25)
+    assert at.session_state["ba_q_radio"] == "Q04"
+
+    # Verify Q06 Prev->Q05, Next->Q06, Next->Q07 (and Q07 related button still exists)
+    at.button(key="qj_Q06").click().run(timeout=25)
+    at.button(key="ba_prev").click().run(timeout=25)
+    assert at.session_state["ba_q_radio"] == "Q05"
+    at.button(key="ba_next").click().run(timeout=25)
+    assert at.session_state["ba_q_radio"] == "Q06"
+    at.button(key="ba_next").click().run(timeout=25)
+    assert at.session_state["ba_q_radio"] == "Q07"
+    assert any(b.key == "ba_rel_Q07" for b in at.button)
+
+    # Q12 boundary: Next disabled, Prev -> Q11
+    at.button(key="qj_Q12").click().run(timeout=25)
+    assert at.session_state["ba_q_radio"] == "Q12"
+    assert at.button(key="ba_next").disabled is True
+    at.button(key="ba_prev").click().run(timeout=25)
+    assert at.session_state["ba_q_radio"] == "Q11"
