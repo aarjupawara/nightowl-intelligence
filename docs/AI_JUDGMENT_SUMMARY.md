@@ -96,14 +96,3 @@ The solution follows these principles:
 - AI suggestions should be reviewed before being accepted.
 
 **The objective is to provide accurate, transparent and practical business intelligence that supports informed decision-making.**
-
-### Ask NightOwl — AI Copilot Evaluation
-
-*(This section evaluates the **in-app AI assistant**, separate from AI tools used during project development above.)*
-
-- **Grounded Architecture:** Deterministic hybrid pipeline using **26 allowlisted analytical tools** (`outputs/ai_tool_catalog.json`), **36 BM25 lexical documentation chunks** (`ai/knowledge_base/chunks.json`), and strict security guardrails — zero arbitrary SQL execution and zero hallucinated financial numbers.
-- **Multi-Tier Evaluation (Metrics Shown Above):**
-  - **Dev regression (49 cases):** `49/49` (`100%`), including `15/15` adversarial security cases.
-  - **Held-out first-pass (32 cases):** `20/32` (`62.5%`), frozen honest baseline (`outputs/ai_heldout_evaluation_summary.json`).
-  - **Challenge first-pass (40 cases):** `35/40` (`87.5%`), with `100%` execution-status accuracy (`outputs/ai_challenge_evaluation_summary.json`).
-- **Limitations & Safeguards:** Operates deterministically without requiring an external API key; abstains on unsupported/out-of-scope questions; uses lexical BM25 (not dense vector embeddings); exposes exact `tool_id`, `sql_ref`, evidence sources, and limitations on every answer.

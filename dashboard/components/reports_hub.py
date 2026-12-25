@@ -89,8 +89,6 @@ def render_reports_hub(sub_section: str = "CFO Memo & Downloads") -> None:
 - **Automated Testing & CI:** Cross-platform `pytest` suite covering cleaning, timezones, refunds, warehouse contracts, unit economics, experiment inference, forecasting, simulator, AI security, retrieval, and UI navigation (`92` tests passing).
                 """
             )
-        with st.expander("View full AI Judgment Log (AJ-001..AJ-022)"):
-            st.markdown((DOCS / "AI_JUDGMENT.md").read_text(encoding="utf-8"))
         return
 
     if sub_section == "Metric Dictionary":
