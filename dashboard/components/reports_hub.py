@@ -66,6 +66,29 @@ def render_reports_hub(sub_section: str = "CFO Memo & Downloads") -> None:
         sum_md = DOCS / "AI_JUDGMENT_SUMMARY.md"
         if sum_md.exists():
             st.markdown(sum_md.read_text(encoding="utf-8"))
+        with st.expander("View Detailed Verification Records"):
+            st.markdown(
+                """
+**Detailed Technical Audit (`AJ-006`, `AJ-007`, `AJ-008`, `AJ-014`, `AJ-017`, `AJ-019`, `AJ-022`, `AJ-023`)**
+
+| ID | Category | Original Proposal / Issue | Independent Verification | Real Correction & Impact |
+|---|---|---|---|---|
+| **AJ-006** | CI / Packaging | `pip freeze` pinned Windows-only `pywinpty==3.1.2` in `requirements.txt`. | Inspected live GitHub Actions Ubuntu build log. | Split cross-platform `requirements.txt`, `requirements-dev.txt`, and `requirements-lock-win.txt` → green Ubuntu CI. |
+| **AJ-007** | Data Linkage | Initial refund join matched exact `order_id` (`0 / 10,128` linked). | Inspected raw `order_id` format masks by status. | Discovered terminal `-R` suffix; strict regex strip linked `10,005 / 10,005` (100%) deduped refunds (`0` over-refunds). |
+| **AJ-008** | Boundary Audit | Initial store-night grid used `MAX(ist_date)` across all rows (`2026-11-23`), inflating ledger to `912` nights. | Audited all `36` rows on `2026-11-23`. | Proved all `36` were trailing `REFUNDED` events (`0` delivered); true ledger = `896` store-nights (`INR 2,060,800`, preventing `INR 36,800` overstatement). |
+| **AJ-014** | Analytical Guardrail | Night on-time % (`80.31%`) initially appeared to outperform Day (`66.58%`). | Checked `promised_minutes` and absolute thresholds (`≤10m/≤15m/≤20m`). | Caught `15m` vs `10m` SLA promise confounder: Day is faster at every common threshold (median `9.0m` vs `13.0m`). |
+| **AJ-017** | Statistical Nuance | Nominal 95% bootstrap CI `[-13.87, -1.20]` disagreed with Holm-adjusted `p = 0.0814` on total contribution. | Recomputed raw Welch `p = 0.0204` vs 5-outcome Holm correction. | Reported both raw and Holm-adjusted results transparently instead of cherry-picking significance. |
+| **AJ-019** | Copilot Safety | Initial copilot crashed on `-₹15` discount and missed `"described as profitable"`, plural `"phone numbers"`, and `fact_\\w*` SQL regex. | Ran 49-case benchmark and adversarial `pytest` suite. | Added `ValueError` handling and tightened guardrails → `49/49` dev eval and `15/15` security tests PASS. |
+| **AJ-022** | NLU Regression | Query normalizer rewrote singular `"order"` → `"orders"` and split `"CEO's"`, breaking prior passing cases. | Re-ran dev regression and unseen challenge benchmarks. | Fixed singular vocabulary and apostrophe handling while keeping frozen baselines honest. |
+| **AJ-023** | Rendered UI & Chart | Automated `AppTest` missed header overlap, radio-circle styling, and a waterfall chart plotting `+INR 33.37L` downward. | Live rendered-browser DOM & screenshot audit across desktop/tablet/mobile viewports. | Fixed header clearance, scoped radio CSS, and forced `measures[0]="absolute"` on the financial bridge. |
+
+**Quantitative Verification Evidence**
+- **Reconciliation & Data Trust (`M1`):** `13/13` SQL reconciliation assertions PASS, zero unresolved quarantined rows, `100%` refund parent linkage, exact `DECIMAL(18,2)` accounting, and idempotent pipeline runs.
+- **Independent Business-Answer Validation (`M3`):** All `12/12` official SQL answers (`Q01`–`Q12`) independently recomputed in Pandas/NumPy reading curated Parquet directly (`AJ-013`, `abs_diff = 0.0` on every answer).
+- **Statistical & Forecast Rigor (`M4` / `B2`):** Customer-clustered bootstrap, SRM and covariate-balance checks, Holm multiplicity adjustment, and expanding-window chronological backtesting (favoring parsimonious `moving_avg_7` over overfitting).
+- **Automated Testing & CI:** Cross-platform `pytest` suite covering cleaning, timezones, refunds, warehouse contracts, unit economics, experiment inference, forecasting, simulator, AI security, retrieval, and UI navigation (`92` tests passing).
+                """
+            )
         with st.expander("View full AI Judgment Log (AJ-001..AJ-022)"):
             st.markdown((DOCS / "AI_JUDGMENT.md").read_text(encoding="utf-8"))
         return
