@@ -146,7 +146,6 @@ def render_customer_intelligence() -> None:
             st.caption("Note: The 4 lifecycle groups are mutually exclusive (sum = 42,000 assigned customers). Behavioural flags in the table below overlap.")
         else:
             st.info("No lifecycle segment data available.")
-        st.dataframe(segs, use_container_width=True, hide_index=True)
         st.download_button(
             "Download underlying data (CSV)",
             data=segs.to_csv(index=False).encode("utf-8"),
