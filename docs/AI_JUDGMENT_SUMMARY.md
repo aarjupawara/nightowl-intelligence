@@ -6,30 +6,38 @@
 
 ### AI-Assisted Development
 
-AI tools were used to support website development, dashboard design, visual presentation, repository organization, and technical implementation. The development process involved iterative review and refinement to align the application with the business objectives and competition requirements.
+AI tools were used to assist with website development, dashboard design, visual presentation and folder organization. They also helped review ideas, identify potential issues and suggest improvements during development.
 
 ### Human Judgment & Verification
 
-The project emphasizes reviewing analytical definitions, validating numerical outputs, evaluating business interpretations, and assessing the suitability of recommendations rather than accepting AI-generated suggestions without verification. Across the project, human oversight guided:
+The development of NightOwl Intelligence was guided by human understanding of the business problem, solution planning, architectural decisions and analytical requirements.
 
-- Understanding the Zippto night-delivery business problem and framing the competition requirements.
-- Defining analytical objectives and checking alignment with source metric definitions and cost rules.
-- Reviewing analytical approaches, causal vs. observational boundaries, and model-selection trade-offs.
-- Evaluating dashboard usability, visual clarity, layout issues, and judge discoverability.
-- Reviewing recommendations, operational caveats, and data limitations before accepting outputs.
-- Requiring independent checks (SQL vs. Pandas, reconciliation assertions, automated tests, and rendered-UI review) before keeping changes.
+The primary responsibilities included:
+
+- **Problem Understanding:** Understanding Zippto's night-delivery challenges, business requirements and operational limitations.
+- **Solution Design:** Planning the overall solution, defining its objectives and identifying the features required to address the business problem.
+- **System Architecture:** Designing the project architecture, data flow, analytical workflow and integration between different components.
+- **Analytical Decision-Making:** Selecting appropriate analytical methods, business metrics, statistical approaches and forecasting strategies.
+- **Business Intelligence:** Interpreting analytical findings, identifying meaningful business insights and developing practical recommendations.
+- **Failure Analysis:** Reviewing the proposed solution with AI assistance to identify potential failures, overlooked scenarios, edge cases and limitations.
+- **Solution Refinement:** Evaluating suggested improvements and deciding which changes were relevant to the business objectives.
+- **Validation & Verification:** Reviewing numerical results, data consistency, analytical accuracy and system reliability through established verification methods.
+- **User Experience:** Defining dashboard requirements, evaluating visual clarity and ensuring that the application communicates meaningful insights effectively.
+
+AI suggestions were reviewed against business requirements, data evidence and verification results before being accepted. The focus remained on developing a reliable, understandable and business-oriented solution.
 
 ### Where AI Helped
 
-AI assistance supported practical build and engineering workflows across the repository, particularly:
+AI assistance was used as a supporting resource in the following areas:
 
-- **Website development & implementation support** — Streamlit application wiring, interactive controls, and Quick Find navigation.
-- **UI/UX design & layout refinement** — light theme styling, typography hierarchy, responsive spacing, and header/chart readability fixes.
-- **Dashboard presentation & visual organization** — Plotly visualizations, progressive-disclosure expanders, and requirement labeling.
-- **Folder structure & repository organization** — modular Python/SQL/docs layout, dependency separation, and CI workflow setup.
-- **Technical troubleshooting & implementation suggestions** — debugging environment, regex, serialization, and state-sync issues.
+- **Website Development:** Assistance with application features and interactive components.
+- **UI/UX Design:** Suggestions for dashboard layouts, styling and visual improvements.
+- **Data Visualization:** Assistance with chart presentation and readability.
+- **Folder Organization:** Suggestions for maintaining a structured and organized repository.
+- **Solution Review:** Identifying potential edge cases, failures and areas for improvement.
+- **Development Support:** Assistance with debugging, selected analytical scripts, queries, testing and documentation.
 
-AI tools also assisted with drafting analytical scripts, SQL queries, automated tests, copilot routing components, and documentation drafts. Every accepted analytical number, query, or recommendation was subjected to explicit verification rather than treated as self-validating.
+AI served as a supporting tool for development, review and refinement, while the project's direction, design choices and acceptance of results were guided by human judgment.
 
 ### Where AI Was Wrong
 
