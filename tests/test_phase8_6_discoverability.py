@@ -20,7 +20,8 @@ from dashboard.requirement_registry import (
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 APP_PATH = str(REPO_ROOT / "dashboard" / "app.py")
-OVERVIEW_BASELINE_SHA256 = "0A59310B5D7E334FC615E5197B769146D468C210FA2995C2DFC11726439C329C"
+# Updated after explicitly approved removal of 2 hero badges in executive_overview.py
+OVERVIEW_BASELINE_SHA256 = "2A2FA74CBE4AA7429A5682241C66CAC8D8584C855B96ADE628D23A122B914157"
 
 
 def test_registry_groups_and_official_points() -> None:
@@ -128,6 +129,20 @@ def test_overview_page_strictly_unchanged() -> None:
     ov_path = REPO_ROOT / "dashboard" / "components" / "executive_overview.py"
     digest = hashlib.sha256(ov_path.read_bytes()).hexdigest().upper()
     assert digest == OVERVIEW_BASELINE_SHA256
+
+
+def test_overview_story_mode_all_8_slides() -> None:
+    at = AppTest.from_file(APP_PATH, default_timeout=25).run()
+    assert not at.exception
+    at.button(key="ov_launch_story").click().run(timeout=25)
+    assert not at.exception
+    for expected_idx in range(8):
+        assert at.session_state["no_story_idx"] == expected_idx
+        if expected_idx < 7:
+            at.button(key="sm_next").click().run(timeout=25)
+            assert not at.exception, f"Story Mode slide {expected_idx + 2} raised: {at.exception}"
+    at.button(key="sm_exit").click().run(timeout=25)
+    assert not at.exception
 
 
 def test_suggested_ai_questions_supported() -> None:

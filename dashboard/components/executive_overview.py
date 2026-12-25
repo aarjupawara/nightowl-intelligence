@@ -92,8 +92,6 @@ def render_executive_overview() -> None:
     badges = (
         render_badge("28 Sep – 22 Nov 2026 (56 Nights)", "info")
         + render_badge("4 Cities · 16 Night Stores", "accent")
-        + render_badge("13/13 Reconciliation PASS", "ok")
-        + render_badge("12/12 SQL Verified", "ok")
     )
     st.markdown(
         f"""
