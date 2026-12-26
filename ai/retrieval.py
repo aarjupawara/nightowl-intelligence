@@ -80,7 +80,13 @@ class BM25Retriever:
     def backend_name(self) -> str:
         return "BM25Plus (small-corpus IDF guard)" if self._small_corpus else "BM25Okapi"
 
-    def search(self, query: str, top_k: int = 3, min_score: float | None = None) -> list[RetrievalHit]:
+    def search(
+        self,
+        query: str,
+        top_k: int = 3,
+        min_score: float | None = None,
+        allowed_docs: tuple[str, ...] | None = None,
+    ) -> list[RetrievalHit]:
         if not self._bm25 or not self.chunks:
             return []
         q_tokens = tokenize(query, expand_aliases=True)
@@ -93,6 +99,8 @@ class BM25Retriever:
         hits: list[RetrievalHit] = []
         for idx, sc in ranked:
             c = self.chunks[idx]
+            if allowed_docs and c["doc_path"] not in allowed_docs:
+                continue
             # Slight priority bonus for primary authoritative docs/primers
             adj_score = float(sc) + (0.35 if c.get("source_priority", 2) == 1 else 0.0)
             if float(sc) <= 0.0 or adj_score < threshold:

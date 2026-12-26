@@ -423,10 +423,71 @@ def execute_tool(tool_id: str, params: dict[str, Any] | None = None, mode: str =
         sub = df[df["city"] == city] if city in set(df["city"]) else df
         return _wrap(tool_id, eff_mode, sub.to_dict(orient="records"), {"city": city, "scenarios": len(sub), "min_impact_inr": float(sub["net_modeled_improvement_inr"].min()), "max_impact_inr": float(sub["net_modeled_improvement_inr"].max())}, p, "outputs/store_network_scenarios.csv")
 
-    # 24. Strategic recommendations (reuses Phase 5 approved tool!)
+    # 24. Strategic recommendations (reuses Phase 5 approved tool + live verified evidence!)
     if tool_id == "TOOL_RECOMMENDATIONS":
         res = tool_get_recommendations(classification=p.get("classification"))
-        return _wrap(tool_id, eff_mode, res["result"], {"count": len(res["result"]), "ids": [r["rec_id"] for r in res["result"]]}, p, res["evidence_ref"])
+        nd = pd.read_csv(OUT / "unit_economics_night_day.csv").set_index("day_night_label")
+        be = pd.read_csv(OUT / "break_even_summary.csv").set_index("scope")
+        ret = pd.read_csv(OUT / "customer_retention.csv")
+        ret_all = ret[ret["slice_type"] == "ALL"].iloc[0]
+        exp_ec = pd.read_csv(OUT / "experiment_economic_impact.csv").iloc[0]
+        exp_vc = pd.read_csv(OUT / "experiment_results.csv").set_index("outcome_id").loc["EXP_NIGHT_VAR_CONTRIB_USER"]
+        city_ue = pd.read_csv(OUT / "unit_economics_by_city.csv")
+        city_n = city_ue[city_ue["day_night_label"] == "Night"].set_index("city")
+        fc_fin = pd.read_csv(OUT / "forecast_financial_scenarios.csv")
+        fc_base = fc_fin[(fc_fin["series_name"] == "COMPANY") & (fc_fin["scenario_band"] == "base")].iloc[0]
+        store_prof = pd.read_csv(OUT / "store_profitability.csv")
+        prof_stores = int((store_prof["total_operating_contrib_inr"] > 0).sum())
+        total_stores = int(len(store_prof))
+
+        city_ctx = p.get("city")
+        city_gaps = {
+            c: {
+                "op_contrib_inr": float(city_n.loc[c, "operating_contribution_inr"]),
+                "var_contrib_inr": float(city_n.loc[c, "variable_contribution_inr"]),
+                "fixed_inr": float(city_n.loc[c, "fixed_store_night_cost_inr"]),
+                "cpo_inr": float(city_n.loc[c, "contribution_per_order_inr"]),
+                "orders": int(city_n.loc[c, "delivered_orders"]),
+                "add_orders": int(be.loc[c, "additional_orders_needed"]),
+                "req_lift_pct": float(be.loc[c, "required_volume_increase_pct"]),
+            }
+            for c in ["Bengaluru", "Mumbai", "Hyderabad", "Gurugram"]
+        }
+        sm_rec = {
+            "count": len(res["result"]),
+            "ids": [r["rec_id"] for r in res["result"]],
+            "focus": p.get("metric") or "primary",
+            "city": city_ctx,
+            "night_orders": int(nd.loc["Night", "delivered_orders"]),
+            "night_op_contrib_inr": float(nd.loc["Night", "operating_contribution_inr"]),
+            "night_cpo_inr": float(nd.loc["Night", "contribution_per_order_inr"]),
+            "night_vc_per_order_inr": float(nd.loc["Night", "variable_contribution_inr"]) / int(nd.loc["Night", "delivered_orders"]),
+            "night_fixed_inr": float(nd.loc["Night", "fixed_store_night_cost_inr"]),
+            "repeat_rate_pct": float(ret_all["official_repeat_rate_pct"]),
+            "retention_28d_pct": float(ret_all["retention_28d_pct"]),
+            "exp_freq_lift_pct": float(exp_ec["observed_freq_lift_pct"]),
+            "exp_be_lift_pct": float(exp_ec["required_break_even_lift_pct"]),
+            "exp_vc_rel_pct": float(exp_vc["rel_lift_pct"]),
+            "exp_vc_abs_inr": float(exp_vc["abs_diff"]),
+            "fc_orders_28d": float(fc_base["forecast_orders_28d"]),
+            "fc_op_contrib_inr": float(fc_base["projected_operating_contrib_inr"]),
+            "profitable_stores": prof_stores,
+            "total_stores": total_stores,
+            "city_gaps": city_gaps,
+        }
+        if city_ctx:
+            sn = pd.read_csv(OUT / "store_network_scenarios.csv")
+            sn_c = sn[sn["city"] == city_ctx]
+            if not sn_c.empty:
+                sm_rec["store_closure_range"] = [
+                    float(sn_c["net_modeled_improvement_inr"].min()),
+                    float(sn_c["net_modeled_improvement_inr"].max()),
+                ]
+        return _wrap(
+            tool_id, eff_mode, res["result"], sm_rec,
+            {k: v for k, v in p.items() if k in {"city", "classification", "metric"}},
+            "outputs/strategic_recommendations.json + outputs/unit_economics_night_day.csv + outputs/break_even_summary.csv + outputs/customer_retention.csv",
+        )
 
     # 25. Data quality & reconciliation
     if tool_id == "TOOL_DATA_QUALITY":

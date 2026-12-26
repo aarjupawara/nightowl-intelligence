@@ -149,6 +149,10 @@ class NightOwlCopilot:
 
             if ctx is not None:
                 city_ctx = exec_res["filters"].get("city") or exec_res["filters"].get("baseline_scope")
+                if decision.tool_id == "TOOL_OFFICIAL_ANSWERS" and exec_res["filters"].get("question_id") == "Q07":
+                    city_ctx = "Hyderabad"
+                if decision.tool_id == "TOOL_RECOMMENDATIONS" and not exec_res["filters"].get("city"):
+                    city_ctx = None
                 if city_ctx == "COMPANY":
                     city_ctx = None
                 ctx.record_turn(q, decision.tool_id, city_ctx, exec_res["filters"].get("day_night"))
@@ -179,20 +183,41 @@ class NightOwlCopilot:
                 )
             )
 
-        # 6. Pure Knowledge & Methodology Retrieval (Route 2 — BM25)
-        hits = self.retriever.search(q, top_k=3)
-        if not hits:
+        # 6. Pure Knowledge & Methodology Retrieval (Route 2 — BM25 with strict relevance validation!)
+        is_fallback = decision.reason.startswith("No deterministic tool matched")
+        allowed_docs: tuple[str, ...] | None = None
+        q_low = q.lower()
+        if "operational" in q_low and "limitation" in q_low:
+            allowed_docs = ("docs/LIMITATIONS.md",)
+        elif is_fallback and not any(k in q_low for k in ("judgment", "mistake", "wrong", "audit", "aj-", "catch", "caught")):
+            allowed_docs = (
+                "docs/FINANCIAL_METHODOLOGY.md",
+                "docs/EXPERIMENT_METHODOLOGY.md",
+                "docs/FORECASTING_METHODOLOGY.md",
+                "docs/STRATEGIC_RECOMMENDATIONS.md",
+                "docs/BUSINESS_ANSWERS.md",
+                "docs/DATA_CLEANING_METHODOLOGY.md",
+                "docs/EXPERIMENT_RESULTS.md",
+                "docs/LIMITATIONS.md",
+            )
+        hits = self.retriever.search(q, top_k=3, allowed_docs=allowed_docs)
+        # Answer relevance validation: require a higher bar for unmatched fallbacks so unrelated docs are not dumped
+        min_accept = 5.5 if is_fallback else 1.2
+        if not hits or hits[0].score < min_accept:
             return _done(
                 CopilotResponse(
                     question=q,
                     intent="unsupported",
                     execution_status="unsupported",
-                    answer_summary="No sufficiently relevant section was found in the verified NightOwl documentation for that question. Please try rephrasing or pick a supported analytical question.",
-                    limitations="BM25 retrieval score fell below the minimum relevance threshold; abstained instead of fabricating.",
+                    answer_summary=(
+                        "I couldn't find a reliable, directly relevant answer in the verified NightOwl tools or documentation for that question. "
+                        "Try asking about unit economics, city profitability, the primary recommendation, store closures, experiment lift, forecasts, or methodology."
+                    ),
+                    limitations="Abstained after relevance check instead of returning an unrelated documentation excerpt.",
                     suggested_follow_ups=[
-                        "What is contribution margin?",
-                        "Why did we use ITT?",
-                        "Why did we choose moving average?",
+                        "Explain the primary suggestion.",
+                        "Can we shut down the night stores?",
+                        "What is the night contribution per order?",
                     ],
                 )
             )

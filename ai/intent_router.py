@@ -179,17 +179,198 @@ def route_question(text: str, ctx: SessionContext | None = None) -> RouteDecisio
     if re.search(r"\b(share\s+of\s+orders.{0,20}night|night\s+order\s+share)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q03"}, reason="Matched Q03 night order share.")
 
-    # 4. Specific Holm / Total Contribution & Statistical-vs-Economic question
+    # 4. Specific Holm / Total Contribution & Statistical-vs-Economic & Methodology checks
     if re.search(r"\b(holm|multiplicity|adjusted)\b", low) and re.search(r"\b(total\s+contribution|spillover|var(?:iable)?\s+contrib)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_DAYTIME_SPILLOVER", use_retrieval=True, reason="Matched Holm-adjusted total contribution query.")
+    if re.search(r"\b(what\s+does|explain|what\s+is)\b", low) and re.search(r"\b(holm|multiplicity)\b", low):
+        return RouteDecision(route="knowledge", use_retrieval=True, reason="Matched Holm adjustment methodology explanation.")
     if re.search(r"\bstatistical\s+significance\b", low) and re.search(r"\beconomic\s+significance\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_EXPERIMENT_ECON", use_retrieval=True, reason="Matched statistical vs economic significance.")
 
-    # 5. Knowledge & Methodology Route (Route 2 — evaluated BEFORE simulation trigger!)
+    # 5. Knowledge & Methodology Route (genuine definition/methodology questions BEFORE strategy/simulation!)
     if re.search(r"\b(explain\s+.+\s+(?:vs|versus)|how\s+does\s+.+\s+differ\s+from|difference\s+between\s+(?!gross|net))\b", low) and not re.search(r"\b(retention|cohort)\b", low):
         return RouteDecision(route="knowledge", use_retrieval=True, reason="Matched conceptual comparison question.")
-    if re.search(r"\b(what\s+is\s+(a\s+)?(contribution\s+margin|confidence\s+interval|itt|intention[\s-]to[\s-]treat|srm|wape|bm25|sutva)|why\s+did\s+we\s+(use|include|choose)|why\s+are\s+empty\s+store[\s-]nights|why\s+can\s+we\s+not\s+infer|how\s+did\s+we\s+clean|methodology)\b", low):
+    if re.search(r"\b(what\s+is\s+(a\s+)?(contribution\s+margin|confidence\s+interval|itt|intention[\s-]to[\s-]treat|srm|wape|bm25|sutva)|how\s+was\s+(contribution|margin)\s+calculated|why\s+did\s+we\s+(use|include|choose)|(?:why\s+are|how\s+were)\s+(?:empty|zero[\s-]order)\s+store[\s-]nights|why\s+can\s+we\s+not\s+infer|how\s+did\s+we\s+clean|methodology)\b", low):
         return RouteDecision(route="knowledge", use_retrieval=True, reason="Matched knowledge/methodology question.")
+
+    # 5b. Business Strategy, Primary Recommendation & Store Closure Intent (high priority over generic BM25!)
+    # Follow-up "Why?" after a city margin / Q07 answer
+    if re.fullmatch(r"why|why\s+is\s+that|why\s+so", low) and ctx and ctx.last_city:
+        return RouteDecision(
+            route="numerical",
+            tool_id="TOOL_CITY_PROFITABILITY",
+            params={"city": ctx.last_city, "day_night": ctx.last_day_night or "Night"},
+            inherited_context=[f"city={ctx.last_city}", f"time_window={ctx.last_day_night or 'Night'}"],
+            reason="Matched follow-up 'Why?' using active city context.",
+        )
+
+    # Quantitative store-closure count scenario ("What if we close two stores?")
+    if re.search(r"\b(what\s+(?:happens\s+)?if|simulate)\b", low) and re.search(r"\b(close|shut\s*down|remove|disable)\b", low) and re.search(r"\bstores?\b", low):
+        city = cities[0] if cities else (ctx.last_city if ctx and ctx.last_city else "Hyderabad")
+        if cities or not (ctx and ctx.last_city):
+            inh: list[str] = []
+        else:
+            inh = [f"city={city}"]
+        m_cnt = re.search(r"\b(one|two|three|four|1|2|3|4)\s+(?:night[\s-]enabled\s+|night\s+)?stores?\b", low)
+        word_to_int = {"one": 1, "two": 2, "three": 3, "four": 4}
+        n_close = word_to_int.get(m_cnt.group(1), int(m_cnt.group(1)) if m_cnt and m_cnt.group(1).isdigit() else 1) if m_cnt else 1
+        return RouteDecision(
+            route="scenario",
+            tool_id="TOOL_STORE_NETWORK",
+            params={"city": city, "stores_closed": n_close},
+            inherited_context=inh,
+            reason=f"Matched store-network closure scenario ({n_close} store(s), {city}).",
+        )
+
+    # Explicit "shut it down / close it" follow-up using session context
+    if re.search(r"\b(shut\s+it\s+down|close\s+it|discontinue\s+it|stop\s+it|end\s+it)\b", low):
+        if ctx and ctx.last_city:
+            return RouteDecision(
+                route="numerical",
+                tool_id="TOOL_RECOMMENDATIONS",
+                params={"metric": "closure", "city": ctx.last_city},
+                inherited_context=[f"city={ctx.last_city}"],
+                reason="Matched follow-up closure question using active city context.",
+            )
+        return RouteDecision(
+            route="ambiguous",
+            clarification="Which city or service are you referring to? For example: 'Should we close Hyderabad night operations?' or 'Can we shut down the night stores?'",
+        )
+
+    # Primary management recommendation / executive strategy
+    if re.search(
+        r"\b("
+        r"(primary|main|final|overall|top|key|core|cfo|ceo|executive|management)\s+(suggestion|recommendation|advice|decision|takeaway|strategy|action)|"
+        r"what\s+should\s+(management|we|zippto|the\s+ceo|the\s+cfo|leadership)\s+(do|decide|recommend)|"
+        r"why\s+are\s+we\s+(recommending\s+)?restructur\w*|"
+        r"should\s+(?:we|zippto)\s+expand(?:\s+night\s+delivery)?|"
+        r"should\s+we\s+expand\s+based\s+on\s+the\s+forecast|"
+        r"recommendations?|strategic\s+action|pilot\s+plan"
+        r")\b",
+        low,
+    ) and "forecast" not in low:
+        return RouteDecision(
+            route="numerical",
+            tool_id="TOOL_RECOMMENDATIONS",
+            params={"metric": "primary"},
+            reason="Matched primary management recommendation / strategy intent.",
+        )
+
+    # Store closure / discontinuation / network restructuring intent
+    if re.search(
+        r"\b("
+        r"shut\s*down|discontinue|stop\s+operations|end\s+night\s+delivery|terminate\s+night|"
+        r"should\s+(?:we|zippto)\s+(?:continue|keep|close|stop|end|drop)\s+(?:night|midnight|overnight|\w+\s+night)|"
+        r"can\s+we\s+(?:close|reduce|cut|shut)|"
+        r"which\s+(?:night[\s-]enabled\s+|night\s+)?stores?\s+should\s+(?:we|be)\s+(?:close|closed|review|reviewed)|"
+        r"reduce\s+(?:the\s+)?(?:number\s+of\s+)?night[\s-]enabled\s+store"
+        r")\b",
+        low,
+    ):
+        params_c: dict[str, Any] = {"metric": "closure"}
+        if cities:
+            params_c["city"] = cities[0]
+        return RouteDecision(
+            route="numerical",
+            tool_id="TOOL_RECOMMENDATIONS",
+            params=params_c,
+            reason="Matched store closure / network restructuring intent.",
+        )
+
+    # Which city to retain / closest to break-even
+    if re.search(r"\b(which\s+city\s+(?:should\s+we\s+retain|is\s+closest\s+to\s+break[\s-]even|is\s+nearest\s+to\s+break[\s-]even))\b", low):
+        return RouteDecision(
+            route="scenario",
+            tool_id="TOOL_BREAK_EVEN",
+            reason="Matched city retention / break-even comparison intent.",
+        )
+
+    # Financial profitability strategy ("Why is night delivery losing money?", "How can Night Owl become profitable?", "Why does increasing orders not guarantee profitability?")
+    if re.search(
+        r"\b("
+        r"why\s+is\s+(?:night|midnight|overnight|night\s+owl)\s+(?:delivery\s+)?losing\s+money|"
+        r"why\s+(?:are|is)\s+(?:we|night)\s+losing\s+money|"
+        r"how\s+can\s+(?:night\s+owl|night\s+delivery|we)\s+(?:become|be|turn)\s+profitable|"
+        r"how\s+(?:can|to)\s+improve\s+profitability|"
+        r"why\s+does\s+increasing\s+orders?\s+not\s+guarantee\s+profitability"
+        r")\b",
+        low,
+    ):
+        return RouteDecision(
+            route="numerical",
+            tool_id="TOOL_UNIT_ECONOMICS_ND",
+            params={"day_night": "Both", "metric": "why_losing"},
+            reason="Matched night profitability / cost-bridge explanation intent.",
+        )
+
+    # Free-delivery promotion decision ("Should we continue free delivery?", "Is free delivery worth continuing?", "Should we remove free delivery?", "Is the promotion financially sustainable?")
+    if re.search(
+        r"\b("
+        r"(?:should\s+we|is\s+it\s+worth)\s+(?:continue|continuing|keep|keeping|remove|removing|end|ending|stop|stopping)\s+(?:the\s+)?free[\s_-]delivery|"
+        r"is\s+free[\s_-]delivery\s+worth\s+(?:continuing|it|keeping)|"
+        r"is\s+(?:the\s+)?promotion\s+(?:financially\s+)?sustainable|"
+        r"why\s+did\s+free[\s_-]delivery\s+increase\s+orders?\s+but\s+reduce\s+contribution"
+        r")\b",
+        low,
+    ):
+        return RouteDecision(
+            route="numerical",
+            tool_id="TOOL_EXPERIMENT_ECON",
+            reason="Matched free-delivery business decision / sustainability intent.",
+        )
+
+    # Operational & customer decision intents
+    if re.search(r"\b(why\s+is\s+day(?:time)?\s+delivery\s+faster|why\s+is\s+night(?:time)?\s+delivery\s+slower)\b", low):
+        return RouteDecision(
+            route="numerical",
+            tool_id="TOOL_SLA_DELIVERY",
+            params={"metric": "why_faster"},
+            reason="Matched day vs night speed & SLA promise explanation.",
+        )
+    if re.search(r"\b(how\s+can\s+we\s+improve\s+(?:night\s+)?operations|improve\s+rider\s+allocation|which\s+city\s+has\s+operational\s+problems)\b", low):
+        return RouteDecision(
+            route="numerical",
+            tool_id="TOOL_RECOMMENDATIONS",
+            params={"metric": "ops"},
+            reason="Matched operational improvement recommendation intent.",
+        )
+    if re.search(r"\b(do\s+customers?\s+return\s+after\s+delayed|return\s+after\s+delays?)\b", low):
+        return RouteDecision(
+            route="unsupported",
+            reason=(
+                "14-day post-event reorder rates are computed for **cancelled orders (72.12%, 2,701/3,745)** and "
+                "**refunded orders (71.63%, 3,053/4,262)** — NOT specifically for delayed deliveries. "
+                "Across delivery delay bands, refund rates are nearly flat (Night 0–5m late: 2.71–2.84%), and causal impact of delay on return is unmeasured."
+            ),
+        )
+    if re.search(r"\b(are\s+night\s+customers?\s+loyal|how\s+can\s+we\s+improve\s+customer\s+retention)\b", low):
+        return RouteDecision(
+            route="numerical",
+            tool_id="TOOL_CUSTOMER_REPEAT",
+            reason="Matched customer loyalty / repeat-rate intent.",
+        )
+    if re.search(r"\b(main\s+operational\s+limitations|operational\s+limitations)\b", low):
+        return RouteDecision(
+            route="knowledge",
+            use_retrieval=True,
+            reason="Matched operational limitations documentation query.",
+        )
+    if re.search(r"\b(what\s+demand\s+should\s+management\s+expect|should\s+we\s+expand\s+based\s+on\s+the\s+forecast|will\s+night\s+delivery\s+become\s+profitable)\b", low):
+        p_fc = {"series_name": cities[0]} if cities else {"series_name": "COMPANY"}
+        return RouteDecision(
+            route="numerical",
+            tool_id="TOOL_FORECAST_SUMMARY",
+            params=p_fc,
+            reason="Matched forecast planning / expansion decision intent.",
+        )
+    if re.search(r"\b(how\s+reliable\s+is\s+the\s+forecast|how\s+was\s+the\s+forecast\s+evaluated)\b", low):
+        p_fm = {"series_name": cities[0]} if cities else {"series_name": "COMPANY"}
+        return RouteDecision(
+            route="numerical",
+            tool_id="TOOL_FORECAST_MODELS",
+            params=p_fm,
+            reason="Matched forecast reliability / backtest evaluation intent.",
+        )
 
     # 6. Scenario & Decision Route (Route 3)
     if re.search(r"\b(break[\s-]even|orders?\s+(?:are\s+)?required\s+for\s+break[\s-]even)\b", low):
