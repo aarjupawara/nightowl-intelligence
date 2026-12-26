@@ -176,8 +176,12 @@ def route_question(text: str, ctx: SessionContext | None = None) -> RouteDecisio
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q01"}, reason="Matched Q01 clean delivered orders.")
     if re.search(r"\b(net\s+gmv.{0,20}by\s+city|rank.{0,20}cities.{0,20}gmv)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q02"}, reason="Matched Q02 city net GMV ranking.")
-    if re.search(r"\b(share\s+of\s+orders.{0,20}night|night\s+order\s+share)\b", low):
+    if re.search(r"\b(share\s+of\s+orders.{0,40}\bnight\b|night\s+order\s+share)\b", low):
         return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q03"}, reason="Matched Q03 night order share.")
+    if re.search(r"\bon[\s-]time\s+%\s+delivered\s+promised\s+mins?\s+for\s+night\s+and\s+day\b", low):
+        return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q05"}, reason="Matched Q05 official night/day on-time %.")
+    if re.search(r"\brefund\s+rate\s+refunded\s+gmv\s+as\s+%\s+of\s+gmv\s+for\s+night\s+and\s+day\b", low):
+        return RouteDecision(route="numerical", tool_id="TOOL_OFFICIAL_ANSWERS", params={"question_id": "Q09"}, reason="Matched Q09 official night/day refund rate.")
 
     # 4. Specific Holm / Total Contribution & Statistical-vs-Economic & Methodology checks
     if re.search(r"\b(holm|multiplicity|adjusted)\b", low) and re.search(r"\b(total\s+contribution|spillover|var(?:iable)?\s+contrib)\b", low):

@@ -112,7 +112,7 @@ REQUIREMENT_ENTRIES: tuple[RequirementEntry, ...] = (
         points=10,
         top_nav="Reports",
         sub_nav="CFO Memo & Downloads",
-        supporting="One-page A4 CFO decision memo + 9-page analytical report",
+        supporting="One-page A4 CFO decision memo, analytical report & Q01–Q12 PDF",
         eyebrow="Mandatory · M6 — CFO Decision Memo (10 pts) · Official Reports & Artifacts",
         keywords=("m6", "cfo", "memo", "pdf", "one-page", "report", "executive", "decision", "download"),
     ),

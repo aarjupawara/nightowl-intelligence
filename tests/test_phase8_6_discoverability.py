@@ -146,7 +146,7 @@ def test_overview_story_mode_all_8_slides() -> None:
 
 
 def test_suggested_ai_questions_supported() -> None:
-    assert len(SUGGESTED_GROUPS) == 4
+    assert len(SUGGESTED_GROUPS) == 10
     assert len(SUGGESTED_CARDS) == sum(len(v) for v in SUGGESTED_GROUPS.values())
     cp = NightOwlCopilot(mode="public")
     for q in SUGGESTED_CARDS:

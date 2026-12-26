@@ -13,6 +13,7 @@ from ai.query_executor import DATA_VERSION, execute_tool
 from ai.retrieval import BM25Retriever
 from ai.security import inspect_user_query, scrub_sensitive_output
 from ai.session_context import SessionContext
+from ai.verified_questions import suggest_related_questions
 
 
 @dataclass
@@ -214,11 +215,7 @@ class NightOwlCopilot:
                         "Try asking about unit economics, city profitability, the primary recommendation, store closures, experiment lift, forecasts, or methodology."
                     ),
                     limitations="Abstained after relevance check instead of returning an unrelated documentation excerpt.",
-                    suggested_follow_ups=[
-                        "Explain the primary suggestion.",
-                        "Can we shut down the night stores?",
-                        "What is the night contribution per order?",
-                    ],
+                    suggested_follow_ups=suggest_related_questions(q, limit=3),
                 )
             )
 
