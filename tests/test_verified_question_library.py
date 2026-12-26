@@ -78,6 +78,10 @@ def test_ask_ai_library_ui_clickable_and_no_duplicates() -> None:
 def test_quick_jump_audit_all_entries_valid_and_obsolete_removed() -> None:
     ids = [e.req_id for e in REQUIREMENT_ENTRIES]
     assert "EXT-SIM" not in ids
+    assert "EXT-BE" not in ids
+    assert "EXT-SENS" not in ids
+    assert ids.count("EXT-BESENS") == 1
+    assert [e.title for e in REQUIREMENT_ENTRIES].count("Break-Even & Sensitivity Analysis") == 1
     labels = " ".join(e.quick_find_label + " " + (e.supporting or "") for e in REQUIREMENT_ENTRIES)
     assert "Profitability Simulator" not in labels
     assert "Scenario Simulator" not in labels
@@ -96,3 +100,15 @@ def test_quick_jump_audit_all_entries_valid_and_obsolete_removed() -> None:
             assert at.session_state["no_nav_sub_reports"] == entry.sub_nav, f"{entry.req_id} wrong reports sub"
         if entry.question_id:
             assert at.session_state["ba_active_q"] == entry.question_id, f"{entry.req_id} wrong ba_active_q"
+
+    # Verify intended visible content exists at each repaired Quick Jump target
+    at.button(key="qj_EXT-RET").click().run(timeout=25)
+    assert any("Customer Retention by City & Delivery Offer" in ex.label for ex in at.expander)
+    at.button(key="qj_EXT-PROMO").click().run(timeout=25)
+    assert any("Promotions & Customer Repeat Behaviour" in ex.label for ex in at.expander)
+    at.button(key="qj_EXT-REFDEL").click().run(timeout=25)
+    assert "Refund Rate (%) by Delivery Delay Band" in str([c.proto for c in at.get("plotly_chart")]) or any("Refund Rate" in m.value for m in at.markdown)
+    at.button(key="qj_EXT-BESENS").click().run(timeout=25)
+    assert [t.label for t in at.tabs] == ["Sensitivity & Break-Even", "Store Network & Fixed Costs"]
+    at.button(key="qj_EXT-NET").click().run(timeout=25)
+    assert "Store Network & Fixed Costs" in [t.label for t in at.tabs]
