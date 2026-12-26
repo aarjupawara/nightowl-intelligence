@@ -101,7 +101,12 @@ def render_reports_hub(sub_section: str = "CFO Memo & Downloads") -> None:
         st.markdown("### Project Limitations & Analytical Boundaries")
         lim = DOCS / "LIMITATIONS.md"
         if lim.exists():
-            st.markdown(lim.read_text(encoding="utf-8"))
+            lim_text = lim.read_text(encoding="utf-8")
+            # Presentation-only removal of "## 4. Redistribution & Licensing" (source file preserved intact)
+            marker = "## 4. Redistribution & Licensing"
+            if marker in lim_text:
+                lim_text = lim_text.split(marker, 1)[0].rstrip()
+            st.markdown(lim_text)
         with st.expander("View 20-Minute Walkthrough Guide"):
             wg = DOCS / "WALKTHROUGH_GUIDE.md"
             if wg.exists():
@@ -127,38 +132,46 @@ def render_reports_hub(sub_section: str = "CFO Memo & Downloads") -> None:
     c1, c2 = st.columns(2)
     with c1:
         _download_card(
-            "One-Page CFO Decision Memo (M6)",
-            "Executive A4 summary with RESTRUCTURE recommendation, 3 evidence blocks, vector charts, actions, risks & pilot criteria.",
+            "CFO Decision Memo (M6)",
+            "Executive one-page A4 memo covering M6 (and supporting evidence from M1–M4, B1–B2). Presents the RESTRUCTURE recommendation, key financials, city break-even gaps, risks, and pilot criteria.",
             DOCS / "CFO_MEMO.pdf",
             "application/pdf",
             "1 Page · A4 PDF",
         )
     with c2:
         _download_card(
-            "Final Analytical Report",
-            "Complete 9-page A4 report covering M1–M7, all 3 bonuses, vector charts, and Appendix A listing all 12 SQL files.",
+            "Final Analytical & Business Decision Report",
+            "Complete A4 report covering M1–M7, Bonus 1–3, business questions Q01–Q12, verified charts, analytical evidence, limitations, and reproducible SQL appendix.",
             DOCS / "ANALYSIS_REPORT.pdf",
             "application/pdf",
-            "9 Pages · A4 PDF",
+            "Full Report · A4 PDF",
         )
 
     c3, c4 = st.columns(2)
     with c3:
         _download_card(
             "Official 12 Business Answers (CSV)",
-            "Locked Q01–Q12 verified outputs (0.0 diff vs. independent Pandas checks).",
+            "Covers M3 (Q01–Q12). Structured CSV of all twelve verified business answers matched against independent Pandas checks (0.0 diff).",
             OUT / "business_answers.csv",
             "text/csv",
-            "12/12 PASS",
+            "M3 · 12/12 PASS · CSV",
         )
     with c4:
         _download_card(
-            "Requirement Traceability Matrix (CSV)",
-            "Complete M1–M7 and Bonus 1–3 evidence mapping with honest verification statuses.",
-            OUT / "final_requirement_traceability.csv",
-            "text/csv",
-            "Traceability",
+            "Official 12 Business Answers (PDF)",
+            "Covers M3 (Q01–Q12). Standalone A4 report with executive summary, quick answer table, business interpretations, verbatim SQL, and supporting charts.",
+            DOCS / "OFFICIAL_BUSINESS_ANSWERS.pdf",
+            "application/pdf",
+            "M3 · 12/12 PASS · PDF",
         )
+
+    _download_card(
+        "Requirement Traceability Matrix (CSV)",
+        "Maps M1–M7 and Bonus 1–3 to analytical outputs, dashboard views, report sections, verification checks, and honest limitations.",
+        OUT / "final_requirement_traceability.csv",
+        "text/csv",
+        "M1–M7 + B1–B3 · CSV",
+    )
 
     with st.expander("Preview CFO Decision Memo Key Takeaways"):
         st.markdown(
