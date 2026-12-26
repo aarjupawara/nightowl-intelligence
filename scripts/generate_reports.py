@@ -859,11 +859,11 @@ def build_cfo_memo_pdf(data: dict[str, Any], path: Path) -> None:
         ("RIGHTPADDING", (0, 0), (0, -1), 6),
         ("LEFTPADDING", (1, 0), (1, -1), 4),
         ("RIGHTPADDING", (1, 0), (1, -1), 6),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
     ]))
     story.append(hdr)
-    story.append(Spacer(1, 6.5))
+    story.append(Spacer(1, 5.5))
 
     # 1. Management Decision
     story.append(Paragraph("Management Decision", s_h))
@@ -880,11 +880,11 @@ def build_cfo_memo_pdf(data: dict[str, Any], path: Path) -> None:
         ("LINEBEFORE", (0, 0), (0, -1), 3.8, AMBER_FILL),
         ("LEFTPADDING", (0, 0), (-1, -1), 10),
         ("RIGHTPADDING", (0, 0), (-1, -1), 9),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
     ]))
     story.append(dec_box)
-    story.append(Spacer(1, 7))
+    story.append(Spacer(1, 5.5))
 
     # 2. Supporting Evidence (3 crisp evidence groups)
     story.append(Paragraph("Supporting Evidence", s_h))
@@ -907,8 +907,8 @@ def build_cfo_memo_pdf(data: dict[str, Any], path: Path) -> None:
                     ("LINEABOVE", (0, 0), (-1, 0), 2.8, RED),
                     ("LEFTPADDING", (0, 0), (-1, -1), 7.5),
                     ("RIGHTPADDING", (0, 0), (-1, -1), 6.5),
-                    ("TOPPADDING", (0, 0), (0, 0), 6),
-                    ("BOTTOMPADDING", (0, -1), (0, -1), 6),
+                    ("TOPPADDING", (0, 0), (0, 0), 4),
+                    ("BOTTOMPADDING", (0, -1), (0, -1), 4),
                 ]),
             ),
             "",
@@ -929,8 +929,8 @@ def build_cfo_memo_pdf(data: dict[str, Any], path: Path) -> None:
                     ("LINEABOVE", (0, 0), (-1, 0), 2.8, SKY_ACC),
                     ("LEFTPADDING", (0, 0), (-1, -1), 7.5),
                     ("RIGHTPADDING", (0, 0), (-1, -1), 6.5),
-                    ("TOPPADDING", (0, 0), (0, 0), 6),
-                    ("BOTTOMPADDING", (0, -1), (0, -1), 6),
+                    ("TOPPADDING", (0, 0), (0, 0), 4),
+                    ("BOTTOMPADDING", (0, -1), (0, -1), 4),
                 ]),
             ),
             "",
@@ -951,8 +951,8 @@ def build_cfo_memo_pdf(data: dict[str, Any], path: Path) -> None:
                     ("LINEABOVE", (0, 0), (-1, 0), 2.8, EMERALD),
                     ("LEFTPADDING", (0, 0), (-1, -1), 7.5),
                     ("RIGHTPADDING", (0, 0), (-1, -1), 6.5),
-                    ("TOPPADDING", (0, 0), (0, 0), 6),
-                    ("BOTTOMPADDING", (0, -1), (0, -1), 6),
+                    ("TOPPADDING", (0, 0), (0, 0), 4),
+                    ("BOTTOMPADDING", (0, -1), (0, -1), 4),
                 ]),
             ),
         ]],
@@ -966,11 +966,11 @@ def build_cfo_memo_pdf(data: dict[str, Any], path: Path) -> None:
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))
     story.append(ev_tbl)
-    story.append(Spacer(1, 6.5))
+    story.append(Spacer(1, 5.5))
 
     # Compact Visual Strip
     chart_strip = Table(
-        [[_chart_cfo_city(data["city"], width=250, height=100), _chart_exp_comparison(data["exp_ec"], width=250, height=100, compact=True)]],
+        [[_chart_cfo_city(data["city"], width=250, height=90), _chart_exp_comparison(data["exp_ec"], width=250, height=90, compact=True)]],
         colWidths=[92 * mm, 92 * mm],
     )
     chart_strip.setStyle(TableStyle([
@@ -978,13 +978,14 @@ def build_cfo_memo_pdf(data: dict[str, Any], path: Path) -> None:
         ("BOX", (1, 0), (1, 0), 0.5, BORDER),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 3.5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
     ]))
     story.append(chart_strip)
-    story.append(Spacer(1, 7))
+    story.append(Spacer(1, 5.5))
 
     # 3. Management Actions | 4. Risks & Conditions
+    s_bul_c = ParagraphStyle("cbuc", parent=s_bul, fontSize=8.9, leading=11.5, spaceAfter=1.2)
     two_col = Table(
         [[
             Paragraph("Management Actions (90-Day Plan)", s_h),
@@ -993,24 +994,24 @@ def build_cfo_memo_pdf(data: dict[str, Any], path: Path) -> None:
         ], [
             Paragraph(
                 f"• <b>Replace blanket free delivery:</b> Pilot partial fees or minimum-basket waivers; weekly lift fell from <b>+36.57% (W9)</b> to <b>{MINUS}0.03% (W16)</b>.<br/>"
-                f"<font size='3'> </font><br/>"
+                f"<font size='2'> </font><br/>"
                 f"• <b>Retain Bengaluru (+{float(be_map.loc['Bengaluru','required_volume_increase_pct']):.2f}% to BE):</b> Keep all 4 stores; gap is only <b>+361 orders</b> (SBEN01 already profitable at +{CUR}637).<br/>"
-                f"<font size='3'> </font><br/>"
+                f"<font size='2'> </font><br/>"
                 f"• <b>Optimize Mumbai (+{float(be_map.loc['Mumbai','required_volume_increase_pct']):.2f}% to BE):</b> Close the <b>+1,759-order</b> gap via density and fee discipline before expansion.<br/>"
-                f"<font size='3'> </font><br/>"
+                f"<font size='2'> </font><br/>"
                 f"• <b>Restructure Hyderabad (+{float(be_map.loc['Hyderabad','required_volume_increase_pct']):.2f}%) &amp; Gurugram (+{float(be_map.loc['Gurugram','required_volume_increase_pct']):.2f}%):</b> Drive <b>83.8%</b> of net night loss. Audit avoidable lease/shift costs before selective closures.",
-                s_bul,
+                s_bul_c,
             ),
             "",
             Paragraph(
                 "• <b>Demand elasticity:</b> Raising fees may reduce short-term volume; evaluate total (day + night) contribution.<br/>"
-                "<font size='3'> </font><br/>"
+                "<font size='2'> </font><br/>"
                 "• <b>Coverage &amp; retention:</b> Closing stores blindly risks losing high-repeat night customers (<b>85.72%</b> Q08) and lengthening delivery times.<br/>"
-                "<font size='3'> </font><br/>"
+                "<font size='2'> </font><br/>"
                 f"• <b>Statistical nuance:</b> Total (D+N) var. contrib ({MINUS}2.01%) has raw p = 0.0204 but Holm-adjusted <b>p = 0.0814</b> (not significant at 5%). Shared riders create SUTVA risk.<br/>"
-                "<font size='3'> </font><br/>"
+                "<font size='2'> </font><br/>"
                 "• <b>Missing telemetry:</b> No lease-avoidability, cancellation-reason, live rider-shift, refund-recovery, or corporate overhead data. Only 56 post-launch days.",
-                s_bul,
+                s_bul_c,
             ),
         ]],
         colWidths=[89 * mm, 6 * mm, 89 * mm],
@@ -1019,47 +1020,49 @@ def build_cfo_memo_pdf(data: dict[str, Any], path: Path) -> None:
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LINEABOVE", (0, 0), (0, 0), 1.0, INDIGO),
         ("LINEABOVE", (2, 0), (2, 0), 1.0, MUTED),
-        ("TOPPADDING", (0, 0), (-1, 0), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 1.5),
+        ("TOPPADDING", (0, 0), (-1, 0), 3.5),
+        ("BOTTOMPADDING", (0, 0), (-1, 0), 1),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
     ]))
     story.append(two_col)
-    story.append(Spacer(1, 6.5))
+    story.append(Spacer(1, 6))
 
-    # Pilot Success Criteria / Conditions for Reconsideration
+    # 4. Conditions Before Expansion
+    story.append(Paragraph("Conditions Before Expansion", s_h))
+    p_cond_intro = ParagraphStyle("ci", parent=s_body, fontSize=8.7, leading=11.3, spaceAfter=2.5)
+    p_cond_bul = ParagraphStyle("cb_i", parent=s_body, fontSize=8.6, leading=11.1, leftIndent=9, firstLineIndent=-6, spaceAfter=2.2)
+    p_cond_end = ParagraphStyle("ce", parent=s_body, fontSize=8.6, leading=11.2, spaceBefore=1.5, spaceAfter=0)
     cond_box = Table(
-        [[Paragraph(
-            "<b>Conditions Before Any Expansion (Measurable Pilot Criteria):</b> "
-            "(1) Improved night variable contribution per assigned user (ITT) vs. control; "
-            "(2) Improved total operating contribution on piloted store-nights; "
-            "(3) Maintained customer repeat retention near baseline; and "
-            "(4) No material deterioration in cancellation rate or delivery speed on equal time thresholds (not only 15m vs. 10m SLA promise).",
-            s_body,
-        )]],
+        [[
+            Paragraph("Before expanding night delivery to additional stores or cities, Zippto should conduct a controlled pilot and evaluate the following success criteria:", p_cond_intro),
+        ], [
+            Paragraph("• <b>Improved customer-level profitability:</b> Night variable contribution per assigned customer must improve compared with the control group, using intention-to-treat (ITT) analysis.", p_cond_bul),
+        ], [
+            Paragraph("• <b>Improved operating profitability:</b> Total operating contribution across piloted store-nights must improve after accounting for variable and fixed operating costs.", p_cond_bul),
+        ], [
+            Paragraph("• <b>Sustained customer retention:</b> Customer repeat rates should remain close to the existing baseline, ensuring that profitability improvements do not come at the expense of customer engagement.", p_cond_bul),
+        ], [
+            Paragraph("• <b>Maintained service quality:</b> Cancellation rates and delivery speed should not materially deteriorate. Compare delivery performance using identical time thresholds rather than relying solely on different daytime and nighttime SLA promises.", p_cond_bul),
+        ], [
+            Paragraph("Expansion should be considered only when the pilot demonstrates improved financial performance while maintaining customer retention and operational reliability.", p_cond_end),
+        ]],
         colWidths=[184 * mm],
     )
     cond_box.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), LIGHT_BG),
         ("BOX", (0, 0), (-1, -1), 0.55, BORDER),
-        ("LINEBEFORE", (0, 0), (0, -1), 3.0, TEAL),
-        ("LEFTPADDING", (0, 0), (-1, -1), 9),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-        ("TOPPADDING", (0, 0), (-1, -1), 4.5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
+        ("LINEBEFORE", (0, 0), (0, -1), 3.2, TEAL),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 9),
+        ("TOPPADDING", (0, 0), (0, 0), 5),
+        ("BOTTOMPADDING", (0, 0), (0, 0), 2),
+        ("TOPPADDING", (0, 1), (0, -2), 1),
+        ("BOTTOMPADDING", (0, 1), (0, -2), 1.2),
+        ("TOPPADDING", (0, -1), (0, -1), 2),
+        ("BOTTOMPADDING", (0, -1), (0, -1), 5),
     ]))
     story.append(cond_box)
-    story.append(Spacer(1, 5.5))
-
-    # Compact Footer Notes
-    story.append(Paragraph(
-        f"<b>Forecast &amp; Sensitivity Note:</b> 4-week outlook (historical origin 22 Nov 2026; 23 Nov–20 Dec 2026) projects <b>{fc_ord:,.0f}</b> orders (empirical P10–P90: {fc_lo:,.0f}–{fc_hi:,.0f}) "
-        f"and {CUR}10.30 lakh fixed cost. Backtest WAPE (moving_avg_7): 3.96% at 14 days (4 folds); 4.51% at 28 days (2 folds). Not calibrated 95% PIs. "
-        f"<b>Sources:</b> Zippto Night Owl v1.1 (340,249 raw {ARROW} 316,981 clean delivered; 102,224 UTC{ARROW}IST; 13/13 recon &amp; 12/12 SQL checks PASS). "
-        f"Net Revenue = 0.22{MULT}(GMV{MINUS}discount)+delivery fee; contribution excludes corporate overhead (not company net profit). "
-        "Companion files: ANALYSIS_REPORT.pdf &amp; OFFICIAL_BUSINESS_ANSWERS.pdf.",
-        s_note,
-    ))
 
     doc.build(story)
 
@@ -1111,8 +1114,6 @@ def _build_analysis_story(data: dict[str, Any], st: dict[str, ParagraphStyle], t
         ["Bonus Coverage", "B1: Daytime Ordering Behaviour · B2: Four-Week Demand Forecast · B3: Ask NightOwl Data Assistant"],
         ["Companion Files", "CFO_MEMO.pdf (1-page M6) · OFFICIAL_BUSINESS_ANSWERS.pdf (standalone M3) · business_answers.csv"],
     ], [42, 128], st, bold_rows=(), font_size=10.2, hdr_font_size=10.8, pad_v=7.0, pad_h=8.0))
-    story.append(Spacer(1, 16))
-    story.append(Paragraph("Note: Official mandatory requirements total 100 points. Bonus requirements (internal IDs B1–B3) are evaluated collectively (up to 30 points total).", st["caption"]))
     story.append(PageBreak())
 
     # ---- PAGE 2: TABLE OF CONTENTS & REQUIREMENT COVERAGE ----
@@ -1662,7 +1663,7 @@ def build_analysis_report_pdf(data: dict[str, Any], path: Path) -> None:
     canvas_cls = _make_numbered_canvas(
         "NightOwl Intelligence — Final Analytical & Business Decision Report",
         "India AI Open Round 2",
-        "Zippto Night Owl v1.1 · Verified Analytical Evidence & Management Recommendations",
+        "",
     )
 
     def _new_doc(target_path: Path):
