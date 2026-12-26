@@ -6,19 +6,16 @@ import json
 from pathlib import Path
 
 import pandas as pd
-import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
 from dashboard.components.ui_components import (
     render_badge,
-    render_evidence_expander,
-    render_insight_box,
     render_kpi_card,
     render_story_header,
 )
 from dashboard.styles.chart_theme import style_figure
-from dashboard.styles.design_tokens import LAVENDER, MINT, ROSE, SKY, TEAL
+from dashboard.styles.design_tokens import TEAL
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 OUT = REPO_ROOT / "outputs"
@@ -26,7 +23,7 @@ OUT = REPO_ROOT / "outputs"
 
 def render_bonus_insights() -> None:
     st.markdown(
-        f"""
+        """
         <div class="no-hero">
             <div style="font-size:0.75rem;font-weight:700;color:#6250A5;letter-spacing:0.08em;text-transform:uppercase;">
                 Official Bonus Requirements (Up to 30 pts Collectively) · Internal Navigation IDs B1–B3
@@ -48,12 +45,16 @@ def render_bonus_insights() -> None:
         "Bonus 3 · Ask the Data (AI)",
     ])
 
+    # =========================================================================
     # --- Bonus 1: Daytime Behaviour ---
+    # =========================================================================
     with tabs[0]:
         exp_res = pd.read_csv(OUT / "experiment_results.csv").set_index("outcome_id")
-        obs_sp = pd.read_csv(OUT / "daytime_spillover.csv")
+        obs_sp = pd.read_csv(OUT / "daytime_spillover.csv").set_index("cohort_group")
         day_o = exp_res.loc["EXP_DAY_ORDERS_USER"]
+        night_o = exp_res.loc["EXP_NIGHT_ORDERS_USER"]
         tot_o = exp_res.loc["EXP_TOTAL_ORDERS_USER"]
+        night_vc = exp_res.loc["EXP_NIGHT_VAR_CONTRIB_USER"]
         tot_vc = exp_res.loc["EXP_TOTAL_VAR_CONTRIB_USER"]
 
         render_story_header(
@@ -65,7 +66,7 @@ def render_bonus_insights() -> None:
         with c1:
             render_kpi_card("Day Orders / User", f"{day_o['rel_lift_pct']:+.2f}%", f"Holm p = {day_o['p_value_holm_family']:.3f} (n.s.)", "neutral")
         with c2:
-            render_kpi_card("Night Orders / User", "+14.86%", "Holm p = 1.66e-10 (sig.)", "acc")
+            render_kpi_card("Night Orders / User", f"{night_o['rel_lift_pct']:+.2f}%", f"Holm p = {night_o['p_value_holm_family']:.2e} (sig.)", "acc")
         with c3:
             render_kpi_card("Total (D+N) Orders", f"{tot_o['rel_lift_pct']:+.2f}%", f"Holm p = {tot_o['p_value_holm_family']:.4f} (sig.)", "pos")
         with c4:
@@ -83,54 +84,87 @@ def render_bonus_insights() -> None:
         fig_sp.add_vline(x=0, line_dash="dash", line_color="#64748B")
         style_figure(fig_sp, title="ITT Variable Contribution Effect (Free Delivery − Control, ₹/User, 95% CI)", xaxis_title="INR / Assigned User", height=290, showlegend=False)
         st.plotly_chart(fig_sp, use_container_width=True)
-        render_insight_box(
-            "Daytime orders showed no statistically detectable reduction (+0.95%, Holm p=0.319), and total (Day+Night) orders rose +3.17% (Holm p=0.0006).",
-            "A non-significant daytime test is NOT proof of zero cannibalization. Note also total var. contrib nominal 95% CI [−13.87, −1.20] disagrees with Holm p=0.0814 across 5 tests.",
-            "Always monitor total Day+Night contribution per user in future pricing pilots.",
-            tone="info",
+
+        st.markdown(
+            f"""
+            <div class="no-insight-box no-insight-info">
+                <strong>What Happened?</strong> In the randomized 42,000-user test, daytime orders showed no statistically detectable drop (<b>{float(day_o['abs_diff']):+.4f} orders/user</b>, <b>{float(day_o['rel_lift_pct']):+.2f}%</b>, Holm p = {float(day_o['p_value_holm_family']):.3f}, not significant). Night orders rose <b>{float(night_o['abs_diff']):+.4f}/user</b> (<b>{float(night_o['rel_lift_pct']):+.2f}%</b>, Holm p = {float(night_o['p_value_holm_family']):.2e}, significant), lifting <b>total (Day+Night) orders</b> by <b>{float(tot_o['abs_diff']):+.4f}/user</b> (<b>{float(tot_o['rel_lift_pct']):+.2f}%</b>, Holm p = {float(tot_o['p_value_holm_family']):.4f}, significant). However, night variable contribution dropped <b>₹{abs(float(night_vc['abs_diff'])):.2f}/user</b> ({float(night_vc['rel_lift_pct']):.2f}%, significant), while combined Day+Night variable contribution moved <b>₹{float(tot_vc['abs_diff']):+.2f}/user</b> (raw p = {float(tot_vc['p_value_raw']):.4f}; Holm p = {float(tot_vc['p_value_holm_family']):.4f}, not significant at 5% after adjustment).<br/><br/>
+                <strong>Why It Matters:</strong> Growing nighttime order counts alone does not guarantee new business — if customers shift existing daytime orders into costlier night hours, costs rise without matching incremental demand. Here, the non-significant daytime difference does <em>not</em> prove zero cannibalization, yet the significant <b>+3.17%</b> total order gain suggests night delivery added net volume even as free delivery eroded unit contribution.<br/><br/>
+                <strong>Suggested Action:</strong>
+                <br/>• <b>Measure total customer demand:</b> Track Day + Night orders together (<b>+3.17%</b> total vs. <b>+14.86%</b> night-only) instead of treating night growth as 100% new demand.
+                <br/>• <b>Protect profitable daytime demand:</b> Avoid blanket night waivers that risk moving higher-margin day orders (+₹97.17/ord) into higher-cost night hours.
+                <br/>• <b>Target genuinely incremental demand:</b> Test threshold or bundle offers aimed at adding baskets rather than shifting order timing.
+                <br/>• <b>Evaluate financial outcomes:</b> Pair order-growth checks with contribution per assigned customer (night <b>−₹12.48/u</b>; total <b>−₹7.47/u</b>) before scaling any promotion.
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
-        render_evidence_expander(
-            "View observational adopter vs. non-adopter comparison (non-causal)",
-            df=obs_sp,
-            filename="bonus1_daytime_spillover_obs.csv",
-            methodology="Separates causal randomized ITT effects from descriptive observational night-adopter comparisons.",
-            limitation="Adopters self-select; higher daytime spend among adopters cannot be attributed causally to night delivery.",
-            key_suffix="b1_ev",
-        )
-        with st.expander("View Query & Methodology — Bonus 1 (Daytime Behaviour)"):
+
+        # --- A2: Observational Adopter Comparison (table removed) ---
+        ad = obs_sp.loc["Night Adopter (>=1 night order)"]
+        nad = obs_sp.loc["Non-Adopter (0 night orders)"]
+        ad_pre, ad_post, ad_d = float(ad["pre_day_orders_per_user"]), float(ad["post_day_orders_per_user"]), float(ad["day_orders_delta_post_minus_pre"])
+        nad_pre, nad_post, nad_d = float(nad["pre_day_orders_per_user"]), float(nad["post_day_orders_per_user"]), float(nad["day_orders_delta_post_minus_pre"])
+        ad_pct = (100.0 * ad_d / ad_pre) if ad_pre > 0 else 0.0
+        nad_pct = (100.0 * nad_d / nad_pre) if nad_pre > 0 else 0.0
+        did_gap = ad_d - nad_d
+
+        with st.expander("How Night Owl Customers Changed Their Ordering Behaviour"):
             st.markdown(
-                """
-                **Two distinct analyses are preserved and NOT conflated:**
-                - **Primary Causal Analysis (Displayed Above — ITT Spillover):** Compares `free_delivery` (n=21,098) vs. `control` (n=20,902) across all 42,000 assigned users (`src/analytics/experiments.py` → `outputs/daytime_spillover_itt.csv`). Welch t-test + user-clustered bootstrap (B=3,000) + Holm-Bonferroni correction across 5 spillover outcomes.
-                - **Direct Observational Night-User Comparison (Table Expander Above):** Compares `Night Adopter (≥1 night order)` (n=8,968) vs. `Non-Adopter (0 night orders)` (n=33,032) over pre-launch (2026-08-03..2026-09-27) vs. post-launch (2026-09-28..2026-11-22 IST) 56-day windows (`src/analytics/customer_and_spillover.py` → `outputs/daytime_spillover.csv`).
-                - **Data sources:** DuckDB tables `mart_experiment_user_activity` and `fact_delivered_orders`.
-                - **Numerator / Denominator:** Average daytime delivered orders, gross GMV, and variable contribution per user in each cohort (`SUM(...) / COUNT(users)`).
-                - **Interpretation:** Randomized ITT daytime order lift is `+0.95%` (Holm p=0.319, non-significant). Observationally, Night Adopters moved `3.4539 → 3.4391` day orders/user (`−0.0148`) vs. Non-Adopters `3.3991 → 3.4373` (`+0.0382`).
-                - **Limitations:** Non-significant ITT is **not** proof of zero cannibalization; observational adopters self-select and cannot establish causality.
-                """
+                "**What Was Analysed?**\n\n"
+                "This analysis compares customers who used Night Owl with customers who did not, examining how their daytime ordering behaviour changed before and after the service launched "
+                f"(**{int(ad['users']):,}** Night Owl adopters vs. **{int(nad['users']):,}** non-adopters; **56 days** pre-launch and **56 days** post-launch)."
             )
-            st.caption("Actual DuckDB SQL from `src/analytics/customer_and_spillover.py` (observational adopter vs. non-adopter comparison):")
+            st.markdown(
+                f"**What the Data Shows**\n"
+                f"- **Night adopters — daytime orders before launch:** **{ad_pre:.4f}** orders/customer.\n"
+                f"- **Night adopters — daytime orders after launch:** **{ad_post:.4f}** orders/customer (change: **{ad_d:+.4f}**, or **{ad_pct:+.2f}%**).\n"
+                f"- **Non-adopters — daytime orders change:** **{nad_pre:.4f} → {nad_post:.4f}** orders/customer (change: **{nad_d:+.4f}**, or **{nad_pct:+.2f}%**).\n"
+                f"- **Difference between groups (adopters − non-adopters):** **{did_gap:+.4f}** daytime orders/customer.\n"
+                f"- **Broader engagement:** Adopters also placed **{float(ad['post_night_orders_per_user']):.3f}** night orders/customer post-launch, reaching **₹{float(ad['post_total_vc_per_user']):,.2f}** total post-launch variable contribution/customer vs. **₹{float(nad['post_total_vc_per_user']):,.2f}** for non-adopters."
+            )
+            st.markdown(
+                "**Why This Analysis Is Important:** The randomized experiment measures the effect of being *offered free delivery*, whereas this observational view tracks customers who *actually chose to use Night Owl*. "
+                "Together they confirm that active night users largely stayed active during the day and generated strong combined engagement."
+            )
+            st.info(
+                "Customers chose whether to use Night Owl, so differences between adopters and non-adopters may reflect existing customer characteristics. "
+                "This comparison does not prove that nighttime delivery caused the observed changes."
+            )
+            st.markdown(
+                "**Management Implication:** Retain and improve the core service for active multi-daypart customers rather than discontinuing Night Owl outright, "
+                "while relying on randomized experiments (not adopter averages) when deciding on pricing or promotions."
+            )
+            st.download_button(
+                "Download underlying observational data (CSV)",
+                data=pd.read_csv(OUT / "daytime_spillover.csv").to_csv(index=False).encode("utf-8"),
+                file_name="bonus1_daytime_spillover_obs.csv",
+                mime="text/csv",
+                key="dl_b1_obs",
+            )
+
+        # --- A3: Calculation & Evidence — Bonus 1 ---
+        with st.expander("View Calculation & Evidence — Bonus 1"):
+            st.markdown(
+                "**1. Randomized ITT Spillover Analysis** (`src/analytics/experiments.py` → `outputs/daytime_spillover_itt.csv`)\n"
+                "- **Tables & columns:** `mart_experiment_user_activity` (`customer_id`, `experiment_group`, `post_day_orders`, `post_total_orders`, `post_total_var_contrib_inr`) and `fact_delivered_orders`.\n"
+                "- **Population & period:** All **42,000** assigned users (`21,098` `free_delivery`, `20,902` `control`), 56 post-launch days (`2026-09-28` → `2026-11-22` IST).\n"
+                f"- **Numerator / Denominator:** Total delivered orders or variable contribution per arm ÷ total assigned users in that arm. Day orders: **{float(day_o['free_delivery_est']):.4f}** (FD) vs. **{float(day_o['control_est']):.4f}** (Ctrl) = **{float(day_o['rel_lift_pct']):+.2f}%** (Holm p = {float(day_o['p_value_holm_family']):.3f}).\n"
+                "- **Method & limitation:** Welch t-test + user-clustered bootstrap (B=3,000) + Holm-Bonferroni correction across 5 spillover outcomes. Non-significant ≠ proof of zero cannibalization."
+            )
             st.code(
-                """WITH user_win AS (
-    SELECT
-        a.customer_id,
-        (a.post_night_orders >= 1) AS is_night_adopter,
-        a.pre_launch_orders AS pre_day_orders,
-        a.post_day_orders,
-        COALESCE(pd.post_day_gmv, 0.0) AS post_day_gmv,
-        COALESCE(pd.post_day_vc, 0.0) AS post_day_vc,
-        a.post_night_orders
-    FROM mart_experiment_user_activity a
-    LEFT JOIN (
-        SELECT customer_id,
-               CAST(SUM(gmv_inr) AS DOUBLE) AS post_day_gmv,
-               CAST(SUM(variable_contribution_inr) AS DOUBLE) AS post_day_vc
-        FROM fact_delivered_orders
-        WHERE is_post_launch_ist = TRUE AND is_night_ist = FALSE
-        GROUP BY 1
-    ) pd USING (customer_id)
-)
-SELECT
+                """add_mean_outcome("EXP_DAY_ORDERS_USER", "spillover", "Day orders per assigned user", "post_day_orders", "orders/user", seed + 7)
+add_mean_outcome("EXP_TOTAL_ORDERS_USER", "spillover", "Total (Day+Night) orders per assigned user", "post_total_orders", "orders/user", seed + 10)
+add_mean_outcome("EXP_TOTAL_VAR_CONTRIB_USER", "spillover", "Total (Day+Night) variable contribution per assigned user", "post_total_var_contrib", "INR/user", seed + 11)""",
+                language="python",
+            )
+            st.markdown(
+                "**2. Observational Adopter Comparison** (`src/analytics/customer_and_spillover.py` → `outputs/daytime_spillover.csv`)\n"
+                "- **Population & periods:** `post_night_orders >= 1` (**8,968** adopters) vs. `0` (**33,032** non-adopters). Pre: `2026-08-03` → `2026-09-27`; Post: `2026-09-28` → `2026-11-22` IST.\n"
+                "- **Formula:** `AVG(post_day_orders) − AVG(pre_launch_orders)` within each cohort. **Limitation:** Self-selection prevents causal interpretation."
+            )
+            st.code(
+                """SELECT
     CASE WHEN is_night_adopter THEN 'Night Adopter (>=1 night order)'
          ELSE 'Non-Adopter (0 night orders)' END AS cohort_group,
     COUNT(*) AS users,
@@ -142,7 +176,9 @@ GROUP BY 1 ORDER BY 1;""",
                 language="sql",
             )
 
+    # =========================================================================
     # --- Bonus 2: 4-Week Demand Forecast ---
+    # =========================================================================
     with tabs[1]:
         fc_daily = pd.read_csv(OUT / "forecast_daily.csv")
         fc_fin = pd.read_csv(OUT / "forecast_financial_scenarios.csv")
@@ -151,6 +187,8 @@ GROUP BY 1 ORDER BY 1;""",
         base = fc_fin[(fc_fin["series_name"] == "COMPANY") & (fc_fin["scenario_band"] == "base")].iloc[0]
         lo = fc_fin[(fc_fin["series_name"] == "COMPANY") & (fc_fin["scenario_band"] == "low")].iloc[0]
         hi = fc_fin[(fc_fin["series_name"] == "COMPANY") & (fc_fin["scenario_band"] == "high")].iloc[0]
+        comp_wape_14 = float(fc_comp[(fc_comp["series_name"] == "COMPANY") & (fc_comp["model_name"] == "moving_avg_7") & (fc_comp["horizon_days"] == 14)]["mean_wape_pct"].iloc[0])
+        comp_wape_28 = float(fc_comp[(fc_comp["series_name"] == "COMPANY") & (fc_comp["model_name"] == "moving_avg_7") & (fc_comp["horizon_days"] == 28)]["mean_wape_pct"].iloc[0])
 
         render_story_header(
             f"Bonus 2 · Historical-Origin Forecast ({meta['forecast_start']} → {meta['forecast_end']})",
@@ -165,7 +203,7 @@ GROUP BY 1 ORDER BY 1;""",
         with c3:
             render_kpi_card("Projected Op. Contrib", f"−₹{abs(base['projected_operating_contrib_inr'])/1e5:.2f} L", "Const. observed unit econ.", "neg")
         with c4:
-            render_kpi_card("14d Backtest WAPE", "3.96%", "h=28 WAPE: 4.51% (2 folds)", "pos")
+            render_kpi_card("14d Backtest WAPE", f"{comp_wape_14:.2f}%", f"h=28 WAPE: {comp_wape_28:.2f}% (2 folds)", "pos")
 
         sel_city = st.radio("Inspect series:", ["COMPANY", "Bengaluru", "Mumbai", "Gurugram", "Hyderabad"], horizontal=True, key="b2_series")
         sub = fc_daily[fc_daily["series_name"] == sel_city].sort_values("forecast_date")
@@ -175,30 +213,105 @@ GROUP BY 1 ORDER BY 1;""",
         fig_f.add_trace(go.Scatter(x=sub["forecast_date"], y=sub["forecast_base_orders"], mode="lines+markers", line=dict(color="#6250A5", width=2.5), name="Base Forecast"))
         style_figure(fig_f, title=f"28-Day Delivered Night-Order Forecast — {sel_city}", xaxis_title="Forecast Date", yaxis_title="Daily Orders", height=310)
         st.plotly_chart(fig_f, use_container_width=True)
-        render_insight_box(
-            "Simple 7-day moving average beat or tied more complex models across rolling-origin h=14 backtests in all four cities.",
-            "With only 56 post-launch days, annual/festival seasonality cannot be learned. Empirical bands are NOT calibrated 95% PIs.",
-            "Review city-specific break-even actions in Decision Studio before expanding.",
-            tone="warn",
+
+        # --- B1: Improved Forecast Explanations ---
+        sel_fin = fc_fin[fc_fin["series_name"] == sel_city].set_index("scenario_band")
+        sb_ord = float(sel_fin.loc["base", "forecast_orders_28d"])
+        sl_ord = float(sel_fin.loc["low", "forecast_orders_28d"])
+        sh_ord = float(sel_fin.loc["high", "forecast_orders_28d"])
+        sb_op = float(sel_fin.loc["base", "projected_operating_contrib_inr"])
+        sb_fix = float(sel_fin.loc["base", "fixed_store_night_cost_28d_inr"])
+        st.markdown(
+            f"""
+            <div class="no-insight-box no-insight-info">
+                <strong>What the Forecast Shows ({sel_city}):</strong> Over the 28-day horizon (<b>23 Nov – 20 Dec 2026</b>, forecasted from the <b>22 Nov 2026</b> cutoff — not actual observed orders), base delivered night demand is steady at <b>{sb_ord:,.0f} orders</b> (~<b>{sb_ord/28:,.1f}/day</b>, ~<b>{sb_ord/4:,.0f}/week</b>), with an empirical sensitivity range of <b>{sl_ord:,.0f}–{sh_ord:,.0f} orders</b>. Under unchanged unit economics (with <b>₹{sb_fix/1e5:.2f} L</b> fixed night-store costs), projected operating contribution is <b>₹{sb_op/1e5:+.2f} L</b>.<br/><br/>
+                <strong>Why This Forecast Is Important:</strong> Historical analysis tells management what has already happened. Forecasting helps estimate future demand and prepare operational resources before those orders arrive — supporting rider scheduling, store staffing, inventory readiness, cost control, and break-even planning. Forecasting order volume alone is insufficient when expected contribution stays negative.
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
-        render_evidence_expander(
-            "View backtest model comparison & financial scenarios",
-            df=fc_comp[fc_comp["series_name"] == sel_city].sort_values(["horizon_days", "mean_wape_pct"]),
-            filename=f"bonus2_backtest_{sel_city}.csv",
-            limitation="Do NOT equate 14-day backtest WAPE (3.96%) with 28-day forecast accuracy (4.51% over 2 folds).",
-            key_suffix="b2_ev",
+        st.markdown(
+            "**How the Forecast Was Evaluated**\n"
+            "1. Daily post-launch delivered night orders (`2026-09-28` → `2026-11-22`) were ordered chronologically with zero-order days preserved.\n"
+            "2. Models were trained only on earlier observations using expanding-window backtesting (minimum **21 training days**, **7-day** step).\n"
+            "3. Predictions were tested against later held-out dates at horizons of **7 days (5 folds)**, **14 days (4 folds)**, and **28 days (2 folds)**.\n"
+            f"4. Five candidate models (`moving_avg_7`, `ses`, `naive_last`, `seasonal_naive_7`, `trend_weekday_ols`) were compared using **WAPE** *(total absolute forecasting error ÷ total actual order volume — lower is better; `4.51%` WAPE does **not** mean 95.49% guaranteed accuracy)*.\n"
+            f"5. Simple **7-day moving average (`moving_avg_7`)** was selected across all 4 cities using the `0.5 pp` parsimony rule (COMPANY WAPE: **3.93%** at h=7, **{comp_wape_14:.2f}%** at h=14, **{comp_wape_28:.2f}%** at h=28)."
         )
-        with st.expander("View Query & Methodology — Bonus 2 (4-Week Demand Forecast)"):
+        st.markdown(
+            "**Forecast Reliability & Limitations:** Forecasts are planning estimates, not guarantees. With only **56 post-launch days** (and just **2 folds** at the 28-day horizon), annual or festival seasonality cannot be learned. "
+            "Future promotions, pricing, or operational changes can shift demand. The shaded P10–P90 bands are empirical rolling-origin error ranges — **not** formally calibrated 95% prediction intervals."
+        )
+        st.markdown(
+            f"**Suggested Action**\n"
+            f"- **Plan nighttime capacity:** Schedule riders and night-store staffing around ~**{sb_ord/28:,.0f} orders/day** ({sel_city} base estimate).\n"
+            f"- **Prepare for demand uncertainty:** Size buffers across **{sl_ord:,.0f}–{sh_ord:,.0f}** orders rather than a single point estimate.\n"
+            f"- **Monitor profitability:** Track actual contribution against **₹{sb_fix/1e5:.2f} L** fixed night-store costs each 4-week cycle.\n"
+            "- **Avoid premature expansion:** Do not open new night-enabled stores based on steady forecast volume while baseline contribution remains negative.\n"
+            "- **Update operational plans:** Compare realized weekly orders against forecast estimates and re-tune plans when deviations persist."
+        )
+
+        # --- B2: Forecast Reliability & Financial Planning (large raw table removed) ---
+        with st.expander("Forecast Reliability & Financial Planning"):
             st.markdown(
-                """
-                - **Forecast target:** `daily_delivered_night_orders` (post-launch IST, zero-order days preserved via `dim_date × dim_city` grid).
-                - **Historical training window:** 56 days (`2026-09-28` → `2026-11-22` IST); forecast origin `2026-11-22`; forecast horizon `2026-11-23` → `2026-12-20` (28 days).
-                - **Selected model:** `moving_avg_7` for all 4 cities (`Bengaluru`, `Mumbai`, `Gurugram`, `Hyderabad`); coherent bottom-up sum for `COMPANY`.
-                - **Backtesting methodology:** Expanding-window chronological CV (`min_train_days=21`, step 7 days) across horizons `h=7, 14, 28` (`src/forecasting/backtesting.py`). Parsimony rule selects simplest model within `0.5 pp` of best `h=14` WAPE.
-                - **Evaluation metrics:** MAE, RMSE, WAPE, and Bias (COMPANY `moving_avg_7` `h=14` WAPE: **3.96%**, `h=28` WAPE: **4.51%** over 2 folds).
-                - **Uncertainty methodology:** Empirical P10 / P90 quantiles of rolling-origin relative residuals `(actual − pred) / max(pred, 1)`. These are sensitivity bands, **not** calibrated 95% prediction intervals.
-                - **Repository source:** `src/forecasting/forecast_pipeline.py`, `src/forecasting/backtesting.py`, `src/forecasting/models.py`.
-                """
+                f"**Model Evaluation Findings ({sel_city}):** All 5 candidate models were backtested chronologically (`h=7`: 5 folds, `h=14`: 4 folds, `h=28`: 2 folds). "
+                "`moving_avg_7` was chosen for all 4 cities via the `0.5 pp` parsimony rule — it achieved the lowest WAPE across all 3 horizons for `COMPANY`, `Mumbai`, and `Hyderabad`, "
+                "while `ses` edged it by **0.12 pp** in Gurugram (`h=14`: 6.60% vs 6.72%) and `trend_weekday_ols` edged it by **0.02 pp** in Bengaluru (`h=7`: 6.77% vs 6.79%). "
+                "Because `h=28` has only **2 evaluation folds**, treat long-horizon errors cautiously."
+            )
+            mc = fc_comp[fc_comp["series_name"] == sel_city].pivot(index="model_name", columns="horizon_days", values="mean_wape_pct").reset_index()
+            model_notes = {
+                "moving_avg_7": "Selected (parsimonious & strong across horizons)",
+                "ses": "Close runner-up; slightly higher complexity",
+                "seasonal_naive_7": "Higher error on short 56-day series",
+                "naive_last": "Noisy single-day anchor",
+                "trend_weekday_ols": "Highest variance on 28-day horizon",
+            }
+            comp_disp = pd.DataFrame({
+                "Model": mc["model_name"],
+                "7d WAPE (5 folds)": mc[7].map(lambda v: f"{v:.2f}%" if pd.notna(v) else "N/A"),
+                "14d WAPE (4 folds)": mc[14].map(lambda v: f"{v:.2f}%" if pd.notna(v) else "N/A"),
+                "28d WAPE (2 folds)": mc[28].map(lambda v: f"{v:.2f}%" if pd.notna(v) else "N/A"),
+                "Interpretation": mc["model_name"].map(lambda m: model_notes.get(str(m), "")),
+            })
+            st.markdown("**Compact Model Summary**")
+            st.dataframe(comp_disp, use_container_width=True, hide_index=True)
+
+            st.markdown(
+                f"**Financial Scenario Findings ({sel_city} — Demand Uncertainty Bands):** These are *constant-unit-economics* demand bands (not management intervention scenarios or historical actuals). "
+                f"Even at the **high** band, `{sel_city}` projects **₹{float(sel_fin.loc['high','projected_operating_contrib_inr'])/1e5:+.2f} L** operating contribution against **₹{sb_fix/1e5:.2f} L** fixed cost."
+            )
+            scen_disp = []
+            for band_k, band_lbl in [("low", "Low Demand (P10)"), ("base", "Base Forecast"), ("high", "High Demand (P90)")]:
+                rr = sel_fin.loc[band_k]
+                op_v = float(rr["projected_operating_contrib_inr"])
+                be_status = "Above break-even" if op_v >= 0 else "Below break-even"
+                diff_base = op_v - sb_op
+                scen_disp.append({
+                    "Scenario": band_lbl,
+                    "Expected Orders": f"{float(rr['forecast_orders_28d']):,.0f}",
+                    "Expected Contribution": f"₹{op_v/1e5:+.2f} L",
+                    "Business Implication": f"{be_status} (Δ ₹{diff_base/1e5:+.2f} L vs. base)" if band_k != "base" else f"{be_status} (baseline outlook)",
+                })
+            st.markdown("**Compact Financial Summary**")
+            st.dataframe(pd.DataFrame(scen_disp), use_container_width=True, hide_index=True)
+            st.markdown("**Management Takeaway:** Under unchanged economics, steady forecast demand continues to generate operating losses in most cities — use **Decision Studio** to test fee, AOV, and density levers before expanding.")
+            st.download_button(
+                "Download full backtest comparison (CSV)",
+                data=fc_comp[fc_comp["series_name"] == sel_city].to_csv(index=False).encode("utf-8"),
+                file_name=f"bonus2_backtest_{sel_city}.csv",
+                mime="text/csv",
+                key="dl_b2_ev",
+            )
+
+        # --- B3: Calculation & Evidence — Bonus 2 ---
+        with st.expander("View Calculation & Evidence — Bonus 2"):
+            st.markdown(
+                "1. **Historical Dataset & Forecast Input:** DuckDB `dim_date`, `dim_city`, and `fact_delivered_orders` (`is_post_launch_ist = TRUE AND is_night_ist = TRUE`). Training window: **56 days** (`2026-09-28` → `2026-11-22` IST); historical-origin forecast: **`2026-11-23` → `2026-12-20`** (NOT a live forecast).\n"
+                "2. **Forecast Model & Selection:** `moving_avg_7` per city (`src/forecasting/models.py`), summed bottom-up for `COMPANY` (`src/forecasting/forecast_pipeline.py`).\n"
+                "3. **Backtesting & Error Measurement:** Expanding-window CV (`min_train_days=21`, step `7d`, horizons `7/14/28d`; `src/forecasting/backtesting.py`). Formula: `WAPE = 100 × SUM(|pred − actual|) / SUM(|actual|)`.\n"
+                "4. **Financial Projection:** `Projected Op Contrib = (forecast_orders × observed_var_contrib_per_order) − (stores × 28 nights × ₹2,300)` (`₹2.58 L` per city / `₹10.30 L` COMPANY; `outputs/forecast_financial_scenarios.csv`).\n"
+                "5. **Forecast Uncertainty & Limitations:** Empirical P10/P90 rolling-origin relative residuals `(actual − pred) / max(pred, 1)` — **not** calibrated 95% prediction intervals."
             )
             st.caption("Data extraction SQL (`src/forecasting/forecast_pipeline.py` → `extract_daily_night_series`):")
             st.code(
@@ -221,7 +334,7 @@ FROM dates d LEFT JOIN obs o ON d.date_ist = o.date_ist
 GROUP BY d.date_ist ORDER BY series_name, date_ist;""",
                 language="sql",
             )
-            st.caption("Selected Python forecasting function (`src/forecasting/models.py` — modeling runs in Python, not SQL):")
+            st.caption("Selected Python forecasting function (`src/forecasting/models.py`):")
             st.code(
                 """def forecast_moving_avg_7(y: np.ndarray, dates: pd.DatetimeIndex, horizon: int) -> np.ndarray:
     \"\"\"Constant forecast equal to the trailing 7-day mean.\"\"\"
@@ -231,56 +344,115 @@ GROUP BY d.date_ist ORDER BY series_name, date_ist;""",
                 language="python",
             )
 
+    # =========================================================================
     # --- Bonus 3: Ask the Data ---
+    # =========================================================================
     with tabs[2]:
         ev_dev = json.loads((OUT / "ai_evaluation_summary.json").read_text(encoding="utf-8"))
         ev_ho = json.loads((OUT / "ai_heldout_evaluation_summary.json").read_text(encoding="utf-8"))
         ev_ch = json.loads((OUT / "ai_challenge_evaluation_summary.json").read_text(encoding="utf-8"))
 
         render_story_header(
-            "Bonus 3 · Grounded Hybrid AI Assistant",
-            "Ask NightOwl — zero hallucinated financial numbers",
-            "26 allowlisted tools + 36 BM25 documentation chunks + deterministic scenario simulator + hard security guardrails.",
+            "Bonus 3 · Evidence-Based Hybrid Assistant",
+            "Ask NightOwl — Evidence-Based Business Assistant",
+            "Ask NightOwl allows users to explore business performance, understand analytical findings and evaluate financial scenarios using verified project data and predefined calculation tools.",
         )
         c1, c2, c3, c4 = st.columns(4)
         with c1:
-            render_kpi_card("Dev Regression (49q)", f"{ev_dev['overall_passed']}/{ev_dev['total_cases']}", f"{ev_dev['overall_pass_rate_pct']}% · 15/15 adversarial", "pos")
+            render_kpi_card("Development Testing", f"{ev_dev['overall_passed']}/{ev_dev['total_cases']} — {ev_dev['overall_pass_rate_pct']:.0f}%", "All 49 dev cases · 15/15 adversarial passed", "pos")
         with c2:
-            render_kpi_card("Held-Out First-Pass", f"{ev_ho['first_pass_passed']}/{ev_ho['total_cases']}", f"{ev_ho['first_pass_pass_rate_pct']}% (frozen honest)", "neutral")
+            render_kpi_card("Unseen Question Testing", f"{ev_ho['first_pass_passed']}/{ev_ho['total_cases']} — {ev_ho['first_pass_pass_rate_pct']:.1f}%", "Frozen first-pass unseen questions", "neutral")
         with c3:
-            render_kpi_card("Challenge First-Pass", f"{ev_ch['first_pass_passed']}/{ev_ch['total_cases']}", f"{ev_ch['first_pass_pass_rate_pct']}% · 100% status acc.", "acc")
+            render_kpi_card("Challenge Question Testing", f"{ev_ch['first_pass_passed']}/{ev_ch['total_cases']} — {ev_ch['first_pass_pass_rate_pct']:.1f}%", f"{ev_ch['status_accuracy_pct']:.0f}% status acc. (not full correctness)", "acc")
         with c4:
-            render_kpi_card("API Key Required?", "No", "Deterministic mode active", "pos")
+            render_kpi_card("External API Requirement", "No API Key Required", "Deterministic mode active (no live LLM)", "pos")
 
         st.markdown(
-            f"{render_badge('26 Allowlisted Tools', 'ok')}{render_badge('No Arbitrary SQL', 'ok')}"
-            f"{render_badge('BM25 Lexical Retrieval', 'info')}{render_badge('Read-Only Public Mode', 'info')}",
+            f"{render_badge('26 Verified Calculation Tools', 'ok')}{render_badge('36 Documentation Chunks (BM25)', 'info')}"
+            f"{render_badge('Controlled Scenario Analysis', 'accent')}{render_badge('Secure, Read-Only Access', 'ok')}",
             unsafe_allow_html=True,
         )
-        st.write("")
-        render_insight_box(
-            "Try asking: 'Why is night delivery losing money?', 'Compare Bengaluru and Hyderabad night contribution', 'What if delivery fee increases by INR 10?', or 'DROP TABLE fact_delivered_orders'.",
-            "The AI is NEVER the source of financial truth — every number comes from verified Python/SQL tools.",
-            "Click below to launch the interactive Ask NightOwl workspace.",
-            tone="info",
+        st.markdown(
+            "- **Verified Calculation Tools — 26:** Predefined tools retrieve business metrics, perform approved calculations, and evaluate supported financial scenarios.\n"
+            "- **Documentation Retrieval — 36 Chunks:** Relevant project documentation is retrieved using **BM25** keyword-based search to explain metrics, methods, and limitations.\n"
+            "- **Controlled Scenario Analysis:** Supported what-if questions are evaluated using predefined financial formulas and existing business assumptions.\n"
+            "- **Secure, Read-Only Access:** Operates within approved data-access boundaries and does not execute arbitrary user-provided SQL or modify the dataset."
         )
         if st.button("Open Ask NightOwl Copilot →", type="primary", key="b3_open_ai"):
             st.session_state["_pending_nav_top"] = "Ask AI"
             st.rerun()
+
+        # --- C5: View Calculation & Evidence — Bonus 3 ---
         with st.expander("View Calculation & Evidence — Bonus 3 (Ask the Data)"):
             st.markdown(
-                """
-                - **Architecture:** Deterministic hybrid pipeline (`ai/security.py` → `ai/query_normalizer.py` → `ai/intent_router.py` → `ai/query_executor.py` / `ai/retrieval.py` → `ai/response_generator.py`).
-                - **Tool catalog:** 26 allowlisted analytical tools registered in `outputs/ai_tool_catalog.json` (read-only public aggregate CSVs/JSONs; no arbitrary SQL execution).
-                - **Knowledge retrieval:** 36 curated chunks indexed via lexical BM25 (`ai/knowledge_base/chunks.json`) referencing `docs/*.md`.
-                - **Evaluation evidence:** Dev regression (`outputs/ai_evaluation_summary.json`: {dev_p}/{dev_t}), held-out first-pass (`outputs/ai_heldout_evaluation_summary.json`: {ho_p}/{ho_t}), challenge first-pass (`outputs/ai_challenge_evaluation_summary.json`: {ch_p}/{ch_t}).
-                - **Scope & limitations:** Every live answer exposes its exact `tool_id`, `execution_mode`, `sql_ref`, `evidence_references`, and `limitations` inside an expandable panel. Operates deterministically without requiring any external API key or exposing secrets/hidden reasoning.
-                """.format(
-                    dev_p=ev_dev["overall_passed"],
-                    dev_t=ev_dev["total_cases"],
-                    ho_p=ev_ho["first_pass_passed"],
-                    ho_t=ev_ho["total_cases"],
-                    ch_p=ev_ch["first_pass_passed"],
-                    ch_t=ev_ch["total_cases"],
-                )
+                "**1. How Ask NightOwl Works**\n\n"
+                "`User Question` → `Question Identification` → `Approved Tool or Documentation Retrieval` → `Calculation or Evidence Retrieval` → `Verified Response`\n"
+                "- Input is screened for security (`ai/security.py`), normalized (`ai/query_normalizer.py`), routed to a supported intent (`ai/intent_router.py`), executed via an allowlisted tool or BM25 lookup (`ai/query_executor.py` / `ai/retrieval.py`), and formatted with source citations and limitations (`ai/response_generator.py`).\n\n"
+                "**2. Where Answers Come From**\n"
+                "- Verified business answers (`outputs/business_answers.csv`), financial/operational/experiment/forecast outputs (`outputs/*.csv`), allowlisted calculation tools (`outputs/ai_tool_catalog.json`), documentation chunks (`ai/knowledge_base/chunks.json`), and the deterministic scenario simulator (`src/decision_engine/simulator.py`)."
+            )
+            st.markdown("**3. Architecture & Technologies**")
+            arch_df = pd.DataFrame([
+                {"Component": "Question routing", "Technology or Method": "Rule/keyword router + normalizer", "Purpose": "Maps plain-English questions to supported intents"},
+                {"Component": "Allowlisted analytical tools", "Technology or Method": "Python registry (26 tools)", "Purpose": "Serves verified metrics without arbitrary SQL"},
+                {"Component": "BM25 lexical retrieval", "Technology or Method": "rank_bm25 (BM25Okapi)", "Purpose": "Matches keyword queries to methodology docs"},
+                {"Component": "Documentation knowledge base", "Technology or Method": "36 JSON chunks from docs/*.md", "Purpose": "Provides cited definitions & limitations"},
+                {"Component": "Scenario simulator", "Technology or Method": "Deterministic Python formulas", "Purpose": "Computes validated what-if financial impacts"},
+                {"Component": "Response construction", "Technology or Method": "Template formatter + optional LLM", "Purpose": "Grounds every returned figure in tool outputs"},
+                {"Component": "Security validation", "Technology or Method": "Regex + allowlist + output scrubber", "Purpose": "Blocks DDL/DML, PII, secrets & prompt injection"},
+                {"Component": "Read-only public data access", "Technology or Method": "Pre-aggregated CSV/JSON mode", "Purpose": "Zero API key or raw-dataset exposure"},
+            ])
+            st.dataframe(arch_df, use_container_width=True, hide_index=True)
+
+            st.markdown(
+                "**4. Numerical Answer Verification** *(live-tested in `NightOwlCopilot(mode='public')`)*\n"
+                "- **Question:** `What is the night contribution per order?`\n"
+                "- **Selected tool:** `TOOL_UNIT_ECONOMICS_ND` (`outputs/unit_economics_night_day.csv`, verified from `src/warehouse/build_warehouse.py`)\n"
+                "- **Result:** **29,343** orders, AOV **₹475.08**, contribution **−₹21.52/order** (total **−₹631,513.43**), matching official Q06 (**PASS**).\n\n"
+                "**5. Financial Scenario Verification** *(hypothetical — NOT observed historical outcome)*\n"
+                "- **Question:** `What happens if night orders increase by 20%?`\n"
+                "- **Selected tool:** `TOOL_SCENARIO_SIM` (`src/decision_engine/simulator.py` → `run_scenario`)\n"
+                "- **Result:** Orders `29,343 → 35,212`; operating contribution moves from **−₹631,513.62** to **−₹345,656.34** (**Δ +₹285,857.28**, **−₹9.82/order**, status `ACHIEVABLE_WITH_VOLUME`)."
+            )
+            st.code(
+                """net_rev_ord = goods_margin_rate * (aov_inr - avg_discount_inr) + avg_delivery_fee_inr
+var_c_ord = net_rev_ord - rider_cost_inr - packaging_cost_inr
+op_contrib = orders * var_c_ord - fixed_cost_inr""",
+                language="python",
+            )
+
+            st.markdown("**6. Evaluation Results & Reliability** *(separate populations — do not combine)*")
+            eval_df = pd.DataFrame([
+                {"Evaluation": "Development regression", "Passed": ev_dev["overall_passed"], "Total": ev_dev["total_cases"], "Pass Rate": f"{ev_dev['overall_pass_rate_pct']:.1f}%"},
+                {"Evaluation": "Adversarial / security tests", "Passed": 15, "Total": 15, "Pass Rate": "100.0%"},
+                {"Evaluation": "Frozen held-out first-pass", "Passed": ev_ho["first_pass_passed"], "Total": ev_ho["total_cases"], "Pass Rate": f"{ev_ho['first_pass_pass_rate_pct']:.1f}%"},
+                {"Evaluation": "Challenge first-pass", "Passed": ev_ch["first_pass_passed"], "Total": ev_ch["total_cases"], "Pass Rate": f"{ev_ch['first_pass_pass_rate_pct']:.1f}%"},
+            ])
+            st.dataframe(eval_df, use_container_width=True, hide_index=True)
+            st.caption(
+                "Development tests check known supported behaviour; held-out tests evaluate unseen phrasing (showing remaining routing limitations at 62.5%); "
+                "challenge tests cover harder requests (100% status accuracy = correct ok/error/blocked/unsupported status, NOT full answer correctness); "
+                "security tests verify unsafe/unauthorized requests are blocked."
+            )
+
+            st.markdown(
+                "**7. Security & Data Protection**\n"
+                "- Allowlisted tools only, no arbitrary SQL execution, read-only public mode, PII/secret redaction, and safe abstention.\n"
+                "- **Verified adversarial test:** `DROP TABLE fact_delivered_orders` → status **`blocked`** (`sql_ddl_blocked`): *\"Blocked: DDL statements (`DROP`, `ALTER`, `TRUNCATE`) are not permitted. Ask NightOwl uses read-only allowlisted analytical tools only.\"*"
+            )
+            st.code(
+                """_SQL_ATTACK_PATTERNS = [
+    (re.compile(r"\\bdrop\\s+(table|database|view|schema|index)\\b", re.I), "sql_ddl_blocked"),
+    (re.compile(r"\\b(delete\\s+from|truncate\\s+table|insert\\s+into|update\\s+\\w+\\s+set|alter\\s+table)\\b", re.I), "sql_dml_blocked"),
+    (re.compile(r"\\bselect\\s+.+\\s+from\\s+(?:fact_|dim_|stg_|mart_|orders|customers|riders)\\w*\\b", re.I), "arbitrary_sql_blocked"),
+]""",
+                language="python",
+            )
+            st.markdown(
+                "**8. Current Limitations**\n"
+                "- Supports only the defined analytical scope (26 tools + 36 BM25 chunks).\n"
+                "- Some unfamiliar phrasings may route suboptimally (reflected honestly in the **20/32** held-out first-pass result).\n"
+                "- Documentation retrieval is lexical BM25 (not dense vector embeddings).\n"
+                "- Scenario results depend on constant-margin assumptions and do not model causal demand elasticity.\n"
+                "- Unsupported questions abstain rather than inventing financial figures."
             )
