@@ -28,6 +28,23 @@ def format_tool_summary(tool_id: str, exec_res: dict[str, Any]) -> str:
         )
 
     if tool_id == "TOOL_UNIT_ECONOMICS_ND":
+        if exec_res.get("filters", {}).get("metric") == "why_losing" and "Night" in sm:
+            n_row = next(r for r in rows if r["day_night_label"] == "Night")
+            d_row = next((r for r in rows if r["day_night_label"] == "Day"), None)
+            n_vc_ord = float(n_row["variable_contribution_inr"]) / int(n_row["delivered_orders"])
+            day_ctx = f" (vs. Day **+INR {float(d_row['contribution_per_order_inr']):,.2f}/order**)" if d_row else ""
+            return (
+                f"### Why Night Delivery Is Losing Money\n\n"
+                f"**Direct Answer:** Night delivery earns positive variable margin per order (**+INR {n_vc_ord:,.2f}/order**), "
+                f"but fixed store-night costs push total operating contribution negative (**INR {float(n_row['operating_contribution_inr']):,.2f}**, **INR {float(n_row['contribution_per_order_inr']):,.2f}/order**{day_ctx}).\n\n"
+                f"**Numerical Evidence (56 post-launch nights, {int(n_row['delivered_orders']):,} night orders):**\n"
+                f"- Net Revenue: **INR {float(n_row['net_revenue_inr'])/1e5:.2f} lakh** (AOV INR {float(n_row['aov_inr']):,.2f})\n"
+                f"- Variable Contribution (after rider & packaging): **+INR {float(n_row['variable_contribution_inr'])/1e5:.2f} lakh** (+INR {n_vc_ord:,.2f}/order)\n"
+                f"- Fixed Store-Night Costs (896 store-nights × ₹2,300): **−INR {float(n_row['fixed_store_night_cost_inr'])/1e5:.2f} lakh**\n"
+                f"- Final Operating Contribution: **INR {float(n_row['operating_contribution_inr'])/1e5:.2f} lakh** (**INR {float(n_row['contribution_per_order_inr']):,.2f}/order**)\n\n"
+                f"**Business Interpretation:** It is a **fixed-cost density problem** — lower night order volume across 16 open stores cannot absorb fixed overnight costs.\n\n"
+                f"**Suggested Action:** Focus on order density, AOV/fee discipline, and avoidable-cost review in low-density cities before expanding."
+            )
         parts = [
             f"**{k}:** {v['orders']:,} orders, AOV INR {v['aov_inr']:,.2f}, contrib **INR {v['contrib_per_order_inr']:,.2f}/order** (total INR {v['operating_contrib_inr']:,.2f})"
             for k, v in sm.items()
@@ -77,6 +94,22 @@ def format_tool_summary(tool_id: str, exec_res: dict[str, Any]) -> str:
     if tool_id == "TOOL_SLA_DELIVERY":
         if not rows:
             return "No SLA rows matched."
+        if exec_res.get("filters", {}).get("metric") == "why_faster":
+            tc = {
+                (r["city"], r["day_night_label"]): r
+                for r in sm.get("threshold_comparison", [])
+            }
+            ad = tc.get(("ALL_CITIES", "Day"), {})
+            an = tc.get(("ALL_CITIES", "Night"), {})
+            return (
+                f"### Why Day Delivery Is Faster (Despite Lower SLA %)\n\n"
+                f"**Direct Answer:** Night delivery shows higher on-time SLA compliance (**{float(an.get('on_time_vs_promised_pct', 0)):.2f}%** vs. **{float(ad.get('on_time_vs_promised_pct', 0)):.2f}%**), "
+                f"but **Day is {float(an.get('median_actual_min', 0)) - float(ad.get('median_actual_min', 0)):.0f} minutes faster** at the median (**{float(ad.get('median_actual_min', 0)):.0f}m** vs. **{float(an.get('median_actual_min', 0)):.0f}m**).\n\n"
+                f"**Why Both Happen Simultaneously:** Night orders have a uniform **15-minute** promised SLA vs. **10 minutes** during the day. "
+                f"On equal thresholds, Day outperforms Night at ≤10m (**{float(ad.get('within_10m_pct', 0)):.1f}% vs. {float(an.get('within_10m_pct', 0)):.1f}%**), "
+                f"≤15m (**{float(ad.get('within_15m_pct', 0)):.1f}% vs. {float(an.get('within_15m_pct', 0)):.1f}%**), and ≤20m (**{float(ad.get('within_20m_pct', 0)):.1f}% vs. {float(an.get('within_20m_pct', 0)):.1f}%**).\n\n"
+                f"**Suggested Action:** Track absolute speed thresholds alongside SLA %. Live rider shift/waiting-time logs are unavailable, so do not assume rider shortages caused the gap without telemetry."
+            )
         bits = [f"{r['city']} {r['day_night_label']}: {r['on_time_pct']:.2f}% on-time (median {r['median_min']}m vs {r['avg_promised_min']}m promise)" for r in rows[:4]]
         return "SLA & delivery speed — " + " | ".join(bits) + ". Day is faster than night on absolute thresholds (≤10m, ≤15m, ≤20m)."
 
@@ -175,10 +208,71 @@ def format_tool_summary(tool_id: str, exec_res: dict[str, Any]) -> str:
         return (
             f"**Hypothetical 1-store closure scenarios ({sm['city']}):** Net modeled impact ranges from "
             f"**INR {sm['min_impact_inr']:+,.2f}** (conservative) to **INR {sm['max_impact_inr']:+,.2f}** (optimistic). "
-            f"**UNVERIFIED operationally** pending avoidable-cost & transfer telemetry."
+            f"Note: Fixed costs are not automatically avoidable and demand transfer is unverified without distance & lease data."
         )
 
     if tool_id == "TOOL_RECOMMENDATIONS":
+        focus = sm.get("focus", "primary")
+        city = sm.get("city")
+        cg = sm.get("city_gaps", {})
+        if focus == "closure" and city and city in cg:
+            info = cg[city]
+            rng = sm.get("store_closure_range")
+            rng_txt = f"Illustrative 1-store closure scenarios range from **INR {rng[0]:+,.0f}** to **INR {rng[1]:+,.0f}** (UNVERIFIED operationally)." if rng else "Store-level closure savings depend on unverified avoidable-cost and demand-transfer rates."
+            rec_row = next((r for r in rows if city.lower() in str(r.get("scope", "")).lower()), None)
+            cls_lbl = rec_row["classification"] if rec_row else "REVIEW"
+            return (
+                f"### Store Closure Assessment — {city} (`{cls_lbl}`)\n\n"
+                f"**Recommendation:** Do **not** blindly shut down all {city} night stores without validating avoidable lease/shift costs and demand transfer. "
+                f"Evaluate selective consolidation or peak-hour coverage first.\n\n"
+                f"**Financial Evidence ({city} Night, 56 nights):**\n"
+                f"- Delivered orders: **{info['orders']:,}** · Variable contrib: **+INR {info['var_contrib_inr']/1e5:.2f} lakh**\n"
+                f"- Fixed store-night cost: **INR {info['fixed_inr']/1e5:.2f} lakh** (4 stores × 56 nights × ₹2,300)\n"
+                f"- Operating contrib: **INR {info['op_contrib_inr']/1e5:.2f} lakh** (**INR {info['cpo_inr']:,.2f}/order**)\n"
+                f"- Break-even gap: **+{info['add_orders']:,} orders (+{info['req_lift_pct']:.2f}%)**\n\n"
+                f"**Suggested Action:** {rec_row['recommended_action'] if rec_row else 'Audit avoidable costs before modifying store coverage.'} {rng_txt}\n\n"
+                f"**Limitations:** Fixed costs are not automatically 100% avoidable after closure, and demand may not transfer unchanged without distance/travel-time data."
+            )
+        if focus == "closure":
+            return (
+                f"### Recommendation: Restructure & Evaluate Selective Closures (Do Not Blindly Shut Down)\n\n"
+                f"**Direct Answer:** Evidence does **not** support a blanket shutdown of Night Owl. Instead, **retain and restructure** core markets while reviewing **selective store closures** in low-density cities after avoidable-cost validation.\n\n"
+                f"**Financial Evidence (56 post-launch nights):**\n"
+                f"- Night operating contribution: **INR {sm['night_op_contrib_inr']/1e5:.2f} lakh** (**INR {sm['night_cpo_inr']:,.2f}/order** across **{sm['night_orders']:,}** orders)\n"
+                f"- Variable contribution (before fixed costs): **+INR {sm['night_vc_per_order_inr']:,.2f}/order** (positive unit margin)\n"
+                f"- Fixed store-night costs: **INR {sm['night_fixed_inr']/1e5:.2f} lakh** ({sm['profitable_stores']}/{sm['total_stores']} night stores profitable)\n"
+                f"- Night customer repeat rate: **{sm['repeat_rate_pct']:.2f}%** (**{sm['retention_28d_pct']:.2f}%** within 28 complete days)\n\n"
+                f"**City-Level Strategy (Break-Even Demand Required):**\n"
+                f"- **Bengaluru (retain):** +{cg['Bengaluru']['add_orders']:,} orders (**+{cg['Bengaluru']['req_lift_pct']:.2f}%**; INR {cg['Bengaluru']['cpo_inr']:,.2f}/ord)\n"
+                f"- **Mumbai (retain):** +{cg['Mumbai']['add_orders']:,} orders (**+{cg['Mumbai']['req_lift_pct']:.2f}%**; INR {cg['Mumbai']['cpo_inr']:,.2f}/ord)\n"
+                f"- **Hyderabad (review):** +{cg['Hyderabad']['add_orders']:,} orders (**+{cg['Hyderabad']['req_lift_pct']:.2f}%**; INR {cg['Hyderabad']['cpo_inr']:,.2f}/ord)\n"
+                f"- **Gurugram (review):** +{cg['Gurugram']['add_orders']:,} orders (**+{cg['Gurugram']['req_lift_pct']:.2f}%**; INR {cg['Gurugram']['cpo_inr']:,.2f}/ord)\n\n"
+                f"**Suggested Action:** Protect Bengaluru & Mumbai while evaluating selective 4→2 or 4→3 consolidation and peak-hour windows in Gurugram & Hyderabad using store-level profitability and store-network scenarios.\n\n"
+                f"**Limitations:** Fixed store costs are not automatically avoidable after closure, and customer demand is not guaranteed to remain unchanged without customer coordinates and lease data."
+            )
+        if focus == "ops":
+            return (
+                f"### Improving Night Operations\n\n"
+                f"**Direct Answer:** Focus on **measurement & instrumentation first** before changing staffing or promising faster delivery times.\n\n"
+                f"**Key Actions:**\n"
+                f"- Track absolute speed thresholds (≤10m/≤15m) alongside promised SLA % (Night 15m vs Day 10m).\n"
+                f"- Add cancellation reason/initiator codes and refund-funding tags before attributing losses to riders.\n"
+                f"- Collect live rider shift schedules, online availability, and dispatch timestamps — waiting time and idle counts are **not** measured in the current dataset.\n\n"
+                f"**Source:** `outputs/strategic_recommendations.json` (`REC-OPS-001`), `outputs/operational_summary.csv`."
+            )
+        if "night_op_contrib_inr" in sm:
+            return (
+                f"### Primary Management Recommendation: RESTRUCTURE (Improve Before Expanding)\n\n"
+                f"**Direct Answer:** Retain core night delivery, **end blanket ₹25 free delivery** via a controlled pilot, and fix city-level store density **before expanding**.\n\n"
+                f"**Why This Recommendation? (Verified Evidence):**\n"
+                f"- **Financial contribution:** Night earns **+INR {sm['night_vc_per_order_inr']:,.2f}/order** before fixed costs, yet **INR {sm['night_fixed_inr']/1e5:.2f} lakh** fixed store-night costs create **INR {sm['night_op_contrib_inr']/1e5:.2f} lakh** (**INR {sm['night_cpo_inr']:,.2f}/order**) operating loss.\n"
+                f"- **Customer demand:** Official night repeat rate is **{sm['repeat_rate_pct']:.2f}%** (**{sm['retention_28d_pct']:.2f}%** 28d complete window), supporting restructuring rather than shutdown.\n"
+                f"- **Promotion effectiveness:** Free delivery lifted orders **+{sm['exp_freq_lift_pct']:.2f}%** vs. **+{sm['exp_be_lift_pct']:.2f}%** needed to break even, cutting night variable contribution **INR {sm['exp_vc_abs_inr']:.2f}/user ({sm['exp_vc_rel_pct']:.2f}%)**.\n"
+                f"- **City break-even gaps:** Bengaluru **+{cg['Bengaluru']['req_lift_pct']:.2f}%**, Mumbai **+{cg['Mumbai']['req_lift_pct']:.2f}%**, Hyderabad **+{cg['Hyderabad']['req_lift_pct']:.2f}%**, Gurugram **+{cg['Gurugram']['req_lift_pct']:.2f}%**.\n"
+                f"- **4-week outlook (historical origin):** Base **{sm['fc_orders_28d']:,.0f}** orders → projected **INR {sm['fc_op_contrib_inr']/1e5:.2f} lakh** loss if unchanged.\n\n"
+                f"**What Management Should Do:** Pilot ₹25 vs. ₹10 vs. free ≥ ₹599 minimum basket; grow density in Bengaluru & Mumbai; audit avoidable lease/shift costs in Gurugram & Hyderabad before any closure; instrument rider/cancellation telemetry.\n\n"
+                f"**Limitations:** Contribution ≠ full company net profit; store closure savings require unverified lease and travel-time data. All recommendations require human review."
+            )
         return f"Retrieved **{sm['count']}** strategic recommendations (`{', '.join(sm['ids'])}`). All require human review prior to execution."
 
     if tool_id == "TOOL_DATA_QUALITY":

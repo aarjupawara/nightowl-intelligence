@@ -24,6 +24,7 @@ from dashboard.components.financial_intelligence import render_financial_intelli
 from dashboard.components.operational_intelligence import render_operational_intelligence  # noqa: E402
 from dashboard.components.reports_hub import render_reports_hub  # noqa: E402
 from dashboard.components.story_mode import render_story_mode  # noqa: E402
+from dashboard.requirement_registry import GROUP_TITLES, REQUIREMENT_ENTRIES, search_requirements  # noqa: E402
 from src.config_loader import get_data_sources_config, get_project_config  # noqa: E402
 
 TOP_NAV = [
@@ -54,19 +55,7 @@ REPORTS_SUB = [
 ]
 
 QUICK_SEARCH_TARGETS: list[tuple[str, str, str | None, str | None]] = [
-    ("Profitability / Losses (Q06)", "Analytics", "Financial Intelligence", None),
-    ("Bengaluru / Mumbai / Gurugram / Hyderabad", "Analytics", "City Intelligence", None),
-    ("Compare Night vs Day / City vs City", "Analytics", "Comparison Workspace", None),
-    ("Free Delivery Experiment (Q12)", "Analytics", "Experiment Intelligence", None),
-    ("Repeat Rate & Retention (Q08)", "Analytics", "Customer Intelligence", None),
-    ("On-Time SLA & Refunds (Q05 / Q09)", "Analytics", "Operational Intelligence", None),
-    ("Break-Even & Scenarios", "Decision Studio", None, None),
-    ("4-Week Forecast & Daytime Bonus", "Bonus Insights", None, None),
-    ("Official 12 Answers (Q01–Q12)", "Business Answers", None, None),
-    ("Ask NightOwl AI Copilot", "Ask AI", None, None),
-    ("CFO Memo PDF & Analytical Report", "Reports", "CFO Memo & Downloads", None),
-    ("Data Trust & Cleaning Audit (Q10 / Q11)", "Reports", "Data Trust Center", None),
-    ("Metric Dictionary (Definitions & Formulas)", "Reports", "Metric Dictionary", None),
+    (e.quick_find_label, e.top_nav, e.sub_nav, e.question_id) for e in REQUIREMENT_ENTRIES
 ]
 
 # Legacy direct jump list (kept inside collapsed sidebar for power users & regression AppTest parity!)
@@ -181,16 +170,36 @@ def main() -> None:
             )
         with br_r:
             with st.popover("⌕ Quick Jump", width="stretch"):
-                qs = st.text_input("Find topic, city, or Q#", placeholder="e.g. Q06, forecast, city...", key="qj_in").strip().lower()
-                matches = [t for t in QUICK_SEARCH_TARGETS if not qs or qs in t[0].lower() or qs in t[1].lower()]
-                for lbl, top_t, sub_t, _ in matches[:8]:
-                    if st.button(lbl, key=f"qj_{lbl}", width="stretch"):
-                        st.session_state["_pending_nav_top"] = top_t
-                        if top_t == "Analytics" and sub_t:
-                            st.session_state["_pending_nav_sub_analytics"] = sub_t
-                        elif top_t == "Reports" and sub_t:
-                            st.session_state["_pending_nav_sub_reports"] = sub_t
-                        st.rerun()
+                qs = st.text_input(
+                    "Find requirement, Q#, bonus, or topic",
+                    placeholder="e.g. M2, Q6, B2, forecast, CFO, AI judgment...",
+                    key="qj_in",
+                ).strip()
+                grouped = search_requirements(qs)
+                total_matches = sum(len(v) for v in grouped.values())
+                if total_matches == 0:
+                    st.caption("No matching requirement or destination found.")
+                else:
+                    first_rendered = True
+                    for g_key in ("A", "B", "C", "D"):
+                        items = grouped[g_key]
+                        if not items:
+                            continue
+                        cls = "no-qf-group no-qf-group-first" if first_rendered else "no-qf-group"
+                        first_rendered = False
+                        st.markdown(f'<div class="{cls}">{GROUP_TITLES[g_key]}</div>', unsafe_allow_html=True)
+                        for entry in items:
+                            if st.button(entry.quick_find_label, key=f"qj_{entry.req_id}", width="stretch"):
+                                st.session_state["_pending_nav_top"] = entry.top_nav
+                                if entry.top_nav == "Analytics" and entry.sub_nav:
+                                    st.session_state["_pending_nav_sub_analytics"] = entry.sub_nav
+                                elif entry.top_nav == "Reports" and entry.sub_nav:
+                                    st.session_state["_pending_nav_sub_reports"] = entry.sub_nav
+                                if entry.question_id:
+                                    st.session_state["_pending_ba_q"] = entry.question_id
+                                st.rerun()
+                            if entry.supporting and (qs or g_key in {"A", "C"}):
+                                st.markdown(f'<div class="no-qf-sub">{entry.supporting}</div>', unsafe_allow_html=True)
 
     # Row 2: Clean SaaS Primary Navigation Bar
     with st.container(key="no_row_primary_nav"):

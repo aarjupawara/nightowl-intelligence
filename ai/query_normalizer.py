@@ -44,6 +44,7 @@ DOMAIN_VOCAB: tuple[str, ...] = (
     "rider", "riders", "store", "stores", "control", "treatment", "conversion", "interval", "confidence",
     "holiday", "penalty", "subsidy", "waiver", "waiving", "favorite", "opinion", "share", "night",
     "rates", "weeks", "clean", "cleaned", "losses", "loses", "actually", "idle",
+    "operations",
 )
 
 # Never alter these tokens (exact IDs, numbers, canonical short names, or unknown-city tests!).
