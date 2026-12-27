@@ -1,32 +1,79 @@
 {
   "product": "NightOwl Intelligence V7.0",
-  "phase": "Phase 8 Release Candidate",
+  "release_version": "v7.0-submission",
   "repo_url": "https://github.com/aarjupawara/nightowl-intelligence",
   "branch": "main",
-  "public_dashboard_url": "PENDING_USER_CONNECTION_AT_SHARE_STREAMLIT_IO",
-  "judge_question_bank": "docs/JUDGE_QUESTION_BANK.md",
-  "code_walkthrough_map": "docs/CODE_WALKTHROUGH_MAP.md",
-  "submission_checklist": "docs/FINAL_SUBMISSION_CHECKLIST.md",
-  "ai_challenge_first_pass": "outputs/ai_challenge_evaluation_summary.json",
-  "expanded_filter_verification": "outputs/expanded_filter_verification.csv",
-  "final_release_validation": "outputs/final_release_validation.json",
+  "production_code_commit": "2504995c1d8df38e2596c87bd800d443f4cc0507",
+  "public_dashboard_url": "https://nightowl-intelligence-mzrpky2tenhu59qyday9gk.streamlit.app/",
+  "deployment_platform": "Streamlit Community Cloud (Free Tier, Public)",
+  "deployment_visibility": "PUBLIC",
+  "deployment_verification": {
+    "public_http_status": 200,
+    "inner_root_status": 200,
+    "health_endpoint": "ok",
+    "requires_login": false,
+    "interactive_ui_verified_at_1440x900": "11/11 checks PASS (local mirror of main commit 2504995; built-in browser sandbox blocked share.streamlit.io intermediate session-cookie redirect hop)",
+    "verified_on": "2026-12-26"
+  },
+  "linux_ci": {
+    "workflow": "Foundation CI (.github/workflows/ci.yml)",
+    "runner": "ubuntu-latest",
+    "python_version": "3.12",
+    "run_id": 51974396614,
+    "status": "PASS",
+    "note": "Re-verify after documentation commit push."
+  },
   "cfo_memo_pdf": {
     "path": "docs/CFO_MEMO.pdf",
     "pages": 1,
-    "bytes": 7075
+    "bytes": 47011
   },
   "analysis_report_pdf": {
     "path": "docs/ANALYSIS_REPORT.pdf",
-    "pages": 9,
-    "bytes": 32216
+    "pages": 25,
+    "bytes": 165311
   },
-  "walkthrough_guide": "docs/WALKTHROUGH_GUIDE.md",
-  "ai_judgment_summary": "docs/AI_JUDGMENT_SUMMARY.md",
-  "traceability_csv": "outputs/final_requirement_traceability.csv",
-  "filter_verification_csv": "outputs/final_filter_verification.csv",
-  "ai_dev_eval": "outputs/ai_evaluation_summary.json",
-  "ai_heldout_first_pass": "outputs/ai_heldout_evaluation_summary.json",
+  "official_business_answers_pdf": {
+    "path": "docs/OFFICIAL_BUSINESS_ANSWERS.pdf",
+    "pages": 9,
+    "bytes": 33415
+  },
+  "business_answers_csv": {
+    "path": "outputs/business_answers.csv",
+    "bytes": 2315
+  },
+  "traceability_csv": {
+    "path": "outputs/final_requirement_traceability.csv",
+    "bytes": 2961
+  },
+  "readme_assets": [
+    "docs/assets/overview.png",
+    "docs/assets/financial_intelligence.png",
+    "docs/assets/experiment_intelligence.png",
+    "docs/assets/ask_nightowl.png"
+  ],
+  "docs_references": {
+    "walkthrough_guide": "docs/WALKTHROUGH_GUIDE.md",
+    "ai_judgment_summary": "docs/AI_JUDGMENT_SUMMARY.md",
+    "judge_question_bank": "docs/JUDGE_QUESTION_BANK.md",
+    "code_walkthrough_map": "docs/CODE_WALKTHROUGH_MAP.md",
+    "submission_checklist": "docs/FINAL_SUBMISSION_CHECKLIST.md",
+    "deployment_runbook": "docs/DEPLOYMENT_RUNBOOK.md"
+  },
+  "verification_summary": {
+    "data_reconciliation": "13/13 PASS",
+    "official_sql_answers": "12/12 PASS",
+    "pytest_full_suite": "106/106 PASS",
+    "clean_checkout_app_views": "16/16 PASS",
+    "quick_jump_entries": "35/35 PASS",
+    "report_downloads": "5/5 PASS",
+    "ai_verified_question_library": "60/60 PASS",
+    "ai_security_checks": "15/15 PASS",
+    "ai_dev_49": "49/49 (100.0%)",
+    "ai_heldout_32_first_pass": "20/32 (62.5%)",
+    "ai_challenge_40_first_pass": "35/40 (87.5%)"
+  },
   "public_cubes_total_kb": 85.8,
-  "ready_for_final_tag": false,
-  "blocker": "Public Streamlit Community Cloud URL not yet connected by user."
+  "ready_for_final_tag": true,
+  "blocker": null
 }
